@@ -100,6 +100,11 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/todo_widget_info_dual" />
         </receiver>
+
+        <!-- 每天零点后的跨天刷新（AlarmManager 一次性闹钟，响完自己排下一次；不需要精确闹钟权限） -->
+        <receiver
+            android:name=".widget.DailyRefreshReceiver"
+            android:exported="false" />
     </application>
 
 </manifest>

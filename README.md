@@ -184,12 +184,12 @@ Android Studio 路线：**Open** 选项目根目录 → Sync → Run。仓库没
 
 ## 七、下一步
 
-> 状态（v1.3.1）：第 2 条已实现（见四之十五）；1、3、4 仍未动工（v1.3.1 只修桌面卡片的列表视口与字距，见四之十六）；第 5 条仍明确不做。提醒与「苹果化」外观页见四之十三 / 四之十四。
+> 状态（v1.3.2）：第 2、4 条已实现（见四之十五 / 四之十七）；1、3 仍未动工（v1.3.1 修桌面卡片视口与字距，v1.3.2 补跨天刷新与逾期标红）；第 5 条仍明确不做。提醒与「苹果化」外观页见四之十三 / 四之十四。
 
 1. `TodoRepository` 内部换 Room（保留对外接口不变）
 2. ~~小组件深浅色自适应 / Android 12+ 动态取色~~ —— v1.3.0 已完成，见四之十五
 3. 可滚动列表、多清单、条目点击进详情
-4. WorkManager 每日刷新（跨天、逾期标红）
+4. ~~WorkManager 每日刷新（跨天、逾期标红）~~ —— v1.3.2 用 AlarmManager 做了（不引 WorkManager），见四之十七
 5. 发布配置（签名、图标、商店素材）—— 当前明确不做
 
 ## 四之四、显示密度与返回栈（v3）
@@ -338,6 +338,12 @@ Android Studio 路线：**Open** 选项目根目录 → Sync → Run。仓库没
 3. **字间距**：`widget_row.xml` 的 label 收紧到 `letterSpacing="-0.02"`（`setLetterSpacing` 不是 `@RemotableViewMethod`，只能写在 XML 里）；`CardStyle.ROW_LETTER_SPACING` 给预览用，App 内预览同步设置，折行宽度才与桌面一致。
 4. **真机复验**（CPH2747 / ColorOS 16，cell 336×157dp、density 3.5）：清空视口记忆后冷启动 → 先按 0 下发、300ms 后重发（日志 `bake left=433 right=426`），右栏 4 条整行；把卡片拉大到 388×295dp 时右栏排 7 条、缩回 157dp 后回到 4 条，往返都即时生效。
 5. 版本号 `versionCode 5` / `versionName "1.3.1"`。
+
+## 四之十七、v1.3.2（versionCode 6）
+
+1. **跨天自动刷新**：卡片上的「今天 19:50 / 明天 08:00 / 已过期」是相对当前时刻算出来的字符串，而系统只在尺寸变化、数据变化、深浅色切换时才叫醒小组件 —— App 不开，第二天早上卡片挂的还是昨天的「今天」。新增 `widget/DailyRefresh.kt`：AlarmManager 一次性闹钟排在**本地零点后 5 分**，响完做三件事（重画所有卡片、重排提醒、排下一天）。用 `setWindow(..., 15 分钟)` 而不是精确闹钟：窗口 ≥ 10 分钟不需要 `SCHEDULE_EXACT_ALARM`，跨天文案差十几分钟对用户没影响。不引 WorkManager（v1.2.0 的依赖瘦身结论不变）。三个入口都会排一次（`LightTodoApp.onCreate`、`BootReceiver` 的开机/改时间/改时区/覆盖安装、闹钟自己），重复排只会覆盖同一个 PendingIntent，不会堆闹钟。
+2. **逾期标红**：`ReminderSchedule.isExpired()` 判定「指定某一天」的提醒是否已过点且未完成 —— 一次性提醒会自动滚到次日、每周重复的本来就会再来，这两种标红只会天天红，反而看不出真问题。命中时行尾摘要（`已过期` 或 `提前10分·已过期`）由次要色改成 `text_danger`（浅色 #FF3B30 / 深色 #FF453A）；`WidgetColors` 增加 `overdue` 字段，桌面渲染与外观页预览共用同一判据。
+3. 版本号 `versionCode 6` / `versionName "1.3.2"`。
 
 ## 截图
 

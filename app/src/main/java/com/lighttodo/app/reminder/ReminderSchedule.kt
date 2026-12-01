@@ -61,6 +61,27 @@ object ReminderSchedule {
         }
     }
 
+    /**
+     * 提醒是否已经作废（卡片上要标红的唯一判据）。
+     *
+     * 只有「指定某一天」会走到这里：一次性提醒在 nextTrigger 里会自动滚到次日，
+     * 每周重复的本来就会再来一次 —— 把这两种标红只会天天红，反而看不出真问题。
+     */
+    fun isExpired(
+        reminder: Reminder,
+        now: Long = System.currentTimeMillis(),
+        zone: ZoneId = ZoneId.systemDefault()
+    ): Boolean {
+        if (reminder.repeat != RepeatType.DATE) {
+            return false
+        }
+        val minutes = reminder.timeMinutes.coerceIn(0, MINUTES_PER_DAY - 1)
+        val day = LocalDate.ofEpochDay(reminder.dateEpochDay.coerceAtLeast(0L))
+        val at = day.atTime(LocalTime.of(minutes / 60, minutes % 60))
+            .atZone(zone).toInstant().toEpochMilli()
+        return at <= now
+    }
+
     /** 闹钟实际响铃时刻 = 提醒时刻 - 提前量（advanceMinutes <= 0 时就是提醒时刻本身）。 */
     fun alarmAt(triggerAt: Long, advanceMinutes: Int): Long =
         if (advanceMinutes <= 0) triggerAt else triggerAt - advanceMinutes * 60_000L

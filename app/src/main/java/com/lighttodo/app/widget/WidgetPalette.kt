@@ -7,8 +7,13 @@ import android.os.Build
 import com.lighttodo.app.R
 import com.lighttodo.app.util.AppLog
 
-/** 一张卡片最终使用的三个颜色。 */
-data class WidgetColors(val background: Int, val text: Int, val done: Int)
+/**
+ * 一张卡片最终使用的四个颜色。
+ *
+ * overdue 只用于「提醒作废且未完成」的行尾摘要（见 ReminderSchedule.isExpired），
+ * 不参与标题/圆圈着色 —— 标题变红会把整张卡读成报警牌。
+ */
+data class WidgetColors(val background: Int, val text: Int, val done: Int, val overdue: Int)
 
 /**
  * 卡片取色的唯一入口：用户自定义 → 令牌色（随系统深浅色）→ 可选的壁纸底色。
@@ -36,14 +41,20 @@ object WidgetPalette {
 
     fun resolve(context: Context, config: WidgetConfig): WidgetColors {
         if (!config.useSystemColors) {
-            return WidgetColors(config.backgroundColor, config.textColor, config.doneTextColor)
+            // 用户自定义配色时逾期色仍用令牌红：红色是语义色，跟着卡片配色走就没有「红」的意思了。
+            return WidgetColors(
+                config.backgroundColor,
+                config.textColor,
+                config.doneTextColor,
+                context.getColor(R.color.text_danger)
+            )
         }
         val text = context.getColor(R.color.text_primary)
         val done = context.getColor(R.color.text_secondary)
         val tokenBackground = context.getColor(R.color.card_bg)
         val tinted = if (config.useWallpaperColor) wallpaperTint(context, tokenBackground) else null
         val background = if (tinted != null && contrastOk(tinted, text)) tinted else tokenBackground
-        return WidgetColors(background, text, done)
+        return WidgetColors(background, text, done, context.getColor(R.color.text_danger))
     }
 
     /** 取壁纸主色与底色混合；取不到（API 低、壁纸色为空、ROM 不给）就返回 null 走回落。 */

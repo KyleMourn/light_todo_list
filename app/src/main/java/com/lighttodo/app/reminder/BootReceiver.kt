@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 
 import com.lighttodo.app.util.AppLog
+import com.lighttodo.app.widget.DailyRefresh
 
 /**
  * 开机、改时间、改时区、覆盖安装之后把所有提醒重算一遍。
@@ -27,6 +28,8 @@ class BootReceiver : BroadcastReceiver() {
         Thread {
             runCatching { ReminderScheduler.rescheduleAll(appContext) }
                 .onFailure { AppLog.w(TAG, "重排提醒失败 action=" + action, it) }
+            // 闹钟在重启/改时间/改时区后可能已经对不上本地零点，这里重排一次
+            DailyRefresh.schedule(appContext)
             pending.finish()
         }.apply {
             name = "reminder-reschedule"

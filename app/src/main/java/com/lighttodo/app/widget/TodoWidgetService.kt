@@ -47,7 +47,9 @@ class TodoViewsFactory(
     private var colors: WidgetColors = WidgetColors(
         WidgetConfig.DEFAULT_BACKGROUND,
         WidgetConfig.DEFAULT_TEXT_COLOR,
-        WidgetConfig.DEFAULT_DONE_COLOR
+        WidgetConfig.DEFAULT_DONE_COLOR,
+        // 只是首帧的占位值，真正取色统一走 WidgetPalette.resolve（含深浅色 token）
+        0xFFFF3B30.toInt()
     )
 
     /** 上一轮估算时算出的 label 可用宽度；行尾摘要是否显示也按它判断，保证估算与渲染一致。 */
@@ -133,7 +135,9 @@ class TodoViewsFactory(
         if (alarmFits(item)) {
             view.setViewVisibility(R.id.alarm, View.VISIBLE)
             view.setTextViewText(R.id.alarm, ReminderSchedule.summary(item.reminder!!))
-            view.setTextColor(R.id.alarm, colors.done)
+            // 提醒已作废（指定某天已过）且还没完成 → 摘要标红，其它情况保持次要色
+            val overdue = ReminderSchedule.isExpired(item.reminder!!)
+            view.setTextColor(R.id.alarm, if (overdue) colors.overdue else colors.done)
             view.setTextViewTextSize(
                 R.id.alarm,
                 TypedValue.COMPLEX_UNIT_DIP,

@@ -1,6 +1,7 @@
 package com.lighttodo.app
 
 import android.app.Application
+import com.lighttodo.app.widget.DailyRefresh
 import com.lighttodo.app.widget.UiModeObserver
 
 /**
@@ -14,5 +15,7 @@ class LightTodoApp : Application() {
     override fun onCreate() {
         super.onCreate()
         UiModeObserver.register(this)
+        // 跨天之后卡片上的「今天/明天/已过期」要自己变，不能等用户开 App 才刷（见 DailyRefresh）
+        DailyRefresh.schedule(this)
     }
 }

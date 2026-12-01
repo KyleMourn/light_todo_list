@@ -1287,7 +1287,8 @@ class WidgetSettingsActivity : Activity() {
                 labelDp(
                     summary,
                     (config.fontSizeSp - CardStyle.ALARM_SIZE_DELTA).coerceAtLeast(CardStyle.ALARM_MIN_SIZE).toFloat(),
-                    previewColors.done
+                    // 与 TodoWidgetService 一致：提醒作废且未完成才标红
+                    if (row.overdue) previewColors.overdue else previewColors.done
                 ).apply {
                     // 与 widget_row.xml 的 alarm 一致：paddingStart 4dp、paddingTop 2dp
                     setPadding(dp(CardStyle.ALARM_PADDING_START_DP), dimen(R.dimen.space_2), 0, 0)
@@ -1337,11 +1338,14 @@ class WidgetSettingsActivity : Activity() {
             config.sinkDone
         )
         if (sorted.isNotEmpty()) {
+            val now = System.currentTimeMillis()
             return sorted.take(previewMaxRows()).map { item ->
+                val reminder = item.reminder?.takeIf { it.enabled && !item.done }
                 PreviewRow(
                     item.title,
                     item.done,
-                    item.reminder?.takeIf { it.enabled && !item.done }?.let { ReminderSchedule.summary(it) }
+                    reminder?.let { ReminderSchedule.summary(it, now) },
+                    reminder != null && ReminderSchedule.isExpired(reminder, now)
                 )
             }
         }
@@ -1456,7 +1460,12 @@ class WidgetSettingsActivity : Activity() {
     }
 
     /** 预览行：标题 + 是否完成 + 提醒摘要（null = 无提醒）。 */
-    private data class PreviewRow(val title: String, val done: Boolean, val alarm: String?)
+    private data class PreviewRow(
+        val title: String,
+        val done: Boolean,
+        val alarm: String?,
+        val overdue: Boolean = false
+    )
 
     companion object {
         const val EXTRA_WIDGET_ID = "widget_id"
