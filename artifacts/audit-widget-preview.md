@@ -108,4 +108,6 @@
 | 9 淡入为阶梯 alpha、无缓动 | 已记录为文档例外 | `docs/apple-ui-spec.md` §5 末尾「平台例外（RemoteViews）」 |
 | 11 三项未查 | 部分完成 | `glance-appwidget` / compose 依赖已删除且编译通过；真机实测、fontScale≠1、MIN≠MAX 的 launcher 行为仍未做 |
 
+| 12 桌面小组件固定深色、不跟随系统深浅色（task-17 A-5） | 已修 | v1.3.0：新增 `widget/WidgetPalette.kt` 作唯一取色入口（用户自定义色 > 令牌色 > Android 12+ 壁纸色），桌面渲染 / 列表项 / 预览三处共用；`LightTodoApp` 注册 `ACTION_CONFIGURATION_CHANGED` 后即时刷新。真机 `cmd uimode night no` / `yes` 双向截图：artifacts/shot/v130_home_light.png（白底黑字）、v130_home_dark.png（黑底白字），均无需重开 App |
+
 验证方式：`:app:compileDebugKotlin` 通过（2026-12-01，EXIT=0；第 8 条整改后重跑仍 EXIT=0，见 .agent-tmp/build22.log）。**桌面视觉等价仍需一次真机对照**——本轮只统一了判据，没有在设备上重跑拉伸与字号用例。

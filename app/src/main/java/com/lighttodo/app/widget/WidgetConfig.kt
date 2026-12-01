@@ -32,7 +32,17 @@ data class WidgetConfig(
     /** 双栏卡片右栏小标题。 */
     val rightTitle: String = DEFAULT_RIGHT_TITLE,
     /** 是否为双栏卡片（由双栏 provider 创建时置 true，经典卡片保持 false）。 */
-    val dual: Boolean = false
+    val dual: Boolean = false,
+    /**
+     * 文字与底色是否跟随系统深浅色（默认 true）。
+     *
+     * 为什么要有这个开关：三个颜色字段是裸 Int，老实例在创建时就把深色默认值写进了 JSON，
+     * 之后系统切到浅色也不会变。这个布尔值把「用户显式选过色」和「还在用默认值」区分开：
+     * 为 true 时渲染走 values / values-night 的令牌色，颜色字段只在用户自定义时才有意义。
+     */
+    val useSystemColors: Boolean = true,
+    /** 卡片底色是否掺入壁纸主色（Android 12+；取不到壁纸色时静默回落到令牌底色）。 */
+    val useWallpaperColor: Boolean = false
 ) {
 
     fun toJson(): String = JSONObject()
@@ -53,6 +63,8 @@ data class WidgetConfig(
         .put(KEY_LEFT_TITLE, leftTitle)
         .put(KEY_RIGHT_TITLE, rightTitle)
         .put(KEY_DUAL, dual)
+        .put(KEY_USE_SYSTEM_COLORS, useSystemColors)
+        .put(KEY_USE_WALLPAPER_COLOR, useWallpaperColor)
         .toString()
 
     companion object {
@@ -91,6 +103,8 @@ data class WidgetConfig(
         private const val KEY_LEFT_TITLE = "leftTitle"
         private const val KEY_RIGHT_TITLE = "rightTitle"
         private const val KEY_DUAL = "dual"
+        private const val KEY_USE_SYSTEM_COLORS = "useSystemColors"
+        private const val KEY_USE_WALLPAPER_COLOR = "useWallpaperColor"
 
         /** 解析失败或字段缺失都退回默认值，避免坏数据把小组件画崩。 */
         fun fromJson(raw: String?): WidgetConfig {
@@ -120,7 +134,10 @@ data class WidgetConfig(
                         .coerceIn(MIN_ANIM_MS, MAX_ANIM_MS),
                     leftTitle = json.optString(KEY_LEFT_TITLE, "").ifBlank { DEFAULT_LEFT_TITLE },
                     rightTitle = json.optString(KEY_RIGHT_TITLE, "").ifBlank { DEFAULT_RIGHT_TITLE },
-                    dual = json.optBoolean(KEY_DUAL, false)
+                    dual = json.optBoolean(KEY_DUAL, false),
+                    // 老实例没有这两个键：默认「跟随系统」是刻意的行为升级，见 README 四之十五。
+                    useSystemColors = json.optBoolean(KEY_USE_SYSTEM_COLORS, true),
+                    useWallpaperColor = json.optBoolean(KEY_USE_WALLPAPER_COLOR, false)
                 )
             }.getOrDefault(WidgetConfig())
         }

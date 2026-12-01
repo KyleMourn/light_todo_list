@@ -1,0 +1,612 @@
+--------- beginning of main
+11-28 20:56:27.677 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[164.00, 101.00, 33.00, 120.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:27.677 D/FusionLightNextGen( 4225): process end reported = 1, mode: 0, cnt: 28350, lux 12.5, cct -1.0, r/g/b/c: 164.0/101.0/33.0/120.0, R/G/B: -1.0/-1.0/-1.0, bri 903.0, match 0.00, ir 0.130049, conf 0.0, ts 20425154053797
+11-28 20:56:27.776 D/BatteryChargeControl( 2249): bcc get no support from charging protocol
+11-28 20:56:27.868 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[168.00, 102.00, 37.00, 123.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+--------- beginning of system
+11-28 20:56:27.902 D/osense.compress( 4225): com.tencent.mobileqq do shrink, target ratio = 87, final ratio = 90, cur ratio = 82
+11-28 20:56:28.027 D/gaia-GaiaConnectChecker( 9914): start connect check++
+11-28 20:56:28.059 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[163.00, 104.00, 36.00, 118.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:28.059 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:217, high_pwm_light:lux 12.5,cct 5300.0,brl/algo/ir 903.0/5.0/0.0,pwm/dc 0.0/0.0,rgbc 163.000000/104.000000/36.000000/118.000000,ts 20425536194682,cnt 27517,flag 0
+11-28 20:56:28.215 D/VendorWifiService( 5954): onEvent event:9,action:1
+11-28 20:56:28.222 D/ScorerUtils( 4225): isLowTraffic: txTputKBps=0, rxTputKBps=0
+11-28 20:56:28.223 D/OplusWifiPower_TriggerCenter( 4225): mComponentCallback: wifistat
+11-28 20:56:28.226 W/UserAwareMgr( 4225): event can not be released, id: 1010, count: 304, releasePid: 4225
+11-28 20:56:28.250 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[172.00, 121.00, 44.00, 129.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:28.441 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[176.00, 114.00, 43.00, 125.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:28.632 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[159.00, 95.00, 34.00, 120.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:28.633 D/FusionLightNextGen( 4225): process end reported = 1, mode: 0, cnt: 28355, lux 12.7, cct -1.0, r/g/b/c: 159.0/95.0/34.0/120.0, R/G/B: -1.0/-1.0/-1.0, bri 903.0, match 0.00, ir 0.158416, conf 0.0, ts 20426110219786
+11-28 20:56:28.777 D/BatteryChargeControl( 2249): bcc get no support from charging protocol
+11-28 20:56:28.824 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[166.00, 110.00, 41.00, 122.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:28.905 V/AlarmManager( 4225): sending alarm Alarm{7bfa91e type 1 origWhen 1795870588905 whenElapsed 20426411 android} uid 1000 whenElapsed 20426411 windowLength 0 maxWhenElapsed 20426411 repeatInterval 0 action null component null tag StorgaeBandInfoAlarmTag flags 0x9 procName system_server
+11-28 20:56:28.905 E/OplusStorageUFSBandwidth( 4225): storage_io_metrics_path is /proc/oplus_storage/io_metrics/forever/
+11-28 20:56:28.908 E/OplusStorageUFSBandwidth( 4225): Bandwidth - Read: 0.00 MB/s, Write: 0.00 MB/s
+11-28 20:56:28.908 E/OplusStorageUFSBandwidth( 4225): Task time: 3ms
+11-28 20:56:28.911 E/OplusStorageUFSBandwidth( 4225): Alarm set to trigger in 10 seconds
+11-28 20:56:29.003 D/VRR [OTI]( 2371): handleIdle from 0 to 1
+11-28 20:56:29.004 D/VRR [RefreshRateDirector]( 2371): requestRefreshRateByOti insert [ oti-hw, {fps=60, modePtr={id=1, vsyncRate=60.00 Hz, peakRefreshRate=60.00 Hz}} ]
+11-28 20:56:29.004 D/VRR [RefreshRateDirector]( 2371): updateBestFrameRate [oti-hw, {fps=60, modePtr={id=1, vsyncRate=60.00 Hz, peakRefreshRate=60.00 Hz}}]
+11-28 20:56:29.004 D/SurfaceFlinger( 2371): VRR [SurfaceFlinger] setDesiredActiveMode: displayId: 4630946903293830803, renderRate: 60, vsyncRate: 60, event: 0
+11-28 20:56:29.004 D/DisplayModeController( 2371): setDesiredMode 4630946903293830803 {mode={fps=60.00 Hz, modePtr={id=1, vsyncRate=60.00 Hz, peakRefreshRate=60.00 Hz}}, emitEvent=false, force=false}
+11-28 20:56:29.007 I/HWC2    ( 2371): [0] setActiveConfigWithConstraints[1]
+11-28 20:56:29.007 I/SDM     ( 2165): SDMDisplayIris::SetActiveConfigToIrisWrapper: SetActiveConfigToIrisWrapper on id_: 0
+11-28 20:56:29.007 W/SDM     ( 2165): SDMDisplayIris::SetActiveConfigToIrisWrapper: HWC SetActiveConfig [1], switch to [1272x2772@60]
+11-28 20:56:29.008 I/SDM     ( 2165): SDMDisplayIris::SetActiveConfigToIrisWrapper: SetActiveConfigToIrisWrapper on id_: 0
+11-28 20:56:29.008 W/SDM     ( 2165): SDMDisplayIris::SetActiveConfigToIrisWrapper: HWC SetActiveConfig [1], switch to [1272x2772@60]
+11-28 20:56:29.008 D/oplus-adfr2minfps( 2165): calculateMinfps(0):mADFR2MINFPSEnable = 1 ifChangeVsyncPeriod 3 return mMinfps = 60
+11-28 20:56:29.008 D/oplus-adfr2minfps( 2165): updateMinfps(0) = 60
+11-28 20:56:29.008 W/SDM     ( 2165): HWDeviceDRM::GetSupportedBitClkRate: Requested rate not supported: 1112600000
+11-28 20:56:29.008 I/SDM     ( 2165): HWDeviceDRM::UpdateMixerAttributes: Mixer WxH 1272x2772-1 for Peripheral
+11-28 20:56:29.008 I/CwbService( 2165): CwbService::notifyConfigChange: display:0, config:1 size:6, sec.size():0
+11-28 20:56:29.008 I/SDM     ( 2165): SDMDisplay::FinalizeDisplayConfig: HWC SetActiveConfig [1], switch to [1272x2772@60]
+11-28 20:56:29.010 D/SDM     ( 2165): DisplayBuiltIn::setAdfr2minfpsQsyncMode: adfr2minfps + qsync minfps change to: 8388796 008000BC
+11-28 20:56:29.010 E/SDM     ( 2165): DRMConnector::Perform: Connector 70: Setting Qsync min fps 8388796
+11-28 20:56:29.010 D/SDM     ( 2165): HWDeviceDRM::SetupAtomic: APUIR: m_isswitchfps 2
+11-28 20:56:29.015 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[166.00, 102.00, 32.00, 119.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:29.016 D/SDM     ( 2165): HWDeviceDRM::SetupAtomic: APUIR: m_isswitchfps 1
+11-28 20:56:29.047 I/oplus-adfr2minfps( 2165): needChangeMinfps(0) mParamFromWhich 0 isOpenHistogram(1) Enable 1(debug-0:sensor-0:panelNit-1:gray-1), NeedUpdateMinfps 1(n-0:g-0:s-0:v-1), mPanelNit 42.105694(nitId-1:grayId-0:lastfpsId-3), mPowerMode 2(1 0) mRgbInfo 0(Sum-0.012697:Max-0.011328) fodstatus(0) sensorlux(0) isDark(0)
+11-28 20:56:29.047 D/SDM     ( 2165): HWDeviceDRM::SetupAtomic: APUIR: m_isswitchfps 0
+11-28 20:56:29.047 D/oplus-adfr2minfps( 2165): calculateMinfps(0) mParamFromWhich 0: minfps = 1  mRgbInfo = 0 mPanelNit 42.105694 (nitIndex 1:grayIndex 0:mFpsIndex 3) 
+11-28 20:56:29.047 D/oplus-adfr2minfps( 2165): updateMinfps(0) = 1
+11-28 20:56:29.056 D/SDM     ( 2165): DisplayBuiltIn::setAdfr2minfpsQsyncMode: adfr2minfps + qsync minfps change to: 8388737 00800081
+11-28 20:56:29.056 E/SDM     ( 2165): DRMConnector::Perform: Connector 70: Setting Qsync min fps 8388737
+11-28 20:56:29.062 V/Codec2-DumpInput( 2180): [processLoop:L764][c2.qti.avc.decoder_57]QueueRead[0] empty, waiting buffer.
+11-28 20:56:29.066 D/VRR [OPlusRefreshRateService]( 4225): handleConfigIdChange physicalDisplayId: 4630946903293830803 configId: 1 renderPeriod: 16666667
+11-28 20:56:29.066 D/VRR [OPlusGameStatusManager]( 4225): updateGameState mOSyncFeatureSwitch: false mIsGamePolicy: false
+11-28 20:56:29.067 D/VRR [OPlusGameStatusManager]( 4225): updateGameAccelerationStatus pkgName: com.android.launcher mOSyncFeatureSwitch: false mIsGamePolicy: false mHeartStop: false mHasFlickerRisk: false mForceAcceleration: false mToastReady: false enable: false
+11-28 20:56:29.067 D/VRR [OPlusExternalRefreshRateManager]( 4225): handleOtiHistSwitch false
+11-28 20:56:29.067 D/VRR [OPlusSurfaceFlingerController]( 4225):  setOtiHistogramSwitch : false
+11-28 20:56:29.067 D/OplusHistogram( 2371): switch config: 0
+11-28 20:56:29.206 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[165.00, 103.00, 30.00, 119.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:29.219 I/vendor.qti.bluetooth@1.0-ibs_handler( 2120): ProcessIbsCmd: Received IBS_WAKE_IND: 0xFD
+11-28 20:56:29.219 D/vendor.qti.bluetooth@1.0-ibs_handler( 2120): SerialClockVote: vote for UART CLK ON
+11-28 20:56:29.219 D/vendor.qti.bluetooth@1.0-wake_lock( 2120): Acquire wakelock is acquired 
+11-28 20:56:29.219 I/vendor.qti.bluetooth@1.0-ibs_handler( 2120): ProcessIbsCmd: Writing IBS_WAKE_ACK
+11-28 20:56:29.221 I/bluetooth( 5976): [btif_bqr.cc:1267] vendor_specific_event_callback: Unhandled BQR subevent 0x01
+11-28 20:56:29.221 D/bluetooth( 5976): [btif_bqr.cc:752] CategorizeBqrEvent: length: 145 quality_report_id: 0x01
+11-28 20:56:29.221 I/bluetooth( 5976): [btif_bqr.cc:1204] bqr_delivery_event: len: 145, bqr_id: 1, addr: xx:xx:xx:xx:96:cd, lmp_ver: 14, manufacturer_id: 2566, lmp_subver: 3
+11-28 20:56:29.221 I/bluetooth( 5976): [btif_bqr.cc:1267] vendor_specific_event_callback: Unhandled BQR subevent 0x01
+11-28 20:56:29.221 D/bluetooth( 5976): [btif_bqr.cc:752] CategorizeBqrEvent: length: 145 quality_report_id: 0x01
+11-28 20:56:29.221 I/BluetoothInCallService( 5976): BluetoothInCallService = null
+11-28 20:56:29.221 I/bluetooth( 5976): [btif_bqr.cc:1204] bqr_delivery_event: len: 145, bqr_id: 1, addr: xx:xx:xx:xx:4a:ad, lmp_ver: 13, manufacturer_id: 688, lmp_subver: 789
+11-28 20:56:29.222 I/BluetoothQualityReportJni( 5976): [com_android_bluetooth_BluetoothQualityReport.cpp:48] bqr_delivery_callback: 
+11-28 20:56:29.222 I/BluetoothQualityReportNativeInterface( 5976): rawData Length = 145
+11-28 20:56:29.223 I/BluetoothQualityReportNativeInterface( 5976): BQR: {
+11-28 20:56:29.223 I/BluetoothQualityReportNativeInterface( 5976):   mAddr: XX:XX:XX:XX:96:CD, mLmpVer: 0x0E, mLmpSubVer: 0x0003, mManufacturerId: 0x0A06, mName: ROSE Ceramics U, mBluetoothClass: 248404,
+11-28 20:56:29.223 I/BluetoothQualityReportNativeInterface( 5976):   BqrCommon: {
+11-28 20:56:29.223 I/BluetoothQualityReportNativeInterface( 5976):     mQualityReportId: Quality monitor(0x01), mPacketType: TYPE_DM1(0x10), mConnectionHandle: 0x0003, mConnectionRole: 0(0), mTxPowerLevel: 10, mRssi: -59, mSnr: 0, mUnusedAfhChannelCount: 58,
+11-28 20:56:29.223 I/BluetoothQualityReportNativeInterface( 5976):     mAfhSelectUnidealChannelCount: 0, mLsto: 8000, mPiconetClock: 0x03E438B4, mRetransmissionCount: 0, mNoRxCount: 0, mNakCount: 0, mLastTxAckTimestamp: 0x03E38A66, mFlowOffCount: 0,
+11-28 20:56:29.223 I/BluetoothQualityReportNativeInterface( 5976):     mLastFlowOnTimestamp: 0x0FFFFFFE, mOverflowCount: 0, mUnderflowCount: 0, mAddr: XX:XX:XX:XX:96:CD, mCalFailedItemCount: 0,
+11-28 20:56:29.223 I/BluetoothQualityReportNativeInterface( 5976):     mTxTotalPackets: 0, mTxUnackPackets: 0, mTxFlushPackets: 0, mTxLastSubeventPackets: 0, mCrcErrorPackets: 0, mRxDupPackets: 0, mRxUnRecvPackets: 9, mCoexInfoMask: 0
+11-28 20:56:29.223 I/BluetoothQualityReportNativeInterface( 5976):   }
+11-28 20:56:29.223 I/BluetoothQualityReportNativeInterface( 5976): }
+11-28 20:56:29.223 I/BluetoothInCallService( 5976): BluetoothInCallService = null
+11-28 20:56:29.223 I/oplus_bt_dual_sync( 5976): [oplus_bt_dual_sync.cc:151] stack_down_sync_action: type=18, len=17
+11-28 20:56:29.223 I/BluetoothQualityReportJni( 5976): [com_android_bluetooth_BluetoothQualityReport.cpp:48] bqr_delivery_callback: 
+11-28 20:56:29.223 I/oplus_bt_qos_monitor( 5976): [oplus_bt_qos_monitor.cc:118] get_oplus_qos_data: getting qos data
+11-28 20:56:29.223 I/BluetoothQualityReportNativeInterface( 5976): rawData Length = 145
+11-28 20:56:29.225 I/BluetoothQualityReportNativeInterface( 5976): BQR: {
+11-28 20:56:29.225 I/BluetoothQualityReportNativeInterface( 5976):   mAddr: XX:XX:XX:XX:4A:AD, mLmpVer: 0x0D, mLmpSubVer: 0x0315, mManufacturerId: 0x02B0, mName: Xiaomi Smart Band 10 4AAD, mBluetoothClass: 0,
+11-28 20:56:29.225 I/BluetoothQualityReportNativeInterface( 5976):   BqrCommon: {
+11-28 20:56:29.225 I/BluetoothQualityReportNativeInterface( 5976):     mQualityReportId: Quality monitor(0x01), mPacketType: TYPE_DM1(0x10), mConnectionHandle: 0x0004, mConnectionRole: 0(0), mTxPowerLevel: 15, mRssi: -56, mSnr: 0, mUnusedAfhChannelCount: 58,
+11-28 20:56:29.225 I/BluetoothQualityReportNativeInterface( 5976):     mAfhSelectUnidealChannelCount: 0, mLsto: 8000, mPiconetClock: 0x03E438B4, mRetransmissionCount: 0, mNoRxCount: 0, mNakCount: 0, mLastTxAckTimestamp: 0x03E38906, mFlowOffCount: 0,
+11-28 20:56:29.225 I/BluetoothQualityReportNativeInterface( 5976):     mLastFlowOnTimestamp: 0x0FFFFFFE, mOverflowCount: 0, mUnderflowCount: 0, mAddr: XX:XX:XX:XX:4A:AD, mCalFailedItemCount: 0,
+11-28 20:56:29.225 I/BluetoothQualityReportNativeInterface( 5976):     mTxTotalPackets: 0, mTxUnackPackets: 0, mTxFlushPackets: 0, mTxLastSubeventPackets: 0, mCrcErrorPackets: 0, mRxDupPackets: 0, mRxUnRecvPackets: 10, mCoexInfoMask: 0
+11-28 20:56:29.225 I/BluetoothQualityReportNativeInterface( 5976):   }
+11-28 20:56:29.225 I/BluetoothQualityReportNativeInterface( 5976): }
+11-28 20:56:29.226 I/oplus_bt_dual_sync( 5976): [oplus_bt_dual_sync.cc:151] stack_down_sync_action: type=18, len=17
+11-28 20:56:29.226 I/oplus_bt_qos_monitor( 5976): [oplus_bt_qos_monitor.cc:118] get_oplus_qos_data: getting qos data
+11-28 20:56:29.245 W/UserAwareMgr( 4225): event can not be released, id: 1010, count: 304, releasePid: 4225
+11-28 20:56:29.260 I/vendor.qti.bluetooth@1.0-ibs_handler( 2120): ProcessIbsCmd: Received IBS_SLEEP_IND: 0xFE
+11-28 20:56:29.260 D/vendor.qti.bluetooth@1.0-ibs_handler( 2120): SerialClockVote: vote for UART CLK OFF
+11-28 20:56:29.397 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[172.00, 113.00, 40.00, 124.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:29.411 D/vendor.qti.bluetooth@1.0-wake_lock( 2120): Release wakelock is released 
+11-28 20:56:29.464 I/cnss-daemon( 3007): nl80211 response handler invoked
+11-28 20:56:29.464 I/cnss-daemon( 3007): nl80211_response_handler: cmd 103, vendorID 4980, subcmd 182  received
+11-28 20:56:29.464 D/LOWI-9.0.1.125( 7930): [LOWI-Scan] wait_event:Wait done with Cmd 103
+11-28 20:56:29.464 D/LOWI-9.0.1.125( 7930): [LOWI-Scan] do_listen_events: Rcvd valid Netlink Cmd 0 Err 0
+11-28 20:56:29.465 D/OplusWifiPowerWakeupStats( 4225): IPV6_UDP_Packet wake up count 7
+11-28 20:56:29.465 I/WifiHAL ( 2141): event received NL80211_CMD_VENDOR, vendor_id = 0x1374, subcmd = 0xb6
+11-28 20:56:29.467 D/NetworkService[0]( 5954): getIfIndexByNetid netId:111,ifName:wlan0,ifIndex:28
+11-28 20:56:29.467 D/NetworkService[1]( 5954): getIfIndexByNetid netId:111,ifName:wlan0,ifIndex:28
+11-28 20:56:29.468 D/DnsDomainBlock( 5759): onDnsEvent: latencyMs=2012, returnCode=0, uid=10157
+11-28 20:56:29.502 D/RadioProxyJ[1]( 5954): startChannelMonitoring update mLatestRequestId:-1
+11-28 20:56:29.502 D/RadioProxyJ[0]( 5954): startChannelMonitoring update mLatestRequestId:-1
+11-28 20:56:29.543 V/BinderSender( 8935): Uid 10498 already starts
+11-28 20:56:29.543 D/SensorService( 4225): 	>>> actuating h/w BATCH 0x0000000b 200000000 2000000000
+11-28 20:56:29.543 I/sensors-hal( 2137): batch:169, android.sensor.accelerometer/11, period=200000000, max_latency=2000000000
+11-28 20:56:29.543 I/sensors-hal( 2137): send_sensor_config_request:506, resampler is used, set resampler config
+11-28 20:56:29.543 I/sensors-hal( 2137): send_sync_sensor_request:445, send sync request
+11-28 20:56:29.543 I/sensors-hal( 2137): send_sync_sensor_request:478, wait for notification of response
+11-28 20:56:29.545 I/sensors-hal( 2137): qsh_conn_resp_cb:798, resp_value = 0 for accel 
+11-28 20:56:29.545 I/sensors-hal( 2137): send_sync_sensor_request:484, takes 1 ms to receive the response with 0
+11-28 20:56:29.545 I/sensors-hal( 2137): batch:191, android.sensor.accelerometer/11, period=200000000, max_latency=2000000000 request completed
+11-28 20:56:29.597 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[167.00, 106.00, 36.00, 118.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:29.597 D/FusionLightNextGen( 4225): process end reported = 1, mode: 0, cnt: 28360, lux 13.0, cct -1.0, r/g/b/c: 167.0/106.0/36.0/118.0, R/G/B: -1.0/-1.0/-1.0, bri 903.0, match 0.00, ir 0.087684, conf 0.0, ts 20427074311088
+11-28 20:56:29.778 D/BatteryChargeControl( 2249): bcc get no support from charging protocol
+11-28 20:56:29.788 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[161.00, 98.00, 35.00, 114.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:29.824 D/vendor.oplus.hardware.charger-V10-service( 2249): ret_value:160, read content:,240,240,3873,3869,-42,47,53,1,9,0,294,4933,53,1,4530,1100,2000,0,0,1410065408,0,0,1,0,2,0,0,0,1,7184,98,5952,3096,6690,0,0,0,0,0,0,46.28,53,52.75,45.49,46.53,
+11-28 20:56:29.824 D/vendor.oplus.hardware.charger-V10-service( 2249): gmtime: 2026-11-28-20-56-29
+11-28 20:56:29.824 D/vendor.oplus.hardware.charger-V10-service( 2249): usb_online:1, ac_online:-2147483648, wireless_online:0
+11-28 20:56:29.979 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[162.00, 106.00, 30.00, 119.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:29.979 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:217, high_pwm_light:lux 12.7,cct 5300.0,brl/algo/ir 903.0/5.0/0.0,pwm/dc 0.0/0.0,rgbc 162.000000/106.000000/30.000000/119.000000,ts 20427455997963,cnt 27527,flag 0
+11-28 20:56:30.170 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[170.00, 108.00, 40.00, 127.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:30.361 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[172.00, 117.00, 41.00, 125.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:30.552 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[169.00, 103.00, 29.00, 119.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:30.552 D/FusionLightNextGen( 4225): process end reported = 1, mode: 0, cnt: 28365, lux 13.0, cct -1.0, r/g/b/c: 169.0/103.0/29.0/119.0, R/G/B: -1.0/-1.0/-1.0, bri 903.0, match 0.00, ir 0.108440, conf 0.0, ts 20428029451453
+11-28 20:56:30.743 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[165.00, 104.00, 34.00, 122.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:30.778 D/BatteryChargeControl( 2249): bcc get no support from charging protocol
+11-28 20:56:30.908 V/AlarmManager( 4225): sending alarm Alarm{55ec215 type 1 origWhen 1795870590908 whenElapsed 20428414 android} uid 1000 whenElapsed 20428414 windowLength 0 maxWhenElapsed 20428414 repeatInterval 0 action null component null tag StorgaeBandInfoAlarmTag flags 0x9 procName system_server
+11-28 20:56:30.908 E/OplusStorageUFSBandwidth( 4225): storage_io_metrics_path is /proc/oplus_storage/io_metrics/forever/
+11-28 20:56:30.909 E/OplusStorageUFSBandwidth( 4225): Bandwidth - Read: 0.00 MB/s, Write: 0.00 MB/s
+11-28 20:56:30.909 E/OplusStorageUFSBandwidth( 4225): Task time: 1ms
+11-28 20:56:30.910 E/OplusStorageUFSBandwidth( 4225): Alarm set to trigger in 10 seconds
+11-28 20:56:30.910 I/ActivityManager( 4225): Broadcasting: Intent { act=com.lighttodo.app.action.REMINDER flg=0x400000 cmp=com.lighttodo.app/.reminder.ReminderReceiver (has extras) }
+11-28 20:56:30.911 I/ActivityManager( 4225): Broadcast completed: result=0
+11-28 20:56:30.911 I/ActivityManager( 4225): Enqueued broadcast Intent { act=com.lighttodo.app.action.REMINDER flg=0x400000 cmp=com.lighttodo.app/.reminder.ReminderReceiver (has extras) }: 0
+11-28 20:56:30.935 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[171.00, 115.00, 39.00, 121.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:31.126 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[164.00, 102.00, 36.00, 119.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:31.245 D/VendorWifiService( 5954): onEvent event:9,action:1
+11-28 20:56:31.251 D/ScorerUtils( 4225): isLowTraffic: txTputKBps=0, rxTputKBps=0
+11-28 20:56:31.251 D/OplusWifiPower_TriggerCenter( 4225): mComponentCallback: wifistat
+11-28 20:56:31.318 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[165.00, 105.00, 34.00, 120.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:31.464 I/touch-main( 2235): N| [readTemper] read temperature 24000
+11-28 20:56:31.516 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[171.00, 107.00, 38.00, 124.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:31.516 D/FusionLightNextGen( 4225): process end reported = 1, mode: 0, cnt: 28370, lux 12.8, cct -1.0, r/g/b/c: 171.0/107.0/38.0/124.0, R/G/B: -1.0/-1.0/-1.0, bri 903.0, match 0.00, ir 0.111815, conf 0.0, ts 20428994156661
+11-28 20:56:31.707 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[168.00, 108.00, 38.00, 121.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:31.778 D/BatteryChargeControl( 2249): bcc get no support from charging protocol
+11-28 20:56:31.899 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[160.00, 102.00, 36.00, 119.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:31.899 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:217, high_pwm_light:lux 12.2,cct 5300.0,brl/algo/ir 903.0/5.0/0.0,pwm/dc 0.0/0.0,rgbc 160.000000/102.000000/36.000000/119.000000,ts 20429375918172,cnt 27537,flag 0
+11-28 20:56:32.024 I/Subsys-Service( 5954): runGcAutomatic dalvik memory info{max=18.27MB,free=11.68MB,allocated=6.59MB}
+11-28 20:56:32.090 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[170.00, 108.00, 38.00, 123.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:32.153 I/WifiHAL ( 2141): event received NL80211_CMD_VENDOR, vendor_id = 0x1374, subcmd = 0xb6
+11-28 20:56:32.153 I/cnss-daemon( 3007): nl80211 response handler invoked
+11-28 20:56:32.153 I/cnss-daemon( 3007): nl80211_response_handler: cmd 103, vendorID 4980, subcmd 182  received
+11-28 20:56:32.153 D/LOWI-9.0.1.125( 7930): [LOWI-Scan] wait_event:Wait done with Cmd 103
+11-28 20:56:32.153 D/LOWI-9.0.1.125( 7930): [LOWI-Scan] do_listen_events: Rcvd valid Netlink Cmd 0 Err 0
+11-28 20:56:32.196 W/dumpsys (13443): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+11-28 20:56:32.281 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[173.00, 117.00, 42.00, 128.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:32.472 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[163.00, 103.00, 36.00, 121.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:32.472 D/FusionLightNextGen( 4225): process end reported = 1, mode: 0, cnt: 28375, lux 13.2, cct -1.0, r/g/b/c: 163.0/103.0/36.0/121.0, R/G/B: -1.0/-1.0/-1.0, bri 903.0, match 0.00, ir 0.130804, conf 0.0, ts 20429949889265
+11-28 20:56:32.663 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[164.00, 101.00, 36.00, 121.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:32.780 D/BatteryChargeControl( 2249): bcc get no support from charging protocol
+11-28 20:56:32.854 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[168.00, 107.00, 37.00, 124.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:32.909 V/AlarmManager( 4225): sending alarm Alarm{84b05f7 type 1 origWhen 1795870592909 whenElapsed 20430415 android} uid 1000 whenElapsed 20430415 windowLength 0 maxWhenElapsed 20430415 repeatInterval 0 action null component null tag StorgaeBandInfoAlarmTag flags 0x9 procName system_server
+11-28 20:56:32.909 E/OplusStorageUFSBandwidth( 4225): storage_io_metrics_path is /proc/oplus_storage/io_metrics/forever/
+11-28 20:56:32.910 E/OplusStorageUFSBandwidth( 4225): Bandwidth - Read: 0.00 MB/s, Write: 0.00 MB/s
+11-28 20:56:32.910 E/OplusStorageUFSBandwidth( 4225): Task time: 1ms
+11-28 20:56:32.912 E/OplusStorageUFSBandwidth( 4225): Alarm set to trigger in 10 seconds
+11-28 20:56:33.046 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[171.00, 108.00, 37.00, 121.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:33.237 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[175.00, 114.00, 40.00, 126.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:33.386 W/dumpsys (13451): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+11-28 20:56:33.436 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[162.00, 103.00, 31.00, 116.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:33.436 D/FusionLightNextGen( 4225): process end reported = 1, mode: 0, cnt: 28380, lux 13.1, cct -1.0, r/g/b/c: 162.0/103.0/31.0/116.0, R/G/B: -1.0/-1.0/-1.0, bri 903.0, match 0.00, ir 0.107609, conf 0.0, ts 20430913704265
+11-28 20:56:33.627 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[169.00, 108.00, 42.00, 121.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:33.780 D/BatteryChargeControl( 2249): bcc get no support from charging protocol
+11-28 20:56:33.819 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[160.00, 94.00, 34.00, 115.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:33.819 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:217, high_pwm_light:lux 11.3,cct 5300.0,brl/algo/ir 903.0/5.0/0.0,pwm/dc 0.0/0.0,rgbc 160.000000/94.000000/34.000000/115.000000,ts 20431295755619,cnt 27547,flag 0
+11-28 20:56:33.864 I/WifiHAL ( 2141): event received NL80211_CMD_VENDOR, vendor_id = 0x1374, subcmd = 0xb6
+11-28 20:56:33.864 D/LOWI-9.0.1.125( 7930): [LOWI-Scan] wait_event:Wait done with Cmd 103
+11-28 20:56:33.864 D/LOWI-9.0.1.125( 7930): [LOWI-Scan] do_listen_events: Rcvd valid Netlink Cmd 0 Err 0
+11-28 20:56:33.864 I/cnss-daemon( 3007): nl80211 response handler invoked
+11-28 20:56:33.864 I/cnss-daemon( 3007): nl80211_response_handler: cmd 103, vendorID 4980, subcmd 182  received
+11-28 20:56:33.865 D/OplusWifiPowerWakeupStats( 4225): IPV4_TCP_Packet wake up count 29
+11-28 20:56:33.867 D/OplusWifiPower_WakeupIp( 4225): android.uid.systemui:10273(154.219.96.***) wakeup host
+11-28 20:56:33.994 I/PluginManager( 5759): dalvikMax=29,dalvikFree=17dalvikAllocated=12
+11-28 20:56:34.010 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[170.00, 112.00, 41.00, 123.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:34.062 V/Codec2-DumpInput( 2180): [processLoop:L764][c2.qti.avc.decoder_57]QueueRead[0] empty, waiting buffer.
+11-28 20:56:34.201 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[162.00, 100.00, 38.00, 117.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:34.266 D/VendorWifiService( 5954): onEvent event:9,action:1
+11-28 20:56:34.272 D/ScorerUtils( 4225): isLowTraffic: txTputKBps=0, rxTputKBps=0
+11-28 20:56:34.272 D/OplusWifiPower_TriggerCenter( 4225): mComponentCallback: wifistat
+11-28 20:56:34.392 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[175.00, 116.00, 43.00, 127.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:34.392 D/FusionLightNextGen( 4225): process end reported = 1, mode: 0, cnt: 28385, lux 13.2, cct -1.0, r/g/b/c: 175.0/116.0/43.0/127.0, R/G/B: -1.0/-1.0/-1.0, bri 903.0, match 0.00, ir 0.092197, conf 0.0, ts 20431869806244
+11-28 20:56:34.583 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[169.00, 104.00, 38.00, 121.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:34.613 W/dumpsys (13459): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+11-28 20:56:34.774 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[168.00, 101.00, 32.00, 121.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:34.780 D/BatteryChargeControl( 2249): bcc get no support from charging protocol
+11-28 20:56:34.825 D/vendor.oplus.hardware.charger-V10-service( 2249): ret_value:160, read content:,240,240,3873,3869,-43,47,53,1,9,0,772,4883,53,1,4530,1100,2000,0,0,1410065408,0,0,1,0,2,0,0,0,1,7184,98,5952,3096,6690,0,0,0,0,0,0,46.28,53,52.75,45.49,46.53,
+11-28 20:56:34.825 D/vendor.oplus.hardware.charger-V10-service( 2249): gmtime: 2026-11-28-20-56-34
+11-28 20:56:34.825 D/vendor.oplus.hardware.charger-V10-service( 2249): usb_online:1, ac_online:-2147483648, wireless_online:0
+11-28 20:56:34.836 I/system_server( 4225): Background young concurrent mark compact GC freed 81MB AllocSpace bytes, 16(596KB) LOS objects, 38% free, 132MB/214MB, paused 1.521ms,2.788ms total 157.974ms
+11-28 20:56:34.845 W/System  ( 4225): A resource failed to call HardwareBuffer.close. 
+11-28 20:56:34.848 W/System  ( 4225): A resource failed to call release. 
+11-28 20:56:34.911 V/AlarmManager( 4225): sending alarm Alarm{1200a93 type 1 origWhen 1795870594910 whenElapsed 20432417 android} uid 1000 whenElapsed 20432417 windowLength 0 maxWhenElapsed 20432417 repeatInterval 0 action null component null tag StorgaeBandInfoAlarmTag flags 0x9 procName system_server
+11-28 20:56:34.911 E/OplusStorageUFSBandwidth( 4225): storage_io_metrics_path is /proc/oplus_storage/io_metrics/forever/
+11-28 20:56:34.912 E/OplusStorageUFSBandwidth( 4225): Bandwidth - Read: 0.00 MB/s, Write: 0.00 MB/s
+11-28 20:56:34.912 E/OplusStorageUFSBandwidth( 4225): Task time: 1ms
+11-28 20:56:34.914 E/OplusStorageUFSBandwidth( 4225): Alarm set to trigger in 10 seconds
+11-28 20:56:34.965 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[175.00, 116.00, 38.00, 126.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:34.978 D/LOWI-9.0.1.125( 7930): [LOWI-Scan] wait_event:Wait done with Cmd 103
+11-28 20:56:34.978 D/LOWI-9.0.1.125( 7930): [LOWI-Scan] do_listen_events: Rcvd valid Netlink Cmd 0 Err 0
+11-28 20:56:34.978 I/cnss-daemon( 3007): nl80211 response handler invoked
+11-28 20:56:34.978 I/cnss-daemon( 3007): nl80211_response_handler: cmd 103, vendorID 4980, subcmd 182  received
+11-28 20:56:34.978 I/WifiHAL ( 2141): event received NL80211_CMD_VENDOR, vendor_id = 0x1374, subcmd = 0xb6
+11-28 20:56:35.000 D/OplusNecService( 4225): updateOrgDnsEvent: latencyMs = 7548
+11-28 20:56:35.001 D/OplusCellularNetworkConfig( 5739): getDnsQueryPriority value=http://conn-service-eu-01.allawnos.com/generate204
+11-28 20:56:35.001 D/DnsDomainBlock( 5759): onDnsEvent: latencyMs=7548, returnCode=0, uid=10157
+11-28 20:56:35.002 D/NetworkService[0]( 5954): getActiveNetworks networkList size:1
+11-28 20:56:35.002 D/SubsysThreadPool( 5954): execute task
+11-28 20:56:35.002 D/NetworkService[0]( 5954): getIfIndexByNetid netId:111,ifName:wlan0,ifIndex:28
+11-28 20:56:35.002 D/NetworkService[1]( 5954): getIfIndexByNetid netId:111,ifName:wlan0,ifIndex:28
+11-28 20:56:35.157 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[163.00, 103.00, 35.00, 120.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:35.219 I/vendor.qti.bluetooth@1.0-ibs_handler( 2120): ProcessIbsCmd: Received IBS_WAKE_IND: 0xFD
+11-28 20:56:35.219 D/vendor.qti.bluetooth@1.0-ibs_handler( 2120): SerialClockVote: vote for UART CLK ON
+11-28 20:56:35.219 D/vendor.qti.bluetooth@1.0-wake_lock( 2120): Acquire wakelock is acquired 
+11-28 20:56:35.219 I/vendor.qti.bluetooth@1.0-ibs_handler( 2120): ProcessIbsCmd: Writing IBS_WAKE_ACK
+11-28 20:56:35.221 I/bluetooth( 5976): [btif_bqr.cc:1267] vendor_specific_event_callback: Unhandled BQR subevent 0x01
+11-28 20:56:35.221 D/bluetooth( 5976): [btif_bqr.cc:752] CategorizeBqrEvent: length: 145 quality_report_id: 0x01
+11-28 20:56:35.222 I/bluetooth( 5976): [btif_bqr.cc:1204] bqr_delivery_event: len: 145, bqr_id: 1, addr: xx:xx:xx:xx:96:cd, lmp_ver: 14, manufacturer_id: 2566, lmp_subver: 3
+11-28 20:56:35.222 I/BluetoothInCallService( 5976): BluetoothInCallService = null
+11-28 20:56:35.222 I/bluetooth( 5976): [btif_bqr.cc:1267] vendor_specific_event_callback: Unhandled BQR subevent 0x01
+11-28 20:56:35.222 I/BluetoothQualityReportJni( 5976): [com_android_bluetooth_BluetoothQualityReport.cpp:48] bqr_delivery_callback: 
+11-28 20:56:35.222 D/bluetooth( 5976): [btif_bqr.cc:752] CategorizeBqrEvent: length: 145 quality_report_id: 0x01
+11-28 20:56:35.222 I/bluetooth( 5976): [btif_bqr.cc:1204] bqr_delivery_event: len: 145, bqr_id: 1, addr: xx:xx:xx:xx:4a:ad, lmp_ver: 13, manufacturer_id: 688, lmp_subver: 789
+11-28 20:56:35.222 I/BluetoothQualityReportNativeInterface( 5976): rawData Length = 145
+11-28 20:56:35.224 I/BluetoothQualityReportNativeInterface( 5976): BQR: {
+11-28 20:56:35.224 I/BluetoothQualityReportNativeInterface( 5976):   mAddr: XX:XX:XX:XX:96:CD, mLmpVer: 0x0E, mLmpSubVer: 0x0003, mManufacturerId: 0x0A06, mName: ROSE Ceramics U, mBluetoothClass: 248404,
+11-28 20:56:35.224 I/BluetoothQualityReportNativeInterface( 5976):   BqrCommon: {
+11-28 20:56:35.224 I/BluetoothQualityReportNativeInterface( 5976):     mQualityReportId: Quality monitor(0x01), mPacketType: TYPE_DM1(0x10), mConnectionHandle: 0x0003, mConnectionRole: 0(0), mTxPowerLevel: 10, mRssi: -58, mSnr: 0, mUnusedAfhChannelCount: 58,
+11-28 20:56:35.224 I/BluetoothQualityReportNativeInterface( 5976):     mAfhSelectUnidealChannelCount: 0, mLsto: 8000, mPiconetClock: 0x03E483B6, mRetransmissionCount: 0, mNoRxCount: 0, mNakCount: 0, mLastTxAckTimestamp: 0x03E38A66, mFlowOffCount: 0,
+11-28 20:56:35.224 I/BluetoothQualityReportNativeInterface( 5976):     mLastFlowOnTimestamp: 0x0FFFFFFE, mOverflowCount: 0, mUnderflowCount: 0, mAddr: XX:XX:XX:XX:96:CD, mCalFailedItemCount: 0,
+11-28 20:56:35.224 I/BluetoothQualityReportNativeInterface( 5976):     mTxTotalPackets: 0, mTxUnackPackets: 0, mTxFlushPackets: 0, mTxLastSubeventPackets: 0, mCrcErrorPackets: 0, mRxDupPackets: 0, mRxUnRecvPackets: 9, mCoexInfoMask: 0
+11-28 20:56:35.224 I/BluetoothQualityReportNativeInterface( 5976):   }
+11-28 20:56:35.224 I/BluetoothQualityReportNativeInterface( 5976): }
+11-28 20:56:35.224 I/BluetoothInCallService( 5976): BluetoothInCallService = null
+11-28 20:56:35.224 I/oplus_bt_dual_sync( 5976): [oplus_bt_dual_sync.cc:151] stack_down_sync_action: type=18, len=17
+11-28 20:56:35.224 I/BluetoothQualityReportJni( 5976): [com_android_bluetooth_BluetoothQualityReport.cpp:48] bqr_delivery_callback: 
+11-28 20:56:35.225 I/BluetoothQualityReportNativeInterface( 5976): rawData Length = 145
+11-28 20:56:35.225 I/oplus_bt_qos_monitor( 5976): [oplus_bt_qos_monitor.cc:118] get_oplus_qos_data: getting qos data
+11-28 20:56:35.225 I/BluetoothQualityReportNativeInterface( 5976): BQR: {
+11-28 20:56:35.225 I/BluetoothQualityReportNativeInterface( 5976):   mAddr: XX:XX:XX:XX:4A:AD, mLmpVer: 0x0D, mLmpSubVer: 0x0315, mManufacturerId: 0x02B0, mName: Xiaomi Smart Band 10 4AAD, mBluetoothClass: 0,
+11-28 20:56:35.225 I/BluetoothQualityReportNativeInterface( 5976):   BqrCommon: {
+11-28 20:56:35.225 I/BluetoothQualityReportNativeInterface( 5976):     mQualityReportId: Quality monitor(0x01), mPacketType: TYPE_DM1(0x10), mConnectionHandle: 0x0004, mConnectionRole: 0(0), mTxPowerLevel: 15, mRssi: -56, mSnr: 0, mUnusedAfhChannelCount: 58,
+11-28 20:56:35.225 I/BluetoothQualityReportNativeInterface( 5976):     mAfhSelectUnidealChannelCount: 0, mLsto: 8000, mPiconetClock: 0x03E483B6, mRetransmissionCount: 0, mNoRxCount: 0, mNakCount: 0, mLastTxAckTimestamp: 0x03E38906, mFlowOffCount: 0,
+11-28 20:56:35.225 I/BluetoothQualityReportNativeInterface( 5976):     mLastFlowOnTimestamp: 0x0FFFFFFE, mOverflowCount: 0, mUnderflowCount: 0, mAddr: XX:XX:XX:XX:4A:AD, mCalFailedItemCount: 0,
+11-28 20:56:35.225 I/BluetoothQualityReportNativeInterface( 5976):     mTxTotalPackets: 0, mTxUnackPackets: 0, mTxFlushPackets: 0, mTxLastSubeventPackets: 0, mCrcErrorPackets: 0, mRxDupPackets: 0, mRxUnRecvPackets: 10, mCoexInfoMask: 0
+11-28 20:56:35.225 I/BluetoothQualityReportNativeInterface( 5976):   }
+11-28 20:56:35.225 I/BluetoothQualityReportNativeInterface( 5976): }
+11-28 20:56:35.226 I/oplus_bt_dual_sync( 5976): [oplus_bt_dual_sync.cc:151] stack_down_sync_action: type=18, len=17
+11-28 20:56:35.226 I/oplus_bt_qos_monitor( 5976): [oplus_bt_qos_monitor.cc:118] get_oplus_qos_data: getting qos data
+11-28 20:56:35.261 I/vendor.qti.bluetooth@1.0-ibs_handler( 2120): ProcessIbsCmd: Received IBS_SLEEP_IND: 0xFE
+11-28 20:56:35.261 D/vendor.qti.bluetooth@1.0-ibs_handler( 2120): SerialClockVote: vote for UART CLK OFF
+11-28 20:56:35.356 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[165.00, 100.00, 36.00, 119.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:35.356 D/FusionLightNextGen( 4225): process end reported = 1, mode: 0, cnt: 28390, lux 12.6, cct -1.0, r/g/b/c: 165.0/100.0/36.0/119.0, R/G/B: -1.0/-1.0/-1.0, bri 903.0, match 0.00, ir 0.114962, conf 0.0, ts 20432833878744
+11-28 20:56:35.411 D/vendor.qti.bluetooth@1.0-wake_lock( 2120): Release wakelock is released 
+11-28 20:56:35.546 I/sensors-hal( 2137): handle_sns_client_event:274, accel_sample: 0: ts=20432873777755 ns; value = [0.168694, 0.215354, 9.663414], status=3
+11-28 20:56:35.547 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[163.00, 95.00, 35.00, 115.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:35.740 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[165.00, 92.00, 30.00, 116.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:35.740 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:217, high_pwm_light:lux 11.0,cct 5300.0,brl/algo/ir 903.0/5.0/0.0,pwm/dc 0.0/0.0,rgbc 165.000000/92.000000/30.000000/116.000000,ts 20433215656869,cnt 27557,flag 0
+11-28 20:56:35.781 D/BatteryChargeControl( 2249): bcc get no support from charging protocol
+11-28 20:56:35.810 D/Subsys-ScoreAppManager( 5954): handleMessage what:11
+11-28 20:56:35.810 D/Subsys-ScoreAppManager( 5954): EVENT_DNS_CHECK_RESULT delay 1000 reqId63 mNetDnsScore={111=com.oplus.sense.netscore.H3@912cbd3}
+11-28 20:56:35.810 D/Subsys-ScoreAppManager( 5954): EVENT_DNS_CHECK_RESULT t reqId 63
+11-28 20:56:35.810 D/Subsys-ScoreAppManager( 5954): set dns score to 50
+11-28 20:56:35.811 D/NetworkService[0]( 5954): getIfIndexByNetid netId:111,ifName:wlan0,ifIndex:28
+11-28 20:56:35.811 D/NetworkService[1]( 5954): getIfIndexByNetid netId:111,ifName:wlan0,ifIndex:28
+11-28 20:56:35.812 D/DnsDomainBlock( 5759): onDnsEvent: latencyMs=805, returnCode=7, uid=1000
+11-28 20:56:35.813 W/dumpsys (13469): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+11-28 20:56:35.930 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[162.00, 101.00, 37.00, 116.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:36.121 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[153.00, 103.00, 31.00, 115.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:36.312 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[171.00, 114.00, 42.00, 125.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:36.312 D/FusionLightNextGen( 4225): process end reported = 1, mode: 0, cnt: 28395, lux 12.3, cct -1.0, r/g/b/c: 171.0/114.0/42.0/125.0, R/G/B: -1.0/-1.0/-1.0, bri 903.0, match 0.00, ir 0.097521, conf 0.0, ts 20433789724109
+11-28 20:56:36.464 I/touch-main( 2235): N| [readTemper] read temperature 24000
+11-28 20:56:36.504 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[169.00, 116.00, 42.00, 128.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:36.694 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[167.00, 104.00, 32.00, 121.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:36.781 D/BatteryChargeControl( 2249): bcc get no support from charging protocol
+11-28 20:56:36.886 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[169.00, 101.00, 39.00, 123.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:36.913 W/OPLUS_LOG_LOAD( 4225): ==LOGS PROG INFO, prog(system_server) ==
+11-28 20:56:36.913 V/AlarmManager( 4225): sending alarm Alarm{d355a85 type 1 origWhen 1795870596912 whenElapsed 20434419 android} uid 1000 whenElapsed 20434419 windowLength 0 maxWhenElapsed 20434419 repeatInterval 0 action null component null tag StorgaeBandInfoAlarmTag flags 0x9 procName system_server
+11-28 20:56:36.913 E/OplusStorageUFSBandwidth( 4225): storage_io_metrics_path is /proc/oplus_storage/io_metrics/forever/
+11-28 20:56:36.914 E/OplusStorageUFSBandwidth( 4225): Bandwidth - Read: 0.00 MB/s, Write: 0.00 MB/s
+11-28 20:56:36.914 E/OplusStorageUFSBandwidth( 4225): Task time: 1ms
+11-28 20:56:36.917 E/OplusStorageUFSBandwidth( 4225): Alarm set to trigger in 10 seconds
+11-28 20:56:37.006 W/dumpsys (13477): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+11-28 20:56:37.076 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[173.00, 115.00, 39.00, 129.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:37.276 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[165.00, 104.00, 37.00, 121.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:37.276 D/FusionLightNextGen( 4225): process end reported = 1, mode: 0, cnt: 28400, lux 12.7, cct -1.0, r/g/b/c: 165.0/104.0/37.0/121.0, R/G/B: -1.0/-1.0/-1.0, bri 903.0, match 0.00, ir 0.119545, conf 0.0, ts 20434753910984
+11-28 20:56:37.288 D/VendorWifiService( 5954): onEvent event:9,action:1
+11-28 20:56:37.292 D/ScorerUtils( 4225): isLowTraffic: txTputKBps=0, rxTputKBps=0
+11-28 20:56:37.293 D/OplusWifiPower_TriggerCenter( 4225): mComponentCallback: wifistat
+11-28 20:56:37.468 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[162.00, 99.00, 39.00, 118.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:37.659 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[172.00, 116.00, 43.00, 129.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:37.659 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:217, high_pwm_light:lux 13.9,cct 5300.0,brl/algo/ir 903.0/5.0/0.0,pwm/dc 0.0/0.0,rgbc 172.000000/116.000000/43.000000/129.000000,ts 20435135688380,cnt 27567,flag 0
+11-28 20:56:37.781 D/BatteryChargeControl( 2249): bcc get no support from charging protocol
+11-28 20:56:37.850 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[157.00, 98.00, 31.00, 115.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:38.027 D/gaia-GaiaConnectChecker( 9914): start connect check++
+11-28 20:56:38.040 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[169.00, 108.00, 39.00, 123.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:38.186 W/dumpsys (13483): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+11-28 20:56:38.232 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[159.00, 97.00, 29.00, 119.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:38.232 D/FusionLightNextGen( 4225): process end reported = 1, mode: 0, cnt: 28405, lux 12.1, cct -1.0, r/g/b/c: 159.0/97.0/29.0/119.0, R/G/B: -1.0/-1.0/-1.0, bri 903.0, match 0.00, ir 0.157491, conf 0.0, ts 20435709695828
+11-28 20:56:38.423 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[160.00, 100.00, 33.00, 116.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:38.614 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[169.00, 109.00, 39.00, 126.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:38.782 D/BatteryChargeControl( 2249): bcc get no support from charging protocol
+11-28 20:56:38.805 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[171.00, 108.00, 37.00, 121.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:38.915 V/AlarmManager( 4225): sending alarm Alarm{3f61a01 type 1 origWhen 1795870598914 whenElapsed 20436421 android} uid 1000 whenElapsed 20436421 windowLength 0 maxWhenElapsed 20436421 repeatInterval 0 action null component null tag StorgaeBandInfoAlarmTag flags 0x9 procName system_server
+11-28 20:56:38.915 E/OplusStorageUFSBandwidth( 4225): storage_io_metrics_path is /proc/oplus_storage/io_metrics/forever/
+11-28 20:56:38.916 E/OplusStorageUFSBandwidth( 4225): Bandwidth - Read: 0.00 MB/s, Write: 0.00 MB/s
+11-28 20:56:38.916 E/OplusStorageUFSBandwidth( 4225): Task time: 1ms
+11-28 20:56:38.918 E/OplusStorageUFSBandwidth( 4225): Alarm set to trigger in 10 seconds
+11-28 20:56:38.997 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[174.00, 115.00, 43.00, 129.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:39.018 E/PERFHAL-OPTSHANDLER( 2168): PERFHAL-OPTSHANDLER: unsupported() 942: Error: This resource is not supported
+11-28 20:56:39.018 E/PERFHAL-RESOURCEQS( 2168): PERFHAL-RESOURCEQS: RemoveAndApply() 292: Failed to reset optimization here [18, 41]
+11-28 20:56:39.018 I/[UAH_CLIENT]( 2168): UahRelease, handle:10511
+11-28 20:56:39.018 I/[UAH_CLIENT]( 2168): UahPlatformResAcquire
+11-28 20:56:39.019 I/[UAH_CLIENT]( 2168): UahEventAcquire, cmdid:-3, pkg:2168 13427, identity:qcom-perfd
+11-28 20:56:39.019 E/PERFHAL-RESOURCEQS( 2168): PERFHAL-RESOURCEQS: AddAndApply() 130: Resource with major=18, minor=41 not supported
+11-28 20:56:39.062 V/Codec2-DumpInput( 2180): [processLoop:L764][c2.qti.avc.decoder_57]QueueRead[0] empty, waiting buffer.
+11-28 20:56:39.197 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[160.00, 95.00, 30.00, 117.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:39.198 D/FusionLightNextGen( 4225): process end reported = 1, mode: 0, cnt: 28410, lux 13.2, cct -1.0, r/g/b/c: 160.0/95.0/30.0/117.0, R/G/B: -1.0/-1.0/-1.0, bri 903.0, match 0.00, ir 0.141419, conf 0.0, ts 20436673880828
+11-28 20:56:39.376 W/dumpsys (13489): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+11-28 20:56:39.387 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[150.00, 94.00, 32.00, 115.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:39.579 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[163.00, 106.00, 38.00, 120.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:39.579 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:217, high_pwm_light:lux 12.7,cct 5300.0,brl/algo/ir 903.0/5.0/0.0,pwm/dc 0.0/0.0,rgbc 163.000000/106.000000/38.000000/120.000000,ts 20437055644109,cnt 27577,flag 0
+11-28 20:56:39.769 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[171.00, 115.00, 42.00, 127.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:39.782 D/BatteryChargeControl( 2249): bcc get no support from charging protocol
+11-28 20:56:39.825 D/vendor.oplus.hardware.charger-V10-service( 2249): ret_value:160, read content:,240,240,3874,3869,-42,47,53,1,9,0,209,4980,53,1,4530,1100,2000,0,0,1410065408,0,0,1,0,2,0,0,0,1,7184,98,5952,3096,6690,0,0,0,0,0,0,46.28,53,52.75,45.49,46.53,
+11-28 20:56:39.825 D/vendor.oplus.hardware.charger-V10-service( 2249): gmtime: 2026-11-28-20-56-39
+11-28 20:56:39.826 D/vendor.oplus.hardware.charger-V10-service( 2249): usb_online:1, ac_online:-2147483648, wireless_online:0
+11-28 20:56:39.961 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[171.00, 108.00, 29.00, 120.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:40.151 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[169.00, 99.00, 38.00, 124.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:40.151 D/FusionLightNextGen( 4225): process end reported = 1, mode: 0, cnt: 28415, lux 13.0, cct -1.0, r/g/b/c: 169.0/99.0/38.0/124.0, R/G/B: -1.0/-1.0/-1.0, bri 903.0, match 0.00, ir 0.134556, conf 0.0, ts 20437629132547
+11-28 20:56:40.321 D/VendorWifiService( 5954): onEvent event:9,action:1
+11-28 20:56:40.326 D/ScorerUtils( 4225): isLowTraffic: txTputKBps=0, rxTputKBps=0
+11-28 20:56:40.326 D/OplusWifiPower_TriggerCenter( 4225): mComponentCallback: wifistat
+11-28 20:56:40.344 D/LOWI-9.0.1.125( 7930): [LOWI-Scan] wait_event:Wait done with Cmd 103
+11-28 20:56:40.344 D/LOWI-9.0.1.125( 7930): [LOWI-Scan] do_listen_events: Rcvd valid Netlink Cmd 0 Err 0
+11-28 20:56:40.344 I/cnss-daemon( 3007): nl80211 response handler invoked
+11-28 20:56:40.344 I/cnss-daemon( 3007): nl80211_response_handler: cmd 103, vendorID 4980, subcmd 182  received
+11-28 20:56:40.344 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[165.00, 108.00, 37.00, 122.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:40.344 I/WifiHAL ( 2141): event received NL80211_CMD_VENDOR, vendor_id = 0x1374, subcmd = 0xb6
+11-28 20:56:40.534 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[166.00, 104.00, 35.00, 120.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:40.613 W/dumpsys (13496): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+11-28 20:56:40.725 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[170.00, 105.00, 34.00, 120.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:40.783 D/BatteryChargeControl( 2249): bcc get no support from charging protocol
+11-28 20:56:40.916 V/AlarmManager( 4225): sending alarm Alarm{aa9553d type 1 origWhen 1795870600916 whenElapsed 20438422 android} uid 1000 whenElapsed 20438422 windowLength 0 maxWhenElapsed 20438422 repeatInterval 0 action null component null tag StorgaeBandInfoAlarmTag flags 0x9 procName system_server
+11-28 20:56:40.916 E/OplusStorageUFSBandwidth( 4225): storage_io_metrics_path is /proc/oplus_storage/io_metrics/forever/
+11-28 20:56:40.917 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[165.00, 101.00, 35.00, 120.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:40.917 E/OplusStorageUFSBandwidth( 4225): Bandwidth - Read: 0.00 MB/s, Write: 0.00 MB/s
+11-28 20:56:40.917 E/OplusStorageUFSBandwidth( 4225): Task time: 1ms
+11-28 20:56:40.919 E/OplusStorageUFSBandwidth( 4225): Alarm set to trigger in 10 seconds
+11-28 20:56:41.116 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[170.00, 111.00, 37.00, 121.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:41.116 D/FusionLightNextGen( 4225): process end reported = 1, mode: 0, cnt: 28420, lux 12.8, cct -1.0, r/g/b/c: 170.0/111.0/37.0/121.0, R/G/B: -1.0/-1.0/-1.0, bri 903.0, match 0.00, ir 0.087393, conf 0.0, ts 20438593880619
+11-28 20:56:41.200 I/vendor.qti.bluetooth@1.0-ibs_handler( 2120): ProcessIbsCmd: Received IBS_WAKE_IND: 0xFD
+11-28 20:56:41.200 D/vendor.qti.bluetooth@1.0-ibs_handler( 2120): SerialClockVote: vote for UART CLK ON
+11-28 20:56:41.200 D/vendor.qti.bluetooth@1.0-wake_lock( 2120): Acquire wakelock is acquired 
+11-28 20:56:41.200 I/vendor.qti.bluetooth@1.0-ibs_handler( 2120): ProcessIbsCmd: Writing IBS_WAKE_ACK
+11-28 20:56:41.201 D/btm_acl ( 5976): [btm_acl.cc:376] btm_bda_to_acl: bda=00:00:00:00:00:00 transport=1 not found in acl_db
+11-28 20:56:41.201 D/btm_acl ( 5976): [btm_acl.cc:376] btm_bda_to_acl: bda=00:00:00:00:00:00 transport=1 not found in acl_db
+11-28 20:56:41.201 D/btm_acl ( 5976): [btm_acl.cc:376] btm_bda_to_acl: bda=00:00:00:00:00:00 transport=1 not found in acl_db
+11-28 20:56:41.201 D/btm_acl ( 5976): [btm_acl.cc:376] btm_bda_to_acl: bda=00:00:00:00:00:00 transport=1 not found in acl_db
+11-28 20:56:41.201 D/btm_acl ( 5976): [btm_acl.cc:376] btm_bda_to_acl: bda=00:00:00:00:00:00 transport=1 not found in acl_db
+11-28 20:56:41.201 I/bt_btm_pm( 5976): [btm_pm.cc:766] btm_pm_proc_mode_change: Power mode switched from immediate:sniff[2] to immediate:active[0]
+11-28 20:56:41.202 D/btm_sco ( 5976): [btm_sco.cc:1026] btm_sco_disc_chk_pend_for_modechange: Checking for SCO pending mode change events hci_handle:0x0004 p->state:SCO_ST_UNUSED
+11-28 20:56:41.202 I/oplus_bt_power( 5976): [oplus_bt_power.cc:358]  acl_links_num: 2, is_any_active_acl = 1
+11-28 20:56:41.202 I/oplus_bt_dual_sync( 5976): [oplus_bt_dual_sync.cc:627] do_stack_up_sync: stack_to_apk_type = 27
+11-28 20:56:41.203 I/oplus_bt_dual_sync( 5976): [oplus_bt_dual_sync.cc:675] operator(): up_sync done.
+11-28 20:56:41.204 D/OplusWifiBroadCastDispatcher( 4225): mBroadcastReceiver: onReceiver  action=oplus.bluetooth.sar.TX_STATUS
+11-28 20:56:41.204 D/bluetooth( 5976): [rfc_l2cap_if.cc:294] RFCOMM_BufDataInd:  
+11-28 20:56:41.204 D/bluetooth( 5976): [rfc_l2cap_if.cc:306] RFCOMM_BufDataInd: event 4, p_mcb=0x79f1f0be58
+11-28 20:56:41.204 D/bt_device_interop( 5976): [interop_oplus.cc:614] interop_oplus_match_addr: OplusRfcommPtsTestCases, check xx:xx:xx:xx:4a:ad return false
+11-28 20:56:41.204 D/bt_device_interop( 5976): [interop_oplus.cc:626]  interop_oplus_match_name_impl:[OplusRfcommPtsTestCases] check ****mi Smart Band 10 4AAD return 0
+11-28 20:56:41.204 D/bt_device_interop( 5976): [interop_oplus.cc:797] interop_oplus_match_ver: [OplusRfcommPtsTestCases] check xx:xx:xx:xx:4a:ad return false
+11-28 20:56:41.204 D/bt_device_interop( 5976): [interop_oplus.cc:639] interop_oplus_match_both_name_and_addr_impl: [OplusRfcommPtsTestCases] check ****mi Smart Band 10 4AAD-xx:xx:xx:xx:4a:ad return false
+11-28 20:56:41.204 D/bt_device_interop( 5976): [interop_oplus.cc:664] interop_oplus_match_both_name_addr_and_ver_impl: [OplusRfcommPtsTestCases] check ****mi Smart Band 10 4AAD-xx:xx:xx:xx:4a:ad-0x0D:0x02B0:0x0315 return false
+11-28 20:56:41.204 D/bt_bta_dm( 5976): [bta_dm_act.cc:1090] bta_dm_rm_cback: BTA Role management callback count:2 status:BTA_SYS_CONN_BUSY peer:xx:xx:xx:xx:4a:ad
+11-28 20:56:41.205 D/bt_device_interop( 5976): [interop_oplus.cc:614] interop_oplus_match_addr: OplusGapNotDoSniffSubrating, check xx:xx:xx:xx:4a:ad return false
+11-28 20:56:41.205 D/bt_device_interop( 5976): [interop_oplus.cc:626]  interop_oplus_match_name_impl:[OplusGapNotDoSniffSubrating] check ****mi Smart Band 10 4AAD return 0
+11-28 20:56:41.205 D/bt_device_interop( 5976): [interop_oplus.cc:797] interop_oplus_match_ver: [OplusGapNotDoSniffSubrating] check xx:xx:xx:xx:4a:ad return false
+11-28 20:56:41.205 D/bt_device_interop( 5976): [interop_oplus.cc:639] interop_oplus_match_both_name_and_addr_impl: [OplusGapNotDoSniffSubrating] check ****mi Smart Band 10 4AAD-xx:xx:xx:xx:4a:ad return false
+11-28 20:56:41.205 D/bt_device_interop( 5976): [interop_oplus.cc:664] interop_oplus_match_both_name_addr_and_ver_impl: [OplusGapNotDoSniffSubrating] check ****mi Smart Band 10 4AAD-xx:xx:xx:xx:4a:ad-0x0D:0x02B0:0x0315 return false
+11-28 20:56:41.205 D/bt_btm_pm( 5976): [btm_pm.cc:269] BTM_SetPowerMode: Device is already in requested mode 0, interval: 0, max: 0, min: 0
+11-28 20:56:41.205 D/bluetooth( 5976): [bta_dm_pm.cc:1081] bta_dm_pm_active: Active power mode already set for device:xx:xx:xx:xx:4a:ad
+11-28 20:56:41.205 D/bt_bta_dm( 5976): [bta_dm_act.cc:1090] bta_dm_rm_cback: BTA Role management callback count:2 status:BTA_SYS_CONN_IDLE peer:xx:xx:xx:xx:4a:ad
+11-28 20:56:41.205 D/bt_device_interop( 5976): [interop_oplus.cc:614] interop_oplus_match_addr: OplusGapNotDoSniffSubrating, check xx:xx:xx:xx:4a:ad return false
+11-28 20:56:41.205 D/bt_device_interop( 5976): [interop_oplus.cc:626]  interop_oplus_match_name_impl:[OplusGapNotDoSniffSubrating] check ****mi Smart Band 10 4AAD return 0
+11-28 20:56:41.205 D/bt_device_interop( 5976): [interop_oplus.cc:797] interop_oplus_match_ver: [OplusGapNotDoSniffSubrating] check xx:xx:xx:xx:4a:ad return false
+11-28 20:56:41.205 D/bt_device_interop( 5976): [interop_oplus.cc:639] interop_oplus_match_both_name_and_addr_impl: [OplusGapNotDoSniffSubrating] check ****mi Smart Band 10 4AAD-xx:xx:xx:xx:4a:ad return false
+11-28 20:56:41.205 D/bt_device_interop( 5976): [interop_oplus.cc:664] interop_oplus_match_both_name_addr_and_ver_impl: [OplusGapNotDoSniffSubrating] check ****mi Smart Band 10 4AAD-xx:xx:xx:xx:4a:ad-0x0D:0x02B0:0x0315 return false
+11-28 20:56:41.210 I/bt_btif_sock_rfcomm( 5976): [btif_sock_rfc.cc:1242]  btsock_rfc_signaled: find_rfc_slot_by_id
+11-28 20:56:41.210 D/bt_bta_dm( 5976): [bta_dm_act.cc:1090] bta_dm_rm_cback: BTA Role management callback count:2 status:BTA_SYS_CONN_BUSY peer:xx:xx:xx:xx:4a:ad
+11-28 20:56:41.210 D/bt_device_interop( 5976): [interop_oplus.cc:614] interop_oplus_match_addr: OplusGapNotDoSniffSubrating, check xx:xx:xx:xx:4a:ad return false
+11-28 20:56:41.210 D/bt_device_interop( 5976): [interop_oplus.cc:626]  interop_oplus_match_name_impl:[OplusGapNotDoSniffSubrating] check ****mi Smart Band 10 4AAD return 0
+11-28 20:56:41.210 D/bt_device_interop( 5976): [interop_oplus.cc:797] interop_oplus_match_ver: [OplusGapNotDoSniffSubrating] check xx:xx:xx:xx:4a:ad return false
+11-28 20:56:41.210 D/bt_device_interop( 5976): [interop_oplus.cc:639] interop_oplus_match_both_name_and_addr_impl: [OplusGapNotDoSniffSubrating] check ****mi Smart Band 10 4AAD-xx:xx:xx:xx:4a:ad return false
+11-28 20:56:41.210 D/bt_device_interop( 5976): [interop_oplus.cc:664] interop_oplus_match_both_name_addr_and_ver_impl: [OplusGapNotDoSniffSubrating] check ****mi Smart Band 10 4AAD-xx:xx:xx:xx:4a:ad-0x0D:0x02B0:0x0315 return false
+11-28 20:56:41.210 D/bt_btm_pm( 5976): [btm_pm.cc:269] BTM_SetPowerMode: Device is already in requested mode 0, interval: 0, max: 0, min: 0
+11-28 20:56:41.210 D/bluetooth( 5976): [bta_dm_pm.cc:1081] bta_dm_pm_active: Active power mode already set for device:xx:xx:xx:xx:4a:ad
+11-28 20:56:41.211 D/bt_bta_dm( 5976): [bta_dm_act.cc:1090] bta_dm_rm_cback: BTA Role management callback count:2 status:BTA_SYS_CONN_IDLE peer:xx:xx:xx:xx:4a:ad
+11-28 20:56:41.211 D/bt_device_interop( 5976): [interop_oplus.cc:614] interop_oplus_match_addr: OplusGapNotDoSniffSubrating, check xx:xx:xx:xx:4a:ad return false
+11-28 20:56:41.211 D/bt_device_interop( 5976): [interop_oplus.cc:626]  interop_oplus_match_name_impl:[OplusGapNotDoSniffSubrating] check ****mi Smart Band 10 4AAD return 0
+11-28 20:56:41.211 D/bt_device_interop( 5976): [interop_oplus.cc:797] interop_oplus_match_ver: [OplusGapNotDoSniffSubrating] check xx:xx:xx:xx:4a:ad return false
+11-28 20:56:41.211 D/bt_device_interop( 5976): [interop_oplus.cc:639] interop_oplus_match_both_name_and_addr_impl: [OplusGapNotDoSniffSubrating] check ****mi Smart Band 10 4AAD-xx:xx:xx:xx:4a:ad return false
+11-28 20:56:41.211 D/bt_device_interop( 5976): [interop_oplus.cc:664] interop_oplus_match_both_name_addr_and_ver_impl: [OplusGapNotDoSniffSubrating] check ****mi Smart Band 10 4AAD-xx:xx:xx:xx:4a:ad-0x0D:0x02B0:0x0315 return false
+11-28 20:56:41.211 D/bt_btif_sock_rfcomm( 5976): [btif_sock_rfc.cc:917]  rfcomm_cback: event= 33, rfcomm_slot_id= 304
+11-28 20:56:41.211 I/bluetooth( 5976): [btif_bqr.cc:1267] vendor_specific_event_callback: Unhandled BQR subevent 0x01
+11-28 20:56:41.211 D/bluetooth( 5976): [btif_bqr.cc:752] CategorizeBqrEvent: length: 145 quality_report_id: 0x01
+11-28 20:56:41.211 I/bluetooth( 5976): [btif_bqr.cc:1204] bqr_delivery_event: len: 145, bqr_id: 1, addr: xx:xx:xx:xx:96:cd, lmp_ver: 14, manufacturer_id: 2566, lmp_subver: 3
+11-28 20:56:41.211 I/bt_btif_sock_rfcomm( 5976): [btif_sock_rfc.cc:1242]  btsock_rfc_signaled: find_rfc_slot_by_id
+11-28 20:56:41.211 I/vendor.qti.bluetooth@1.0-ibs_handler( 2120): DeviceWakeUp: Writing IBS_WAKE_IND
+11-28 20:56:41.211 I/BluetoothInCallService( 5976): BluetoothInCallService = null
+11-28 20:56:41.211 I/BluetoothQualityReportJni( 5976): [com_android_bluetooth_BluetoothQualityReport.cpp:48] bqr_delivery_callback: 
+11-28 20:56:41.211 I/BluetoothQualityReportNativeInterface( 5976): rawData Length = 145
+11-28 20:56:41.211 D/bt_bta_dm( 5976): [bta_dm_act.cc:1090] bta_dm_rm_cback: BTA Role management callback count:2 status:BTA_SYS_CONN_BUSY peer:xx:xx:xx:xx:4a:ad
+11-28 20:56:41.212 D/bt_device_interop( 5976): [interop_oplus.cc:614] interop_oplus_match_addr: OplusGapNotDoSniffSubrating, check xx:xx:xx:xx:4a:ad return false
+11-28 20:56:41.212 D/bt_device_interop( 5976): [interop_oplus.cc:626]  interop_oplus_match_name_impl:[OplusGapNotDoSniffSubrating] check ****mi Smart Band 10 4AAD return 0
+11-28 20:56:41.212 D/bt_device_interop( 5976): [interop_oplus.cc:797] interop_oplus_match_ver: [OplusGapNotDoSniffSubrating] check xx:xx:xx:xx:4a:ad return false
+11-28 20:56:41.212 D/bt_device_interop( 5976): [interop_oplus.cc:639] interop_oplus_match_both_name_and_addr_impl: [OplusGapNotDoSniffSubrating] check ****mi Smart Band 10 4AAD-xx:xx:xx:xx:4a:ad return false
+11-28 20:56:41.212 D/bt_device_interop( 5976): [interop_oplus.cc:664] interop_oplus_match_both_name_addr_and_ver_impl: [OplusGapNotDoSniffSubrating] check ****mi Smart Band 10 4AAD-xx:xx:xx:xx:4a:ad-0x0D:0x02B0:0x0315 return false
+11-28 20:56:41.212 I/vendor.qti.bluetooth@1.0-ibs_handler( 2120): ProcessIbsCmd: Received IBS_WAKE_ACK: 0xFC
+11-28 20:56:41.212 I/vendor.qti.bluetooth@1.0-ibs_handler( 2120): ProcessIbsCmd: Signal wack_cond_
+11-28 20:56:41.212 D/vendor.qti.bluetooth@1.0-ibs_handler( 2120): DeviceWakeUp: Unblocked from waiting for FC, pthread_cond_timedwait ret = 0
+11-28 20:56:41.212 D/bt_btm_pm( 5976): [btm_pm.cc:269] BTM_SetPowerMode: Device is already in requested mode 0, interval: 0, max: 0, min: 0
+11-28 20:56:41.212 D/bluetooth( 5976): [bta_dm_pm.cc:1081] bta_dm_pm_active: Active power mode already set for device:xx:xx:xx:xx:4a:ad
+11-28 20:56:41.212 D/bt_bta_dm( 5976): [bta_dm_act.cc:1090] bta_dm_rm_cback: BTA Role management callback count:2 status:BTA_SYS_CONN_IDLE peer:xx:xx:xx:xx:4a:ad
+11-28 20:56:41.212 D/bt_device_interop( 5976): [interop_oplus.cc:614] interop_oplus_match_addr: OplusGapNotDoSniffSubrating, check xx:xx:xx:xx:4a:ad return false
+11-28 20:56:41.212 D/bt_device_interop( 5976): [interop_oplus.cc:626]  interop_oplus_match_name_impl:[OplusGapNotDoSniffSubrating] check ****mi Smart Band 10 4AAD return 0
+11-28 20:56:41.212 D/bt_device_interop( 5976): [interop_oplus.cc:797] interop_oplus_match_ver: [OplusGapNotDoSniffSubrating] check xx:xx:xx:xx:4a:ad return false
+11-28 20:56:41.212 D/bt_device_interop( 5976): [interop_oplus.cc:639] interop_oplus_match_both_name_and_addr_impl: [OplusGapNotDoSniffSubrating] check ****mi Smart Band 10 4AAD-xx:xx:xx:xx:4a:ad return false
+11-28 20:56:41.212 D/bt_device_interop( 5976): [interop_oplus.cc:664] interop_oplus_match_both_name_addr_and_ver_impl: [OplusGapNotDoSniffSubrating] check ****mi Smart Band 10 4AAD-xx:xx:xx:xx:4a:ad-0x0D:0x02B0:0x0315 return false
+11-28 20:56:41.213 D/bt_btif_sock_rfcomm( 5976): [btif_sock_rfc.cc:917]  rfcomm_cback: event= 33, rfcomm_slot_id= 304
+11-28 20:56:41.213 I/bluetooth( 5976): [btif_bqr.cc:1267] vendor_specific_event_callback: Unhandled BQR subevent 0x01
+11-28 20:56:41.213 D/bluetooth( 5976): [btif_bqr.cc:752] CategorizeBqrEvent: length: 145 quality_report_id: 0x01
+11-28 20:56:41.213 I/bluetooth( 5976): [btif_bqr.cc:1204] bqr_delivery_event: len: 145, bqr_id: 1, addr: xx:xx:xx:xx:4a:ad, lmp_ver: 13, manufacturer_id: 688, lmp_subver: 789
+11-28 20:56:41.213 I/BluetoothQualityReportNativeInterface( 5976): BQR: {
+11-28 20:56:41.213 I/BluetoothQualityReportNativeInterface( 5976):   mAddr: XX:XX:XX:XX:96:CD, mLmpVer: 0x0E, mLmpSubVer: 0x0003, mManufacturerId: 0x0A06, mName: ROSE Ceramics U, mBluetoothClass: 248404,
+11-28 20:56:41.213 I/BluetoothQualityReportNativeInterface( 5976):   BqrCommon: {
+11-28 20:56:41.213 I/BluetoothQualityReportNativeInterface( 5976):     mQualityReportId: Quality monitor(0x01), mPacketType: TYPE_DM1(0x10), mConnectionHandle: 0x0003, mConnectionRole: 0(0), mTxPowerLevel: 10, mRssi: -58, mSnr: 0, mUnusedAfhChannelCount: 59,
+11-28 20:56:41.213 I/BluetoothQualityReportNativeInterface( 5976):     mAfhSelectUnidealChannelCount: 0, mLsto: 8000, mPiconetClock: 0x03E4CEB6, mRetransmissionCount: 2, mNoRxCount: 2, mNakCount: 0, mLastTxAckTimestamp: 0x03E48966, mFlowOffCount: 0,
+11-28 20:56:41.213 I/BluetoothQualityReportNativeInterface( 5976):     mLastFlowOnTimestamp: 0x0FFFFFFE, mOverflowCount: 0, mUnderflowCount: 0, mAddr: XX:XX:XX:XX:96:CD, mCalFailedItemCount: 0,
+11-28 20:56:41.213 I/BluetoothQualityReportNativeInterface( 5976):     mTxTotalPackets: 0, mTxUnackPackets: 0, mTxFlushPackets: 0, mTxLastSubeventPackets: 0, mCrcErrorPackets: 0, mRxDupPackets: 0, mRxUnRecvPackets: 9, mCoexInfoMask: 0
+11-28 20:56:41.213 I/BluetoothQualityReportNativeInterface( 5976):   }
+11-28 20:56:41.213 I/BluetoothQualityReportNativeInterface( 5976): }
+11-28 20:56:41.213 I/oplus_bt_dual_sync( 5976): [oplus_bt_dual_sync.cc:151] stack_down_sync_action: type=18, len=17
+11-28 20:56:41.213 I/BluetoothInCallService( 5976): BluetoothInCallService = null
+11-28 20:56:41.213 I/oplus_bt_qos_monitor( 5976): [oplus_bt_qos_monitor.cc:118] get_oplus_qos_data: getting qos data
+11-28 20:56:41.213 I/BluetoothQualityReportJni( 5976): [com_android_bluetooth_BluetoothQualityReport.cpp:48] bqr_delivery_callback: 
+11-28 20:56:41.213 I/BluetoothQualityReportNativeInterface( 5976): rawData Length = 145
+11-28 20:56:41.214 I/BluetoothQualityReportNativeInterface( 5976): BQR: {
+11-28 20:56:41.214 I/BluetoothQualityReportNativeInterface( 5976):   mAddr: XX:XX:XX:XX:4A:AD, mLmpVer: 0x0D, mLmpSubVer: 0x0315, mManufacturerId: 0x02B0, mName: Xiaomi Smart Band 10 4AAD, mBluetoothClass: 0,
+11-28 20:56:41.214 I/BluetoothQualityReportNativeInterface( 5976):   BqrCommon: {
+11-28 20:56:41.214 I/BluetoothQualityReportNativeInterface( 5976):     mQualityReportId: Quality monitor(0x01), mPacketType: TYPE_DM1(0x10), mConnectionHandle: 0x0004, mConnectionRole: 0(0), mTxPowerLevel: 15, mRssi: -56, mSnr: 0, mUnusedAfhChannelCount: 59,
+11-28 20:56:41.214 I/BluetoothQualityReportNativeInterface( 5976):     mAfhSelectUnidealChannelCount: 0, mLsto: 8000, mPiconetClock: 0x03E4CEB7, mRetransmissionCount: 6, mNoRxCount: 6, mNakCount: 0, mLastTxAckTimestamp: 0x03E4CE7A, mFlowOffCount: 0,
+11-28 20:56:41.214 I/BluetoothQualityReportNativeInterface( 5976):     mLastFlowOnTimestamp: 0x0FFFFFFE, mOverflowCount: 0, mUnderflowCount: 0, mAddr: XX:XX:XX:XX:4A:AD, mCalFailedItemCount: 0,
+11-28 20:56:41.214 I/BluetoothQualityReportNativeInterface( 5976):     mTxTotalPackets: 0, mTxUnackPackets: 0, mTxFlushPackets: 0, mTxLastSubeventPackets: 0, mCrcErrorPackets: 0, mRxDupPackets: 0, mRxUnRecvPackets: 10, mCoexInfoMask: 0
+11-28 20:56:41.214 I/BluetoothQualityReportNativeInterface( 5976):   }
+11-28 20:56:41.214 I/BluetoothQualityReportNativeInterface( 5976): }
+11-28 20:56:41.215 I/oplus_bt_dual_sync( 5976): [oplus_bt_dual_sync.cc:151] stack_down_sync_action: type=18, len=17
+11-28 20:56:41.215 I/oplus_bt_qos_monitor( 5976): [oplus_bt_qos_monitor.cc:118] get_oplus_qos_data: getting qos data
+11-28 20:56:41.260 I/vendor.qti.bluetooth@1.0-ibs_handler( 2120): ProcessIbsCmd: Received IBS_SLEEP_IND: 0xFE
+11-28 20:56:41.307 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[169.00, 108.00, 41.00, 121.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:41.463 I/vendor.qti.bluetooth@1.0-ibs_handler( 2120): DeviceSleep: TX Awake, Sending SLEEP_IND
+11-28 20:56:41.463 D/vendor.qti.bluetooth@1.0-ibs_handler( 2120): SerialClockVote: vote for UART CLK OFF
+11-28 20:56:41.465 I/touch-main( 2235): N| [readTemper] read temperature 24000
+11-28 20:56:41.499 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[168.00, 105.00, 36.00, 122.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:41.499 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:217, high_pwm_light:lux 12.6,cct 5300.0,brl/algo/ir 903.0/5.0/0.0,pwm/dc 0.0/0.0,rgbc 168.000000/105.000000/36.000000/122.000000,ts 20438975671192,cnt 27587,flag 0
+11-28 20:56:41.613 D/vendor.qti.bluetooth@1.0-wake_lock( 2120): Release wakelock is released 
+11-28 20:56:41.690 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[165.00, 95.00, 34.00, 119.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:41.783 D/BatteryChargeControl( 2249): bcc get no support from charging protocol
+11-28 20:56:41.834 W/dumpsys (13505): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+11-28 20:56:41.881 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[166.00, 110.00, 40.00, 121.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:42.072 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[162.00, 98.00, 31.00, 117.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:42.072 D/FusionLightNextGen( 4225): process end reported = 1, mode: 0, cnt: 28425, lux 12.8, cct -1.0, r/g/b/c: 162.0/98.0/31.0/117.0, R/G/B: -1.0/-1.0/-1.0, bri 903.0, match 0.00, ir 0.125621, conf 0.0, ts 20439549700619
+11-28 20:56:42.074 I/system_server( 4225): Background young concurrent mark compact GC freed 90MB AllocSpace bytes, 5(100KB) LOS objects, 40% free, 127MB/214MB, paused 1.920ms,3.402ms total 139.599ms
+11-28 20:56:42.126 I/AccessibilityWindowsPopulator( 4225): getInsensibleFlag flag = 0
+11-28 20:56:42.250 I/vendor.qti.bluetooth@1.0-ibs_handler( 2120): ProcessIbsCmd: Received IBS_WAKE_IND: 0xFD
+11-28 20:56:42.250 D/vendor.qti.bluetooth@1.0-ibs_handler( 2120): SerialClockVote: vote for UART CLK ON
+11-28 20:56:42.250 D/vendor.qti.bluetooth@1.0-wake_lock( 2120): Acquire wakelock is acquired 
+11-28 20:56:42.250 I/vendor.qti.bluetooth@1.0-ibs_handler( 2120): ProcessIbsCmd: Writing IBS_WAKE_ACK
+11-28 20:56:42.252 D/btm_acl ( 5976): [btm_acl.cc:376] btm_bda_to_acl: bda=00:00:00:00:00:00 transport=1 not found in acl_db
+11-28 20:56:42.252 D/btm_acl ( 5976): [btm_acl.cc:376] btm_bda_to_acl: bda=00:00:00:00:00:00 transport=1 not found in acl_db
+11-28 20:56:42.252 D/btm_acl ( 5976): [btm_acl.cc:376] btm_bda_to_acl: bda=00:00:00:00:00:00 transport=1 not found in acl_db
+11-28 20:56:42.252 D/btm_acl ( 5976): [btm_acl.cc:376] btm_bda_to_acl: bda=00:00:00:00:00:00 transport=1 not found in acl_db
+11-28 20:56:42.252 D/btm_acl ( 5976): [btm_acl.cc:376] btm_bda_to_acl: bda=00:00:00:00:00:00 transport=1 not found in acl_db
+11-28 20:56:42.252 I/bt_btm_pm( 5976): [btm_pm.cc:766] btm_pm_proc_mode_change: Power mode switched from immediate:active[0] to immediate:sniff[2]
+11-28 20:56:42.252 D/btm_sco ( 5976): [btm_sco.cc:1026] btm_sco_disc_chk_pend_for_modechange: Checking for SCO pending mode change events hci_handle:0x0004 p->state:SCO_ST_UNUSED
+11-28 20:56:42.252 I/oplus_bt_power( 5976): [oplus_bt_power.cc:358]  acl_links_num: 2, is_any_active_acl = 0
+11-28 20:56:42.252 I/oplus_bt_dual_sync( 5976): [oplus_bt_dual_sync.cc:627] do_stack_up_sync: stack_to_apk_type = 27
+11-28 20:56:42.254 I/oplus_bt_dual_sync( 5976): [oplus_bt_dual_sync.cc:675] operator(): up_sync done.
+11-28 20:56:42.255 D/OplusWifiBroadCastDispatcher( 4225): mBroadcastReceiver: onReceiver  action=oplus.bluetooth.sar.TX_STATUS
+11-28 20:56:42.263 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[165.00, 98.00, 36.00, 119.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:42.291 I/vendor.qti.bluetooth@1.0-ibs_handler( 2120): ProcessIbsCmd: Received IBS_SLEEP_IND: 0xFE
+11-28 20:56:42.291 D/vendor.qti.bluetooth@1.0-ibs_handler( 2120): SerialClockVote: vote for UART CLK OFF
+11-28 20:56:42.441 D/vendor.qti.bluetooth@1.0-wake_lock( 2120): Release wakelock is released 
+11-28 20:56:42.453 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[163.00, 99.00, 37.00, 119.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:42.645 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[160.00, 97.00, 29.00, 114.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:42.784 D/BatteryChargeControl( 2249): bcc get no support from charging protocol
+11-28 20:56:42.837 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[164.00, 96.00, 37.00, 120.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:42.918 V/AlarmManager( 4225): sending alarm Alarm{f3fd42c type 1 origWhen 1795870602918 whenElapsed 20440424 android} uid 1000 whenElapsed 20440424 windowLength 0 maxWhenElapsed 20440424 repeatInterval 0 action null component null tag StorgaeBandInfoAlarmTag flags 0x9 procName system_server
+11-28 20:56:42.919 E/OplusStorageUFSBandwidth( 4225): storage_io_metrics_path is /proc/oplus_storage/io_metrics/forever/
+11-28 20:56:42.921 E/OplusStorageUFSBandwidth( 4225): Bandwidth - Read: 0.00 MB/s, Write: 0.00 MB/s
+11-28 20:56:42.921 E/OplusStorageUFSBandwidth( 4225): Task time: 2ms
+11-28 20:56:42.922 E/OplusStorageUFSBandwidth( 4225): Alarm set to trigger in 10 seconds
+11-28 20:56:43.036 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[163.00, 97.00, 32.00, 117.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:43.036 D/FusionLightNextGen( 4225): process end reported = 1, mode: 0, cnt: 28430, lux 11.9, cct -1.0, r/g/b/c: 163.0/97.0/32.0/117.0, R/G/B: -1.0/-1.0/-1.0, bri 903.0, match 0.00, ir 0.121874, conf 0.0, ts 20440513886609
+11-28 20:56:43.063 W/dumpsys (13512): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+11-28 20:56:43.227 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[164.00, 98.00, 39.00, 119.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:43.356 D/VendorWifiService( 5954): onEvent event:9,action:1
+11-28 20:56:43.360 D/ScorerUtils( 4225): isLowTraffic: txTputKBps=0, rxTputKBps=0
+11-28 20:56:43.360 D/OplusWifiPower_TriggerCenter( 4225): mComponentCallback: wifistat
+11-28 20:56:43.419 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[168.00, 109.00, 38.00, 127.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:43.419 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:217, high_pwm_light:lux 13.1,cct 5300.0,brl/algo/ir 903.0/5.0/0.0,pwm/dc 0.0/0.0,rgbc 168.000000/109.000000/38.000000/127.000000,ts 20440895676817,cnt 27597,flag 0
+11-28 20:56:43.428 E/OsenseCommonUtils( 4225): write /dev/memcg/memory.force_shrink_file failed
+11-28 20:56:43.428 E/OsenseCommonUtils( 4225): java.io.IOException: write failed: EBUSY (Device or resource busy)
+11-28 20:56:43.428 E/OsenseCommonUtils( 4225): 	at libcore.io.IoBridge.write(IoBridge.java:651)
+11-28 20:56:43.428 E/OsenseCommonUtils( 4225): 	at java.io.FileOutputStream.write(FileOutputStream.java:436)
+11-28 20:56:43.428 E/OsenseCommonUtils( 4225): 	at sun.nio.cs.StreamEncoder.writeBytes(StreamEncoder.java:233)
+11-28 20:56:43.428 E/OsenseCommonUtils( 4225): 	at sun.nio.cs.StreamEncoder.implFlushBuffer(StreamEncoder.java:309)
+11-28 20:56:43.428 E/OsenseCommonUtils( 4225): 	at sun.nio.cs.StreamEncoder.implFlush(StreamEncoder.java:313)
+11-28 20:56:43.428 E/OsenseCommonUtils( 4225): 	at sun.nio.cs.StreamEncoder.flush(StreamEncoder.java:153)
+11-28 20:56:43.428 E/OsenseCommonUtils( 4225): 	at java.io.OutputStreamWriter.flush(OutputStreamWriter.java:248)
+11-28 20:56:43.428 E/OsenseCommonUtils( 4225): 	at com.android.server.oplus.osense.utils.OsenseCommonUtils.writeFile(OsenseCommonUtils.java:154)
+11-28 20:56:43.428 E/OsenseCommonUtils( 4225): 	at com.android.server.am.OplusOsenseCompressAction.doGlobalShrink(OplusOsenseCompressAction.java:1887)
+11-28 20:56:43.428 E/OsenseCommonUtils( 4225): 	at com.android.server.am.OplusOsenseCompressAction.-$$Nest$mdoGlobalShrink(Unknown Source:0)
+11-28 20:56:43.428 E/OsenseCommonUtils( 4225): 	at com.android.server.am.OplusOsenseCompressAction$CompressHandler.handleMessage(OplusOsenseCompressAction.java:1335)
+11-28 20:56:43.428 E/OsenseCommonUtils( 4225): 	at android.os.Handler.dispatchMessage(Handler.java:115)
+11-28 20:56:43.428 E/OsenseCommonUtils( 4225): 	at android.os.Looper.loopOnce(Looper.java:302)
+11-28 20:56:43.428 E/OsenseCommonUtils( 4225): 	at android.os.Looper.loop(Looper.java:412)
+11-28 20:56:43.428 E/OsenseCommonUtils( 4225): 	at android.os.HandlerThread.run(HandlerThread.java:85)
+11-28 20:56:43.428 E/OsenseCommonUtils( 4225): Caused by: android.system.ErrnoException: write failed: EBUSY (Device or resource busy)
+11-28 20:56:43.428 E/OsenseCommonUtils( 4225): 	at libcore.io.Linux.writeBytes(Native Method)
+11-28 20:56:43.428 E/OsenseCommonUtils( 4225): 	at libcore.io.Linux.write(Linux.java:338)
+11-28 20:56:43.428 E/OsenseCommonUtils( 4225): 	at libcore.io.ForwardingOs.write(ForwardingOs.java:954)
+11-28 20:56:43.428 E/OsenseCommonUtils( 4225): 	at libcore.io.BlockGuardOs.write(BlockGuardOs.java:448)
+11-28 20:56:43.428 E/OsenseCommonUtils( 4225): 	at libcore.io.IoBridge.write(IoBridge.java:646)
+11-28 20:56:43.428 E/OsenseCommonUtils( 4225): 	... 14 more
+11-28 20:56:43.609 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[153.00, 102.00, 34.00, 115.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:43.785 D/BatteryChargeControl( 2249): bcc get no support from charging protocol
+11-28 20:56:43.802 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[166.00, 100.00, 32.00, 122.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:43.992 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[165.00, 108.00, 38.00, 121.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:43.992 D/FusionLightNextGen( 4225): process end reported = 1, mode: 0, cnt: 28435, lux 12.5, cct -1.0, r/g/b/c: 165.0/108.0/38.0/121.0, R/G/B: -1.0/-1.0/-1.0, bri 903.0, match 0.00, ir 0.109500, conf 0.0, ts 20441469773849
+11-28 20:56:44.063 V/Codec2-DumpInput( 2180): [processLoop:L764][c2.qti.avc.decoder_57]QueueRead[0] empty, waiting buffer.
+11-28 20:56:44.183 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[164.00, 106.00, 39.00, 123.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:44.290 W/dumpsys (13519): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+11-28 20:56:44.334 E/TetherController( 1968): property_get sys.radio.data.modem_share_flag return 0, 1!
+11-28 20:56:44.338 D/bt_shim_hci( 5976): [hci_layer.cc:235] transmit_command: Sending command LE_ENERGY_INFO(0xfd59)
+11-28 20:56:44.339 D/vendor.qti.bluetooth@1.0-ibs_handler( 2120): SerialClockVote: vote for UART CLK ON
+11-28 20:56:44.340 D/vendor.qti.bluetooth@1.0-wake_lock( 2120): Acquire wakelock is acquired 
+11-28 20:56:44.340 I/vendor.qti.bluetooth@1.0-ibs_handler( 2120): DeviceWakeUp: Writing IBS_WAKE_IND
+11-28 20:56:44.344 I/vendor.qti.bluetooth@1.0-ibs_handler( 2120): ProcessIbsCmd: Received IBS_WAKE_ACK: 0xFC
+11-28 20:56:44.344 I/vendor.qti.bluetooth@1.0-ibs_handler( 2120): ProcessIbsCmd: Signal wack_cond_
+11-28 20:56:44.344 D/vendor.qti.bluetooth@1.0-ibs_handler( 2120): DeviceWakeUp: Unblocked from waiting for FC, pthread_cond_timedwait ret = 0
+11-28 20:56:44.345 I/vendor.qti.bluetooth@1.0-ibs_handler( 2120): ProcessIbsCmd: Received IBS_WAKE_IND: 0xFD
+11-28 20:56:44.346 I/vendor.qti.bluetooth@1.0-ibs_handler( 2120): ProcessIbsCmd: Writing IBS_WAKE_ACK
+11-28 20:56:44.346 D/bt_shim_hci( 5976): [hci_layer.cc:196] OnTransmitPacketCommandComplete: Received cmd complete for LE_ENERGY_INFO(0xfd59)
+11-28 20:56:44.346 D/bt_btm_pm( 5976): [btm_pm.cc:1009] BTM_PM_ReadBleScanDutyCycle: LE scan_window:224 scan interval:2240
+11-28 20:56:44.346 I/bluetooth( 5976): [client.cc:1210] IsInStreaming: audio_sender_state_: IDLE, audio_receiver_state_: IDLE
+11-28 20:56:44.346 D/bt_bta_dm( 5976): [bta_dm_act.cc:1744] bta_dm_obtain_system_context: active_acl_num 0 sniff_acl_num 2 le_acl_num 0 le_adv_num 0 le_scan_duty 10 inquiry false sco false a2dp false le_audio false ctrl_state 0x20020
+11-28 20:56:44.374 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[171.00, 109.00, 39.00, 124.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:44.386 I/vendor.qti.bluetooth@1.0-ibs_handler( 2120): ProcessIbsCmd: Received IBS_SLEEP_IND: 0xFE
+11-28 20:56:44.565 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[171.00, 107.00, 38.00, 124.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:44.594 I/vendor.qti.bluetooth@1.0-ibs_handler( 2120): DeviceSleep: TX Awake, Sending SLEEP_IND
+11-28 20:56:44.595 D/vendor.qti.bluetooth@1.0-ibs_handler( 2120): SerialClockVote: vote for UART CLK OFF
+11-28 20:56:44.636 I/sensors-hal( 2137): qsh_conn_event_cb:761, event[0] msg_id=1025, ts=392651263338, sensor_type = pedometer_minute  Wakeup
+11-28 20:56:44.636 E/sensors-hal( 2137): handle_sns_client_event:98, pedometer_minute: report_ts=340,counter=4357.000000 move_status =[SNS_CMC_STATIONARY] time_gap = 0 run_counter=3149.000000 walk_counter=1008.000000
+11-28 20:56:44.639 I/StepApp_StepDataPreHandler( 5506): (main)onSensorChanged raw data: step=4357.0 state=3.0 minuteDelta=0.0 timestamp=20442142105984 steprun=3149.0 stepwalk=1008.0 formatted data: step=4357 state=3 timestamp=20442142105984 time=1795870604635 steprun=3149 stepwalk=1008
+11-28 20:56:44.640 I/StepApp_StepDataSaver( 5506): (O_dfd_35)getNewFixedOffsetStep type is STEP
+11-28 20:56:44.641 I/StepApp_StepDataSaver( 5506): (O_dfd_35)isRebootCountStep:false	 lastRealTimeStamp = 1795870500000	 bootTimestamp = 1795850162494	 mLastModifiedMinuteTime = 2026-11-28-20-55
+11-28 20:56:44.641 I/StepApp_StepDataSaver( 5506): (O_dfd_35)calOffSet:sensorStep = 4357	 lastModifiedStep = 4357	 offSet = 0
+11-28 20:56:44.641 I/StepApp_StepDataSaver( 5506): (O_dfd_35)getNewFixedOffsetStep type is RUN
+11-28 20:56:44.641 I/StepApp_StepDataSaver( 5506): (O_dfd_35)isRebootCountStep:false	 lastRealTimeStamp = 1795870500000	 bootTimestamp = 1795850162494	 mLastModifiedMinuteTime = 2026-11-28-20-55
+11-28 20:56:44.641 I/StepApp_StepDataSaver( 5506): (O_dfd_35)calOffSet:sensorStep = 3149	 lastModifiedStep = 3149	 offSet = 0
+11-28 20:56:44.641 I/StepApp_StepDataSaver( 5506): (O_dfd_35)getNewFixedOffsetStep type is WALK
+11-28 20:56:44.641 I/StepApp_StepDataSaver( 5506): (O_dfd_35)isRebootCountStep:false	 lastRealTimeStamp = 1795870500000	 bootTimestamp = 1795850162494	 mLastModifiedMinuteTime = 2026-11-28-20-55
+11-28 20:56:44.641 I/StepApp_StepDataSaver( 5506): (O_dfd_35)calOffSet:sensorStep = 1008	 lastModifiedStep = 1008	 offSet = 0
+11-28 20:56:44.745 D/vendor.qti.bluetooth@1.0-wake_lock( 2120): Release wakelock is released 
+11-28 20:56:44.757 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[167.00, 104.00, 31.00, 119.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:44.786 D/BatteryChargeControl( 2249): bcc get no support from charging protocol
+11-28 20:56:44.826 D/vendor.oplus.hardware.charger-V10-service( 2249): ret_value:160, read content:,240,240,3873,3870,-44,47,53,1,9,0,372,4974,53,1,4530,1100,2000,0,0,1410065408,0,0,1,0,2,0,0,0,1,7184,98,5952,3098,6690,0,0,0,0,0,0,46.31,53,52.78,45.49,46.53,
+11-28 20:56:44.826 D/vendor.oplus.hardware.charger-V10-service( 2249): gmtime: 2026-11-28-20-56-44
+11-28 20:56:44.826 D/vendor.oplus.hardware.charger-V10-service( 2249): usb_online:1, ac_online:-2147483648, wireless_online:0
+11-28 20:56:44.921 V/AlarmManager( 4225): sending alarm Alarm{c267cc4 type 1 origWhen 1795870604921 whenElapsed 20442427 android} uid 1000 whenElapsed 20442427 windowLength 0 maxWhenElapsed 20442427 repeatInterval 0 action null component null tag StorgaeBandInfoAlarmTag flags 0x9 procName system_server
+11-28 20:56:44.922 E/OplusStorageUFSBandwidth( 4225): storage_io_metrics_path is /proc/oplus_storage/io_metrics/forever/
+11-28 20:56:44.922 E/OplusStorageUFSBandwidth( 4225): Bandwidth - Read: 0.00 MB/s, Write: 0.00 MB/s
+11-28 20:56:44.922 E/OplusStorageUFSBandwidth( 4225): Task time: 0ms
+11-28 20:56:44.924 E/OplusStorageUFSBandwidth( 4225): Alarm set to trigger in 10 seconds
+11-28 20:56:44.956 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[163.00, 104.00, 34.00, 120.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:44.956 D/FusionLightNextGen( 4225): process end reported = 1, mode: 0, cnt: 28440, lux 13.0, cct -1.0, r/g/b/c: 163.0/104.0/34.0/120.0, R/G/B: -1.0/-1.0/-1.0, bri 903.0, match 0.00, ir 0.125594, conf 0.0, ts 20442433922547
+11-28 20:56:45.148 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[172.00, 110.00, 37.00, 123.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:45.339 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[165.00, 104.00, 36.00, 118.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0
+11-28 20:56:45.339 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:217, high_pwm_light:lux 12.5,cct 5300.0,brl/algo/ir 903.0/5.0/0.0,pwm/dc 0.0/0.0,rgbc 165.000000/104.000000/36.000000/118.000000,ts 20442815618849,cnt 27607,flag 0
+11-28 20:56:45.529 W/dumpsys (13526): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: notification
+11-28 20:56:45.530 I/sensors-hal( 2137): handle_oplus_wise_rgb_event:191, wise_rgb: (r, g, b, c)[161.00, 89.00, 27.00, 116.00],(r2,g2,b2,c2)[[0.00, 0.00, 0.00, 0.00], algo:5.0, flag :0

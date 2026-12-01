@@ -184,10 +184,10 @@ Android Studio 路线：**Open** 选项目根目录 → Sync → Run。仓库没
 
 ## 七、下一步
 
-> 状态（v1.2.0）：以下 1–4 **均未动工**；第 5 条仍明确不做。提醒与「苹果化」外观页已完成，见四之十三 / 四之十四。
+> 状态（v1.3.0）：第 2 条已实现（见四之十五）；1、3、4 仍未动工；第 5 条仍明确不做。提醒与「苹果化」外观页见四之十三 / 四之十四。
 
 1. `TodoRepository` 内部换 Room（保留对外接口不变）
-2. 小组件深浅色自适应 / Android 12+ 动态取色
+2. ~~小组件深浅色自适应 / Android 12+ 动态取色~~ —— v1.3.0 已完成，见四之十五
 3. 可滚动列表、多清单、条目点击进详情
 4. WorkManager 每日刷新（跨天、逾期标红）
 5. 发布配置（签名、图标、商店素材）—— 当前明确不做
@@ -321,6 +321,13 @@ Android Studio 路线：**Open** 选项目根目录 → Sync → Run。仓库没
 4. **预览与卡片同源**：尺寸 / 字号 / 行高 / 视口系数全部取自 `widget/CardStyle.kt`；预览的「外框显示尺寸」与「测量尺寸」拆成两个函数（外框可夹紧、测量必须用桌面真值，修 task-17 A-4）。
 5. **依赖瘦身**：移除 `androidx.glance:glance-appwidget` 与 `androidx.compose.runtime` —— 运行时一直走 RemoteViews，全仓已无 Glance / Compose 导入。
 
+## 四之十五、v1.3.0（versionCode 4）
+
+1. **小组件跟随系统深浅色**：新增 `widget/WidgetPalette.kt` 作为卡片取色的唯一入口 —— 优先级是「用户自定义色 > `values` / `values-night` 令牌色 > 可选壁纸底色」。桌面渲染、列表项（`TodoWidgetService`）与 App 内预览三处共用，不再各自去读 `config.textColor`。
+2. **Android 12+ 壁纸取色**：用 `WallpaperManager.getWallpaperColors(FLAG_SYSTEM)` 的主色，按 `WALLPAPER_TINT_RATIO = 0.18` 掺进底色，只动底色不动文字；掺完做一次亮度差校验（小于 0.30 就放弃壁纸色）。取不到壁纸色（低版本 / 壁纸色为空 / ROM 不给）时静默回落到令牌色。不引入 Material You 依赖。
+3. **配置迁移**：`WidgetConfig` 新增 `useSystemColors`（默认 true）与 `useWallpaperColor`。老实例没有这两个键 → 升级后自动跟随系统（刻意的行为变更）；用户点过任一色块即置 false，之后不再被系统切换覆盖。
+4. **切深浅色即时生效**：`LightTodoApp` 在 `onCreate` 注册 `ACTION_CONFIGURATION_CHANGED`（manifest 静态注册从 API 26 起收不到这条广播，`AppWidgetProvider.onUpdate` 也不保证被调用），收到后 `WidgetUpdater.updateAll`。注册失败只记一条日志，不阻塞其它功能。
+5. 版本号 `versionCode 4` / `versionName "1.3.0"`。
 ## 截图
 
 > 下面两组截图取自 v1.1.0：**液态玻璃已删除**，第二组只作历史对照。

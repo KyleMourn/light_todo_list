@@ -38,6 +38,18 @@ class TodoViewsFactory(
     private var items: List<TodoItem> = emptyList()
     private var config: WidgetConfig = WidgetConfig()
 
+    /**
+     * 取色结果，与 config 一起在 onDataSetChanged 里刷新。
+     *
+     * 列表项不直接读 config 的颜色：那些字段可能是「跟随系统」状态下的陈旧默认值，
+     * 真实颜色由 WidgetPalette 统一解析（含深浅色与壁纸色）。
+     */
+    private var colors: WidgetColors = WidgetColors(
+        WidgetConfig.DEFAULT_BACKGROUND,
+        WidgetConfig.DEFAULT_TEXT_COLOR,
+        WidgetConfig.DEFAULT_DONE_COLOR
+    )
+
     /** 上一轮估算时算出的 label 可用宽度；行尾摘要是否显示也按它判断，保证估算与渲染一致。 */
     private var labelWidthPx = 0
 
@@ -65,6 +77,7 @@ class TodoViewsFactory(
     override fun onDataSetChanged() {
         val t0 = android.os.SystemClock.elapsedRealtime()
         config = WidgetConfigStore.load(context, appWidgetId)
+        colors = WidgetPalette.resolve(context, config)
         val newestFirst = config.sortMode == WidgetConfig.SORT_NEWEST_FIRST
         val all = TodoRepository.get(context).snapshot(appWidgetId)
         // 双栏卡片每个 ListView 只取自己那一栏；经典卡片 column 恒为 0，等于全量
@@ -99,7 +112,7 @@ class TodoViewsFactory(
 
         view.setViewVisibility(R.id.circle, View.VISIBLE)
         view.setTextViewText(R.id.circle, if (item.done) "●" else "○")
-        view.setTextColor(R.id.circle, if (item.done) config.doneTextColor else config.textColor)
+        view.setTextColor(R.id.circle, if (item.done) colors.done else colors.text)
         // 圆圈比文字大一号，只留右侧间距：上下再留内边距会把行高顶到 80px，
         // 行高一旦变大，卡片里能放下的行数就少，最后一行就会被列表视口切成半行。
         val circleSize = (size + CardStyle.CIRCLE_SIZE_EXTRA).coerceAtLeast(CardStyle.CIRCLE_MIN_SIZE)
@@ -107,7 +120,7 @@ class TodoViewsFactory(
         view.setViewPadding(R.id.circle, 0, 0, dp(CardStyle.CIRCLE_PADDING_END_DP.toFloat()), 0)
 
         view.setTextViewText(R.id.label, styled(item.title))
-        view.setTextColor(R.id.label, if (item.done) config.doneTextColor else config.textColor)
+        view.setTextColor(R.id.label, if (item.done) colors.done else colors.text)
         view.setTextViewTextSize(R.id.label, TypedValue.COMPLEX_UNIT_DIP, size)
         // 行数上限：setMaxLines 属于 @RemotableViewMethod，RemoteViews 可以反射调用；
         // 配合 XML 里的 ellipsize=end，超长标题只截显示，不会溢出到卡片底边被切成半行。
@@ -120,7 +133,7 @@ class TodoViewsFactory(
         if (alarmFits(item)) {
             view.setViewVisibility(R.id.alarm, View.VISIBLE)
             view.setTextViewText(R.id.alarm, ReminderSchedule.summary(item.reminder!!))
-            view.setTextColor(R.id.alarm, config.doneTextColor)
+            view.setTextColor(R.id.alarm, colors.done)
             view.setTextViewTextSize(
                 R.id.alarm,
                 TypedValue.COMPLEX_UNIT_DIP,

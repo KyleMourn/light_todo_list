@@ -55,7 +55,14 @@
 - **平台例外（RemoteViews）**：桌面小组件的淡入只能是阶梯式 alpha（`WidgetRenderer.kt` 从 `FADE_START` 起 0.66 / 0.84 / 1），`RemoteViews` 无法下发插值器，本节的插值器要求对它不适用；也不要为此改成整卡重下发。
 - **XML 动画的时长留在 XML**：`res/anim/*.xml`（dialog 200/140ms、fade 220ms、slide 260ms）是动画资源，引用不到 Kotlin 常量。它们与 `IosMotion.PAGE_MS`(180ms) 定位不同（activity 转场 vs 外观页内子页切换），不要强行并成同一个数，改一侧时手动对齐另一侧。
 
-## 6. 硬约束
+## 6. 小组件取色规则（v1.3.0）
+- **唯一入口**：卡片上的任何颜色都来自 `widget/WidgetPalette.kt` 的 `WidgetPalette.resolve(context, config)`，返回 `WidgetColors(background, text, done)`。桌面渲染（`WidgetRenderer`）、列表项（`TodoWidgetService`）、App 内预览（`WidgetSettingsActivity.previewColors`）三处共用，**不要再各自读 `config.textColor`** —— 三处各读一份正是 v1.2.0 之前桌面卡片与预览不同步的原因。
+- **优先级**：`useSystemColors == false` → 用用户选的 `config.textColor / doneTextColor / backgroundColor`；否则读 `values` / `values-night` 的令牌色（`card_bg` / `text_primary` / `text_secondary`）。用户点过任一色块写回时必须同时置 `useSystemColors = false`，否则会被系统色盖掉。
+- **壁纸取色**（`useWallpaperColor`，仅 Android 12+）：主色按 `WALLPAPER_TINT_RATIO = 0.18` 混进**底色**，文字色不掺。混完用 WCAG 相对亮度差校验，小于 `MIN_LUMINANCE_GAP = 0.30` 就放弃壁纸色、回落到令牌色 —— 壁纸是亮色时白字会糊，这一条是硬门槛。取不到壁纸色（壁纸色为空 / ROM 不给 / 低版本）静默回落，不弹任何提示。
+- **分隔线**只由文字色推导：`CardStyle.dividerColor(colors.text)`。别为深浅色另加一套 divider 令牌。
+- **配置默认值**：`useSystemColors` 默认 `true`、`useWallpaperColor` 默认 `false`。老实例没有这两个键 → 读出来就是跟随系统（刻意的行为变更，不是 bug）。
+- **切换即时生效**：`LightTodoApp` 在 `onCreate` 注册 `ACTION_CONFIGURATION_CHANGED`（manifest 静态注册从 API 26 起收不到），收到后 `WidgetUpdater.updateAll`。新增的「会受深浅色影响的取色点」不必自己注册监听，统一靠这一条。
+## 7. 硬约束
 - 源码改动一律用 ops 文件工具（`ops_edit_file`/`ops_write_file`），**禁止 shell 文本替换**（中文会按 GBK 读坏）。
 - 注释用中文，写「为什么」不写「是什么」。
 - **队友不要跑 gradle、不装 SDK、不用 adb** —— 构建与真机验证由 lead 负责。

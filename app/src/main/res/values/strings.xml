@@ -113,6 +113,9 @@
     <string name="row_sink_done">完成的排到底部</string>
     <string name="row_sort">排序方式</string>
     <string name="row_text_color">文字颜色</string>
+    <string name="row_follow_system">跟随系统深浅色</string>
+    <string name="row_wallpaper_color">取壁纸颜色</string>
+    <string name="row_wallpaper_color_hint">仅 Android 12 及以上可用</string>
     <string name="row_done_color">已完成颜色</string>
     <string name="row_card_color">卡片背景</string>
     <string name="row_opacity">背景透明度</string>

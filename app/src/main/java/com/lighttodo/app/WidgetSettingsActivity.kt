@@ -37,11 +37,14 @@ import com.lighttodo.app.data.TodoRepository
 import com.lighttodo.app.data.sortForDisplay
 import com.lighttodo.app.reminder.ReminderSchedule
 import com.lighttodo.app.util.AppLog
+import android.os.Build
 import com.lighttodo.app.widget.CardStyle
 import com.lighttodo.app.widget.DualWidgetReceiver
 import com.lighttodo.app.widget.TodoWidgetReceiver
 import com.lighttodo.app.widget.WidgetConfig
 import com.lighttodo.app.widget.WidgetConfigStore
+import com.lighttodo.app.widget.WidgetColors
+import com.lighttodo.app.widget.WidgetPalette
 import com.lighttodo.app.widget.WidgetUpdater
 
 /**
@@ -296,14 +299,35 @@ class WidgetSettingsActivity : Activity() {
         // ===== 颜色 =====
         root.addView(sectionTitle(getString(R.string.section_color)))
         val colorCard = group(root)
-        colorRow(colorCard, R.color.icon_blue, SettingsIconView.TEXT_COLOR, R.string.row_text_color, { config.textColor }, false,
-            { config.copy(textColor = it) })
+        switchRow(colorCard, R.color.icon_blue, SettingsIconView.TEXT_COLOR, R.string.row_follow_system, config.useSystemColors) {
+            // 打开「跟随系统」后用户自定义的三个色值仍然留着，关掉开关就能原样回来。
+            applyConfig(config.copy(useSystemColors = it))
+        }
         divider(colorCard)
-        colorRow(colorCard, R.color.icon_green, SettingsIconView.DONE_COLOR, R.string.row_done_color, { config.doneTextColor }, true,
-            { config.copy(doneTextColor = it) })
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            switchRow(
+                colorCard, R.color.icon_teal, SettingsIconView.BACKGROUND,
+                R.string.row_wallpaper_color, config.useWallpaperColor
+            ) { applyConfig(config.copy(useWallpaperColor = it)) }
+        } else {
+            // 壁纸取色依赖 WallpaperManager.getWallpaperColors（API 31+）。
+            // 低版本不给假开关：显示一行说明，点了也没反应比开着却没效果更不容易误导。
+            valueRow(
+                colorCard, R.color.icon_teal, SettingsIconView.BACKGROUND,
+                R.string.row_wallpaper_color, "wallpaper",
+                { getString(R.string.row_wallpaper_color_hint) },
+                {}
+            )
+        }
         divider(colorCard)
-        colorRow(colorCard, R.color.icon_purple, SettingsIconView.BACKGROUND, R.string.row_card_color, { config.backgroundColor }, true,
-            { config.copy(backgroundColor = it) })
+        colorRow(colorCard, R.color.icon_blue, SettingsIconView.TEXT_COLOR, R.string.row_text_color, { previewColors.text }, false,
+            { config.copy(textColor = it, useSystemColors = false) })
+        divider(colorCard)
+        colorRow(colorCard, R.color.icon_green, SettingsIconView.DONE_COLOR, R.string.row_done_color, { previewColors.done }, true,
+            { config.copy(doneTextColor = it, useSystemColors = false) })
+        divider(colorCard)
+        colorRow(colorCard, R.color.icon_purple, SettingsIconView.BACKGROUND, R.string.row_card_color, { previewColors.background }, true,
+            { config.copy(backgroundColor = it, useSystemColors = false) })
         divider(colorCard)
         valueRow(
             colorCard, R.color.icon_teal, SettingsIconView.OPACITY, R.string.row_opacity, "opacity",
@@ -905,6 +929,15 @@ class WidgetSettingsActivity : Activity() {
         previewCard = this
     }
 
+    /**
+     * 预览取色：与桌面渲染共用 WidgetPalette，避免「预览深色、桌面浅色」。
+     *
+     * 做成属性而不是每处各调一次：refreshPreview 会重建整棵树，逐处 resolve 会反复读壁纸色，
+     * 壁纸在此期间变化就可能出现同一张预览里两种底色。
+     */
+    private val previewColors: WidgetColors
+        get() = WidgetPalette.resolve(this, config)
+
     /** 按当前配置重画预览：底色、标题、字号、行距、粗细、颜色、中缝全部按真实卡片来。 */
     private fun refreshPreview() {
         val host = previewCard ?: return
@@ -914,7 +947,7 @@ class WidgetSettingsActivity : Activity() {
         host.removeAllViews()
         host.background = GradientDrawable().apply {
             cornerRadius = dimen(R.dimen.radius_lg).toFloat()
-            setColor(config.backgroundColor)
+            setColor(previewColors.background)
         }
         val leftTitle = if (config.dual) config.leftTitle else config.cardName.ifBlank { getString(R.string.card_title, widgetId) }
         host.addView(
@@ -924,7 +957,7 @@ class WidgetSettingsActivity : Activity() {
         if (config.dual) {
             // 中缝：与 WidgetRenderer.buildDual 同宽同色（1dp，文字色 20% 不透明度），两侧不加额外间距
             val line = View(this).apply {
-                setBackgroundColor(CardStyle.dividerColor(config.textColor))
+                setBackgroundColor(CardStyle.dividerColor(previewColors.text))
             }
             host.addView(
                 line,
@@ -1036,7 +1069,7 @@ class WidgetSettingsActivity : Activity() {
 
     /** 一行文字的高度（px）：用卡片同一套字号量真实控件，别拿字号乘系数去猜。 */
     private fun previewLineHeightPx(): Int {
-        val probe = labelDp("汉", config.fontSizeSp.toFloat(), config.textColor)
+        val probe = labelDp("汉", config.fontSizeSp.toFloat(), previewColors.text)
         probe.measure(
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
@@ -1078,7 +1111,7 @@ class WidgetSettingsActivity : Activity() {
      * previewColumn 只按它设 maxLines 并测一遍：卡片侧也没有「收紧 maxLines」这一步。
      */
     private fun previewLabelMaxLines(): Int {
-        val probe = labelDp("汉", config.fontSizeSp.toFloat(), config.textColor)
+        val probe = labelDp("汉", config.fontSizeSp.toFloat(), previewColors.text)
         val fm = probe.paint.fontMetrics
         val linePx = kotlin.math.ceil((fm.descent - fm.ascent).toDouble()).toInt().coerceAtLeast(1)
         // 同 previewRowHeightPx：按整数 dp 取一半再乘 2，奇数 S 才与卡片 rowPadV 逐像素相同。
@@ -1133,7 +1166,7 @@ class WidgetSettingsActivity : Activity() {
                 setPadding(dp(pad.titleStart), dp(pad.titleTop), dp(pad.titleEnd), 0)
             }
             titleRow.addView(
-                labelDp(titleText, config.fontSizeSp.toFloat(), config.textColor).apply {
+                labelDp(titleText, config.fontSizeSp.toFloat(), previewColors.text).apply {
                     maxLines = 1
                     ellipsize = TextUtils.TruncateAt.END
                     if (config.bold) setTypeface(typeface, Typeface.BOLD)
@@ -1142,7 +1175,7 @@ class WidgetSettingsActivity : Activity() {
             )
             val classic = column == CardStyle.PREVIEW_CLASSIC
             titleRow.addView(
-                labelDp(if (classic) "＋" else "+", config.fontSizeSp.toFloat(), config.textColor).apply {
+                labelDp(if (classic) "＋" else "+", config.fontSizeSp.toFloat(), previewColors.text).apply {
                     setPadding(
                         dp(CardStyle.CIRCLE_PADDING_END_DP),
                         0,
@@ -1218,7 +1251,7 @@ class WidgetSettingsActivity : Activity() {
         // 与 previewRowHeightPx / 卡片 rowPadV 同源：按整数 dp 取一半再乘 2（奇数 S 才不差 1px）。
         val vPad = dp(config.rowSpacingDp / 2) * 2
         setPadding(0, vPad, 0, vPad)
-        val color = if (row.done) config.doneTextColor else config.textColor
+        val color = if (row.done) previewColors.done else previewColors.text
         addView(
             labelDp(
                 if (row.done) "●" else "○",
@@ -1247,7 +1280,7 @@ class WidgetSettingsActivity : Activity() {
                 labelDp(
                     summary,
                     (config.fontSizeSp - CardStyle.ALARM_SIZE_DELTA).coerceAtLeast(CardStyle.ALARM_MIN_SIZE).toFloat(),
-                    config.doneTextColor
+                    previewColors.done
                 ).apply {
                     // 与 widget_row.xml 的 alarm 一致：paddingStart 4dp、paddingTop 2dp
                     setPadding(dp(CardStyle.ALARM_PADDING_START_DP), dimen(R.dimen.space_2), 0, 0)

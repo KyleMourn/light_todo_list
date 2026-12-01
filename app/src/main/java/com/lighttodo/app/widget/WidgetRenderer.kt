@@ -171,7 +171,8 @@ object WidgetRenderer {
         val density = context.resources.displayMetrics.density
         fun dp(value: Float) = (value * density + 0.5f).toInt()
 
-        views.setInt(R.id.card_root, "setBackgroundColor", config.backgroundColor)
+        val colors = WidgetPalette.resolve(context, config)
+        views.setInt(R.id.card_root, "setBackgroundColor", colors.background)
 
         val header = config.cardName.ifBlank { context.getString(R.string.card_title, appWidgetId) }
         if (showTitle) {
@@ -183,7 +184,7 @@ object WidgetRenderer {
                 0
             )
             views.setTextViewText(R.id.title, boldTitle(header, config.bold))
-            views.setTextColor(R.id.title, config.textColor)
+            views.setTextColor(R.id.title, colors.text)
             views.setTextViewTextSize(
                 R.id.title,
                 TypedValue.COMPLEX_UNIT_DIP,
@@ -200,7 +201,7 @@ object WidgetRenderer {
                 TypedValue.COMPLEX_UNIT_DIP,
                 config.fontSizeSp.toFloat()
             )
-            views.setTextColor(R.id.add, config.textColor)
+            views.setTextColor(R.id.add, colors.text)
             views.setOnClickPendingIntent(
                 R.id.add,
                 action(context, appWidgetId, ACTION_ADD, 0L, 3)
@@ -237,7 +238,7 @@ object WidgetRenderer {
             dp(CardStyle.EMPTY_END_PADDING_DP.toFloat()),
             0
         )
-        views.setTextColor(R.id.empty_text, config.textColor)
+        views.setTextColor(R.id.empty_text, colors.text)
         views.setOnClickPendingIntent(
             R.id.empty_text,
             action(context, appWidgetId, ACTION_ADD, 0L, 5)
@@ -265,9 +266,10 @@ object WidgetRenderer {
         val views = RemoteViews(context.packageName, R.layout.widget_dual)
         val density = context.resources.displayMetrics.density
         fun dp(value: Float) = (value * density + 0.5f).toInt()
-        views.setInt(R.id.card_root, "setBackgroundColor", config.backgroundColor)
+        val colors = WidgetPalette.resolve(context, config)
+        views.setInt(R.id.card_root, "setBackgroundColor", colors.background)
         // 分隔线取文字色的 20% 不透明度：浅色/深色卡片上都看得见，不再硬编码白色（L3）
-        views.setInt(R.id.divider, "setBackgroundColor", CardStyle.dividerColor(config.textColor))
+        views.setInt(R.id.divider, "setBackgroundColor", CardStyle.dividerColor(colors.text))
 
         // 两栏内容的内边距：列表底部只留 4dp，
         // 留太多会把「差一丁点就能放下」的行挤出去，底部反而露出半行。
@@ -311,7 +313,7 @@ object WidgetRenderer {
 
         fun title(viewId: Int, text: String) {
             views.setTextViewText(viewId, boldTitle(text, config.bold))
-            views.setTextColor(viewId, config.textColor)
+            views.setTextColor(viewId, colors.text)
             views.setTextViewTextSize(
                 viewId,
                 TypedValue.COMPLEX_UNIT_DIP,
@@ -323,8 +325,8 @@ object WidgetRenderer {
         title(R.id.right_title, config.rightTitle.ifBlank { context.getString(R.string.column_right) })
         title(R.id.left_add, "+")
         title(R.id.right_add, "+")
-        views.setTextColor(R.id.empty_left, config.doneTextColor)
-        views.setTextColor(R.id.empty_right, config.doneTextColor)
+        views.setTextColor(R.id.empty_left, colors.done)
+        views.setTextColor(R.id.empty_right, colors.done)
         views.setTextViewTextSize(
             R.id.empty_left,
             TypedValue.COMPLEX_UNIT_DIP,
