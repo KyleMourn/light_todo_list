@@ -51,6 +51,8 @@ open class TodoWidgetReceiver : AppWidgetProvider() {
      */
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
         WidgetConfigStore.delete(context, appWidgetIds)
+        // 卡片没了，记下的列表高度也跟着失效：appWidgetId 不复用，留着只是占 prefs。
+        appWidgetIds.forEach { WidgetViewport.forget(context, it) }
         // 读数据、读写 prefs 都不放广播主线程；onReceive/onDeleted 共享同一个 PendingResult
         val appContext = context.applicationContext
         val ids = appWidgetIds.copyOf()

@@ -297,11 +297,13 @@ class TodoViewsFactory(
         // 估算只要偏大一点点，最后一行就会超出去又被切成半行。
         val headerPx = dp(8f) + (textPaint.textSize * 1.1f).toInt()
         val listPadV = dp(2f) + dp(4f)
-        // 单元格高度 ≠ 卡片里列表区的真实高度：本机桌面给的 options 是 224dp 单元格（672px），
-        // 卡片实际只有 170dp（510px），列表区实测 437px，而按 options 能算出 572px（偏大 31%）。
-        // 估算偏大时视口会伸到卡片外面，静止状态下最后一行就被卡片底边切成半行；估小最多
-        // 底部留一点空白。宁可留白，也不能露半行，所以乘一个实测出来的安全系数。
-        val available = ((heightPx - headerPx - listPadV - dp(4f)) * CardStyle.VIEWPORT_SAFETY).toInt()
+        // 这里曾经乘一个 0.76 的「安全系数」，因为当时把 MAX_HEIGHT 当成卡片高度 ——
+        // 那是格子外框（含宿主留白），比卡片大 31%，按它算出来的视口会伸到卡片外面。
+        // 改用 MIN_HEIGHT 之后两者就是同一块地方：本机 options 报 157dp（549px），
+        // 卡片里列表区实测 440px，这里算出来 433px，只差几 px。
+        // 继续乘 0.76 等于白扔 24% 的高度：右栏 7 条待办只排得下 2 条。
+        // 真正防「露半行」的是「按整行累加」出来的视口高度（CardStyle.fitRows），不是打折。
+        val available = heightPx - headerPx - listPadV - dp(4f)
         if (available <= 0) return 0
 
         // 行高用真实的 row 布局量：StaticLayout 估出来的值比桌面实际渲染小 ~10px/行，
@@ -425,8 +427,16 @@ class TodoViewsFactory(
             column == 1 -> R.id.right_area
             else -> R.id.left_area
         }
-        // 每次绑列表都重发一次：宿主可能还在把整卡 RemoteViews 的初始高度盖回来，
-        // 只发一次会被后到的 inflation 覆盖掉。同样的值 1s 内只发一次，避免反复触发绑定。
+        // 高度变了就重发整卡：部分更新（partiallyUpdateAppWidget）在 ColorOS 桌面上会被整份
+        // 丢掉，只改高度永远落不到屏幕上。整卡 RemoteViews 里带着同一个 setViewLayoutHeight
+        // 才会被真正 inflate 出来 —— 那条路径读的就是这里记下的值（WidgetRenderer.bakeViewport）。
+        if (WidgetViewport.appliedHeight(context, appWidgetId, column) != areaPx) {
+            WidgetViewport.rememberHeight(context, appWidgetId, column, areaPx)
+            AppLog.i("LightTodoFit", "apply id=$appWidgetId col=$column area=${areaPx}px via deferred render")
+            scheduleFullRender(context, appWidgetId)
+            return
+        }
+        // 值没变：隔一秒重发一次部分更新，防止宿主把上一次的整卡 inflation 顺手盖回来。
         if (!WidgetViewport.shouldApply(appWidgetId, column, areaPx)) return
         AppLog.i("LightTodoFit", "apply id=$appWidgetId col=$column area=${areaPx}px view=0x${Integer.toHexString(areaId)}")
         // 载体布局必须真的含有目标 id：用 widget_row 当载体时，宿主找不到 left_area/right_area，
@@ -440,10 +450,35 @@ class TodoViewsFactory(
         AppWidgetManager.getInstance(context).partiallyUpdateAppWidget(appWidgetId, partial)
     }
 
+    /**
+     * 延后一次整卡重绘。
+     *
+     * 不能在这里当场调用 WidgetRenderer.render：这段代码跑在 onDataSetChanged 里
+     * （AppWidgetService 的 binder 线程），当场 updateAppWidget 会让宿主正在进行的 inflate
+     * 与随后的数据变更通知互相打架 —— 实测两栏都变成空列表，只剩「点这里添加」。
+     * 推到主线程、等这次绑定走完再重绘，宿主收到的就是一份干净的新卡。
+     */
+    private fun scheduleFullRender(context: Context, appWidgetId: Int) {
+        val key = appWidgetId.toString()
+        synchronized(pendingRender) { if (!pendingRender.add(key)) return }
+        val appContext = context.applicationContext
+        handler.postDelayed({
+            synchronized(pendingRender) { pendingRender.remove(key) }
+            runCatching { WidgetRenderer.render(appContext, appWidgetId, 0) }
+                .onFailure { AppLog.w("LightTodoFit", "deferred render failed id=$appWidgetId", it) }
+        }, RERENDER_DELAY_MS)
+    }
+
+    private val handler by lazy { android.os.Handler(android.os.Looper.getMainLooper()) }
+
     private fun firstPositive(vararg values: Int): Int = values.firstOrNull { it > 0 } ?: 0
 
     companion object {
-        // 行距、每行最大折行数、视口安全系数都由 CardStyle 统一：
+        /** 延后重绘的等待时间：要够长，让触发它的那一次绑定先完整走完。 */
+        private const val RERENDER_DELAY_MS = 300L
+        /** 同一个卡片已经在排队重绘时不重复排队（两栏各自算高度会各排一次）。 */
+        private val pendingRender = HashSet<String>()
+        // 行距、每行最大折行数等都由 CardStyle 统一：
         // 行渲染（本文件）、桌面真实渲染（WidgetRenderer）、应用内预览（WidgetSettingsActivity）三处共用同一份数值。
     }
     override fun getLoadingView(): RemoteViews? = null

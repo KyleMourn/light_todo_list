@@ -1,22 +1,37 @@
 package com.lighttodo.app.widget
 
+import android.content.Context
+
 /**
- * 记住每个卡片、每一栏上一次写回列表容器的高度。
+ * 记住每个卡片、每一栏上一次算好的列表视口高度（px）。
  *
- * 列表容器的高度是适配器按「能完整放下的整行」算出来的，再经部分更新写回卡片；
- * 部分更新会让宿主重新绑一次列表，如果每次都发就会「更新 → 重绑 → 再更新」递归下去，
- * 所以只有高度真的变了才发。整卡重建时会清空（[forget]），
- * 因为新下发的布局会把高度恢复成默认值。
+ * 这个高度必须落盘：它由「整卡 RemoteViews」下发（[WidgetRenderer] 里的 bakeViewport），
+ * 每次整卡重建都要重新带上。只放内存的话，进程一被系统回收，下一次整卡下发就退回布局里
+ * 的 match_parent —— 列表比卡片高，静止时最后一行被底边切成半行（右栏长待办就是这样）。
+ *
+ * 也不再「整卡重建就清空」：清空之后只能靠部分更新补，而部分更新会被某些桌面整份忽略
+ * （实测 ColorOS 桌面如此），高度于是永远补不回来。
  */
 object WidgetViewport {
+
+    private const val PREFS = "widget_viewport"
 
     private val heights = HashMap<String, Int>()
     private val appliedAt = HashMap<String, Long>()
 
+    private fun prefs(context: Context) =
+        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
     private fun key(appWidgetId: Int, column: Int): String = "$appWidgetId:$column"
 
-    /** 上一次写回的高度；0 表示还没接管过。 */
-    fun appliedHeight(appWidgetId: Int, column: Int): Int = heights[key(appWidgetId, column)] ?: 0
+    /** 上一次算好的高度；0 表示还没算过（进程刚起来、或这张卡是新加的）。 */
+    fun appliedHeight(context: Context, appWidgetId: Int, column: Int): Int {
+        val k = key(appWidgetId, column)
+        heights[k]?.let { return it }
+        val px = prefs(context).getInt(k, 0)
+        heights[k] = px
+        return px
+    }
 
     /**
      * 这次要不要真发一次部分更新：值变了就发；值没变也允许每隔一段时间重发，
@@ -33,12 +48,20 @@ object WidgetViewport {
         return true
     }
 
-    fun rememberHeight(appWidgetId: Int, column: Int, px: Int) {
-        heights[key(appWidgetId, column)] = px
+    /** 记下这次算好的高度：内存一份给节流用，落盘一份给下一次整卡下发用。 */
+    fun rememberHeight(context: Context, appWidgetId: Int, column: Int, px: Int) {
+        val k = key(appWidgetId, column)
+        heights[k] = px
+        prefs(context).edit().putInt(k, px).apply()
     }
 
-    fun forget(appWidgetId: Int) {
+    /** 卡片被删掉、或布局换了（经典 ↔ 双栏）时清掉，免得旧布局的高度套到新布局上。 */
+    fun forget(context: Context, appWidgetId: Int) {
         heights.keys.removeAll { it.startsWith("$appWidgetId:") }
         appliedAt.keys.removeAll { it.startsWith("$appWidgetId:") }
+        val store = prefs(context)
+        val editor = store.edit()
+        store.all.keys.filter { it.startsWith("$appWidgetId:") }.forEach { editor.remove(it) }
+        editor.apply()
     }
 }

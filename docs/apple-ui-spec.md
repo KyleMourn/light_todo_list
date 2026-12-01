@@ -68,4 +68,6 @@
 - **队友不要跑 gradle、不装 SDK、不用 adb** —— 构建与真机验证由 lead 负责。
 - 只改自己任务的 writeScopes 里的文件；需要新 token 时不要动 styles.xml/dimens.xml/colors.xml，
   在布局 XML 里内联属性、或在代码里用已有 token 组合。
+- **列表视口高度只有一个来源**：卡片里列表的可用高度由 `TodoWidgetService.fitViewport` 按整行累加算出，再由 `WidgetRenderer.bakeViewport` 烘进整卡 RemoteViews。不要给它乘「安全系数」—— `MIN_HEIGHT` 就是卡片本身（v1.3.1 删掉了 `VIEWPORT_SAFETY = 0.76`，乘它等于白扔 24% 高度）。预览侧 `WidgetSettingsActivity.previewListAreaPx()` 必须用同一份预算，否则预览行数与桌面不一致。
+- **RemoteViews 里改不了字距**：`setLetterSpacing` 不是 `@RemotableViewMethod`，值只能写在 `widget_row.xml`。改它必须同步 `CardStyle.ROW_LETTER_SPACING` 与预览 `previewRow()`，否则折行宽度变了会让预览与桌面差一行。
 - **临时产物一律写进 `artifacts/`**：`adb exec-out uiautomator dump` / `screencap` 的输出走 shell 重定向时不进沙箱审批，写到仓库根会留下散落文件（已发生过）。截图与 dump 放 `artifacts/shot/`、`artifacts/ui_*.xml`。

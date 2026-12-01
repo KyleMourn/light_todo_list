@@ -1063,8 +1063,11 @@ class WidgetSettingsActivity : Activity() {
         // 桌面给的 options 高度是「单元格」尺寸，比卡片里列表区的真实高度大（本机实测比值 0.764），
         // 卡片侧乘 0.76 修正；预览用同一尺寸排版，只有乘同样的系数，
         // 「预览里看得见的行数」才等于「桌面上看得见的行数」。
+        // 不再乘 0.76：那个系数是「拿 MAX_HEIGHT（格子外框）当卡片高度」时的补偿，卡片侧
+        // 已经改用 MIN_HEIGHT 并去掉它；预览用的是同一份 options 尺寸，跟着去掉，
+        // 「预览里看得见的行数」才继续等于「桌面上看得见的行数」。
         val usable = height - headerPx - listPadPx - dimen(R.dimen.space_4)
-        return (usable * CardStyle.PREVIEW_VIEWPORT_SAFETY).toInt().coerceAtLeast(0)
+        return usable.coerceAtLeast(0)
     }
 
     /** 一行文字的高度（px）：用卡片同一套字号量真实控件，别拿字号乘系数去猜。 */
@@ -1264,6 +1267,10 @@ class WidgetSettingsActivity : Activity() {
         addView(
             labelDp(row.title, config.fontSizeSp.toFloat(), color).apply {
                 if (config.bold) setTypeface(typeface, Typeface.BOLD)
+                // widget_row.xml 的 label 在 XML 里写死了 letterSpacing="-0.02"
+                // （setLetterSpacing 不是 @RemotableViewMethod，卡片侧改不了，只能写在 XML）。
+                // 预览这里必须给同一个值，否则折行宽度不同 → 行数不同，预览与桌面又对不上。
+                letterSpacing = CardStyle.ROW_LETTER_SPACING
                 // 上下各 2dp 来自 widget_row.xml 的 label（RemoteViews 不改它，但参与测量）。
                 setPadding(0, dimen(R.dimen.space_2), 0, dimen(R.dimen.space_2))
                 // 与桌面真实卡片一致：长标题自动换行，折几行按卡片可用高度算（配 maxLines + 省略号）。

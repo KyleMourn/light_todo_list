@@ -34,6 +34,7 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:includeFontPadding="false"
+        android:letterSpacing="-0.02"
         android:lineSpacingMultiplier="1.0"
         android:paddingTop="@dimen/space_2"
         android:paddingBottom="@dimen/space_2"

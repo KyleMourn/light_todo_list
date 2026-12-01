@@ -80,15 +80,18 @@ object CardStyle {
     /** 与 widget_row.xml 里 label 的 android:lineSpacingMultiplier 保持一致。 */
     const val ROW_LINE_SPACING = 1.0f
 
+    /**
+     * 卡片正文的字间距（em，负值 = 更紧凑）。
+     *
+     * TextView.setLetterSpacing 不是 @RemotableViewMethod，RemoteViews 改不了它，
+     * 所以真正的值写在 widget_row.xml 的 android:letterSpacing 上；这里留常量是为了
+     * 预览侧（WidgetSettingsActivity）和以后改动时有唯一出处，数值必须与 XML 相同。
+     * 字间距只影响折行宽度、不影响行高，所以行数与视口计算不用跟着改。
+     */
+    const val ROW_LETTER_SPACING = -0.02f
+
     /** 每行最多折几行，再多就交给省略号（点开编辑页看全文）。 */
     const val MAX_LABEL_LINES = 12
-
-    /**
-     * 单元格高度 → 列表区真实高度的经验系数。本机桌面报 224dp 单元格（672px），卡片实际
-     * 170dp（510px），列表区实测 437px，而按 options 算出来是 572px，比值约 0.764。
-     * 取 0.76 让静态视口落在真实底边之内，宁可底部留白也不露出半行。
-     */
-    const val VIEWPORT_SAFETY = 0.76f
 
     // ---------- 应用内预览（WidgetSettingsActivity） ----------
 
@@ -104,13 +107,6 @@ object CardStyle {
 
     /** 预览里单行标题最多折几行；与卡片侧 [MAX_LABEL_LINES] 一致。 */
     const val PREVIEW_MAX_LABEL_LINES = MAX_LABEL_LINES
-
-    /**
-     * 预览的可用高度系数，与卡片侧 [VIEWPORT_SAFETY] 取同一个值。
-     * 桌面 options 报的单元格高度比卡片里列表区的真实高度大，卡片侧乘它修正；
-     * 预览乘同一个系数，行数才和桌面对得上。
-     */
-    const val PREVIEW_VIEWPORT_SAFETY = VIEWPORT_SAFETY
 
     /** 桌面还没上报尺寸时的兜底卡片尺寸（dp），取经典 provider 声明的单元格大小。 */
     const val DEFAULT_PREVIEW_WIDTH_DP = 250

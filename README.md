@@ -184,7 +184,7 @@ Android Studio 路线：**Open** 选项目根目录 → Sync → Run。仓库没
 
 ## 七、下一步
 
-> 状态（v1.3.0）：第 2 条已实现（见四之十五）；1、3、4 仍未动工；第 5 条仍明确不做。提醒与「苹果化」外观页见四之十三 / 四之十四。
+> 状态（v1.3.1）：第 2 条已实现（见四之十五）；1、3、4 仍未动工（v1.3.1 只修桌面卡片的列表视口与字距，见四之十六）；第 5 条仍明确不做。提醒与「苹果化」外观页见四之十三 / 四之十四。
 
 1. `TodoRepository` 内部换 Room（保留对外接口不变）
 2. ~~小组件深浅色自适应 / Android 12+ 动态取色~~ —— v1.3.0 已完成，见四之十五
@@ -328,6 +328,17 @@ Android Studio 路线：**Open** 选项目根目录 → Sync → Run。仓库没
 3. **配置迁移**：`WidgetConfig` 新增 `useSystemColors`（默认 true）与 `useWallpaperColor`。老实例没有这两个键 → 升级后自动跟随系统（刻意的行为变更）；用户点过任一色块即置 false，之后不再被系统切换覆盖。
 4. **切深浅色即时生效**：`LightTodoApp` 在 `onCreate` 注册 `ACTION_CONFIGURATION_CHANGED`（manifest 静态注册从 API 26 起收不到这条广播，`AppWidgetProvider.onUpdate` 也不保证被调用），收到后 `WidgetUpdater.updateAll`。注册失败只记一条日志，不阻塞其它功能。
 5. 版本号 `versionCode 4` / `versionName "1.3.0"`。
+
+## 四之十六、v1.3.1（versionCode 5）
+
+修 v1.3.0 在真机上暴露的桌面卡片问题，全在 `widget/` 下，不动数据层：
+
+1. **右栏长待办只露一半 / 双栏底部被裁**：可用高度原来乘了一个 `VIEWPORT_SAFETY = 0.76`。那个系数是「把 `OPTION_APPWIDGET_MAX_HEIGHT`（格子外框）当卡片高度」时的补偿；改用 `MIN_HEIGHT` 之后两者本来就是同一块地方，系数等于白扔 24% 高度（本机右栏 7 条只排得下 2 条）。删掉后可用高度 433px，右栏排 4 条整行、底边无裁切。
+2. **高度必须由整卡 RemoteViews 带走**：`partiallyUpdateAppWidget` 在 ColorOS 桌面会被整份丢弃（logcat 能看见发了、屏幕没变）。所以算好的列表高度改为落盘（`WidgetViewport`，prefs 名 `widget_viewport`），由 `WidgetRenderer.bakeViewport` 烘进每次整卡下发；高度变化时**延后 300ms 重发整卡**（`TodoWidgetService.scheduleFullRender`）—— 直接在 `onDataSetChanged` 里 `updateAppWidget` 会让宿主 inflate 与数据变更通知打架，两栏都变成空列表（只剩「点这里添加」）。
+3. **字间距**：`widget_row.xml` 的 label 收紧到 `letterSpacing="-0.02"`（`setLetterSpacing` 不是 `@RemotableViewMethod`，只能写在 XML 里）；`CardStyle.ROW_LETTER_SPACING` 给预览用，App 内预览同步设置，折行宽度才与桌面一致。
+4. **真机复验**（CPH2747 / ColorOS 16，cell 336×157dp、density 3.5）：清空视口记忆后冷启动 → 先按 0 下发、300ms 后重发（日志 `bake left=433 right=426`），右栏 4 条整行；把卡片拉大到 388×295dp 时右栏排 7 条、缩回 157dp 后回到 4 条，往返都即时生效。
+5. 版本号 `versionCode 5` / `versionName "1.3.1"`。
+
 ## 截图
 
 > 下面两组截图取自 v1.1.0：**液态玻璃已删除**，第二组只作历史对照。
