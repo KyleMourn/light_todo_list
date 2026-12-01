@@ -26,3 +26,6 @@ docs/lighttodo-source.zip
 # 真机取证截图与临时 dump：只留在本地，结论写进 artifacts/*.md
 artifacts/*
 !artifacts/*.md
+
+# Python 探针脚本的字节码缓存
+__pycache__/
