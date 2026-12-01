@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  LightTodo 设计令牌 · 颜色（深色）
+  与 values/colors.xml 的语义名一一对应，仅取值不同；界面代码无需区分深浅色。
+-->
+<resources>
+    <!-- 注意：Android 的 8 位色值是 #AARRGGBB（透明度在前），不是 CSS/iOS 的 #RRGGBBAA。 -->
+    <!-- ===== 背景 ===== -->
+    <color name="bg_page">#000000</color>
+    <color name="bg_elevated">#1C1C1E</color>
+    <color name="card_bg">#1C1C1E</color>           <!-- secondarySystemGroupedBackground -->
+    <color name="fill_tertiary">#1FFFFFFF</color>
+    <color name="fill_quaternary">#14FFFFFF</color>
+    <color name="fill_hover">#29FFFFFF</color>
+    <color name="divider">#99545458</color>    <!-- rgba(84,84,88,.60) -->
+    <color name="scrim">#73000000</color>
+    <color name="ripple">#33FFFFFF</color>
+    <color name="switch_track_off">#39393D</color>       <!-- 关态开关轨道（iOS 深灰） -->
+
+    <!-- 应用内小组件预览底板（随深浅色） -->
+    <color name="widget_preview_bg">#1FFFFFFF</color>
+
+    <!-- ===== 文字 ===== -->
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#99EBEBF5</color>  <!-- rgba(235,235,245,.60) -->
+    <color name="text_tertiary">#4DEBEBF5</color>  <!-- rgba(235,235,245,.30) -->
+    <color name="text_danger">#FF453A</color>
+
+    <!-- ===== 品牌 ===== -->
+    <color name="brand">#0A84FF</color>
+    <color name="brand_strong">#409CFF</color>
+    <color name="brand_pressed">#0070E0</color>    <!-- 深色 systemBlue 按下态：按钮按下时整块变暗（替代 Material 径向涟漪） -->
+    <color name="brand_tint">#2E0A84FF</color>
+    <color name="on_brand">#FFFFFF</color>
+    <color name="success">#30D158</color>
+
+    <!-- ===== 设置页行首图标配色（iOS 系统色，深色） ===== -->
+    <color name="icon_blue">#0A84FF</color>
+    <color name="icon_green">#30D158</color>
+    <color name="icon_orange">#FF9F0A</color>
+    <color name="icon_red">#FF453A</color>
+    <color name="icon_purple">#BF5AF2</color>
+    <color name="icon_teal">#64D2FF</color>
+
+    <!-- ===== 基础 ===== -->
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+</resources>

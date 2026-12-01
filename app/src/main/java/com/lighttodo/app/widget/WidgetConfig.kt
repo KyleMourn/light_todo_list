@@ -21,8 +21,6 @@ data class WidgetConfig(
     val showDone: Boolean = true,
     /** 排序：0 = 按最后修改时间新→旧；1 = 旧→新。 */
     val sortMode: Int = SORT_NEWEST_FIRST,
-    /** 液态玻璃外观：半透明渐变 + 高光描边，覆盖 backgroundColor。 */
-    val glass: Boolean = false,
     /** 已完成的待办是否沉到底部。关掉后完全按手动顺序排列。 */
     val sinkDone: Boolean = true,
     /** 文字是否加粗。 */
@@ -49,7 +47,6 @@ data class WidgetConfig(
         .put(KEY_HEADER, cardName)
         .put(KEY_SHOW_DONE, showDone)
         .put(KEY_SORT, sortMode)
-        .put(KEY_GLASS, glass)
         .put(KEY_SINK_DONE, sinkDone)
         .put(KEY_BOLD, bold)
         .put(KEY_ANIM, animMs)
@@ -88,7 +85,6 @@ data class WidgetConfig(
         private const val KEY_HEADER = "headerTitle"
         private const val KEY_SHOW_DONE = "showDone"
         private const val KEY_SORT = "sortMode"
-        private const val KEY_GLASS = "glass"
         private const val KEY_SINK_DONE = "sinkDone"
         private const val KEY_BOLD = "bold"
         private const val KEY_ANIM = "animMs"
@@ -118,7 +114,6 @@ data class WidgetConfig(
                     } else {
                         SORT_NEWEST_FIRST
                     },
-                    glass = json.optBoolean(KEY_GLASS, false),
                     sinkDone = json.optBoolean(KEY_SINK_DONE, true),
                     bold = json.optBoolean(KEY_BOLD, false),
                     animMs = json.optInt(KEY_ANIM, DEFAULT_ANIM_MS)

@@ -1,12 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  LightTodo 设计令牌 · 颜色（浅色）
+  设计取向：Apple / iOS HIG（系统分组背景 + 白卡 + 系统蓝）。
+  规则：界面、drawable、Kotlin 一律引用这里的语义名，不得再硬编码色值。
+  深色同名令牌见 values-night/colors.xml，两张表必须一一对应。
+-->
 <resources>
-    <color name="bg_page">#FAFAFC</color>
-    <color name="surface">#FAFAFC</color>
-    <color name="card_bg">#FFFFFF</color>
-    <color name="text_primary">#1B1B1F</color>
-    <color name="text_secondary">#8A8A93</color>
-    <color name="text_danger">#E05A5A</color>
-    <color name="brand">#4F6BED</color>
-    <color name="divider">#E6E6EC</color>
+    <!-- 注意：Android 的 8 位色值是 #AARRGGBB（透明度在前），不是 CSS/iOS 的 #RRGGBBAA。 -->
+    <!-- ===== 背景 ===== -->
+    <color name="bg_page">#F2F2F7</color>          <!-- systemGroupedBackground -->
+    <color name="bg_elevated">#FFFFFF</color>       <!-- 顶栏 / 弹层底色 -->
+    <color name="card_bg">#FFFFFF</color>           <!-- 卡片：白 -->
+    <color name="fill_tertiary">#1F767680</color>   <!-- 分段控件轨道（12%） -->
+    <color name="fill_quaternary">#14767680</color> <!-- 输入框填充（8%） -->
+    <color name="fill_hover">#1F767680</color>
+    <color name="divider">#543C3C43</color>         <!-- 分隔线 rgba(60,60,67,.33)，spec §2 -->
+    <color name="scrim">#33000000</color>           <!-- 弹层遮罩 -->
+    <color name="ripple">#1F000000</color>
+    <color name="switch_track_off">#E9E9EA</color>       <!-- 关态开关轨道（iOS 灰） -->
+
+    <!-- 应用内小组件预览底板（随深浅色） -->
+    <color name="widget_preview_bg">#1425252C</color>
+
+
+    <!-- ===== 文字 ===== -->
+    <color name="text_primary">#000000</color>
+    <color name="text_secondary">#993C3C43</color>  <!-- 次要说明 rgba(60,60,67,.60) -->
+    <color name="text_tertiary">#4D3C3C43</color>   <!-- 占位符 rgba(60,60,67,.30) -->
+    <color name="text_danger">#FF3B30</color>       <!-- systemRed -->
+
+    <!-- ===== 品牌（系统蓝）===== -->
+    <color name="brand">#007AFF</color>
+    <color name="brand_strong">#0060DF</color>
+    <color name="brand_pressed">#0062CC</color>    <!-- systemBlue 按下态：按钮按下时整块变暗（替代 Material 径向涟漪） -->
+    <color name="brand_tint">#1F007AFF</color>      <!-- 标签/胶囊底（12%） -->
+    <color name="on_brand">#FFFFFF</color>
+    <color name="success">#34C759</color>           <!-- systemGreen -->
+
+    <!-- ===== 设置页行首图标配色（iOS 系统色，浅色） ===== -->
+    <color name="icon_blue">#007AFF</color>
+    <color name="icon_green">#34C759</color>
+    <color name="icon_orange">#FF9500</color>
+    <color name="icon_red">#FF3B30</color>
+    <color name="icon_purple">#AF52DE</color>
+    <color name="icon_teal">#5AC8FA</color>
+
+    <!-- ===== 基础 ===== -->
     <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
 </resources>

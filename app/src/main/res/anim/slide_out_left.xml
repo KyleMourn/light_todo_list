@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 压栈转场：旧页左移 30% 并淡出，模拟 iOS 的视差。
+     缓动用自建 ease_in_out（退出类）：旧页是被动让位，两端缓中间快，退场不抢新页的镜。 -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@interpolator/ease_in_out">
+    <translate
+        android:duration="260"
+        android:fromXDelta="0"
+        android:toXDelta="-30%" />
+    <alpha
+        android:duration="260"
+        android:fromAlpha="1.0"
+        android:toAlpha="0.7" />
+</set>

@@ -17,5 +17,12 @@ captures/
 .tools/
 .dsh/
 *.log
+# 构建/调试临时目录（日志、临时 xml、试装包）
+.agent-tmp/
+
 # 本地打包的源码备份，不进仓库
 docs/lighttodo-source.zip
+
+# 真机取证截图与临时 dump：只留在本地，结论写进 artifacts/*.md
+artifacts/*
+!artifacts/*.md

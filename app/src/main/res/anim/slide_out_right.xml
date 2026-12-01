@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 出栈转场：当前页整体右移出屏（对齐 iOS 返回手势的 pop）。
+     缓动用 ease_in_out，与 slide_out_left 同族：push 与 pop 的退场走同一条曲线，观感才一致。 -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@interpolator/ease_in_out">
+    <translate
+        android:duration="260"
+        android:fromXDelta="0"
+        android:toXDelta="100%" />
+</set>

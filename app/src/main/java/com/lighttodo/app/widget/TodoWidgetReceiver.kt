@@ -4,12 +4,13 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
-import android.util.Log
 import com.lighttodo.app.CardDetailActivity
 import com.lighttodo.app.MainActivity
 import com.lighttodo.app.EditTodoActivity
 import com.lighttodo.app.WidgetSettingsActivity
 import com.lighttodo.app.data.TodoRepository
+import com.lighttodo.app.reminder.ReminderScheduler
+import com.lighttodo.app.util.AppLog
 import kotlinx.coroutines.runBlocking
 
 /**
@@ -17,7 +18,7 @@ import kotlinx.coroutines.runBlocking
  *
  * 仍然叫 TodoWidgetReceiver 是为了让已经放到桌面上的实例（ComponentInfo 不变）继续有效。
  * 之前 extends GlanceAppWidgetReceiver，现在换成 AppWidgetProvider：每次数据/配置变化都
- * 重新拼 RemoteViews，点击用唯一 requestCode 的 PendingIntent。
+ * 重新拼 RemoteViews，卡内点击交给 WidgetRenderer 用带唯一 data/requestCode 的 PendingIntent。
  */
 open class TodoWidgetReceiver : AppWidgetProvider() {
 
@@ -35,13 +36,45 @@ open class TodoWidgetReceiver : AppWidgetProvider() {
         WidgetRenderer.update(context, appWidgetId)
     }
 
+    /**
+     * 卡片被从桌面移除。
+     *
+     * 为什么必须在这里连提醒一起撤：卡片是清单的容器，listId 就是 appWidgetId，
+     * 实例一旦删掉，App 与小组件都不再枚举得到它，[ReminderScheduler.rescheduleAll]
+     * （只遍历现存实例）也永远走不到它——留下的闹钟到点仍会弹提醒，而那条提醒指向的
+     * 是一张已经不存在的卡片。所以这里拿该清单当前的数据逐条 cancel（撤闹钟 + 撤通知），
+     * 并清掉为它攒下的「保留通知」标记。
+     *
+     * 取舍：只撤销提醒，不删待办数据。删卡片是桌面布局操作，用户随时可能再加一张卡片接着看；
+     * 而待办是用户真正的内容，删掉不可恢复（appWidgetId 由系统递增分配、不重用，
+     * 孤儿数据最多占几 KB）。要清空内容仍走卡片详情页里的删除入口。
+     */
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
         WidgetConfigStore.delete(context, appWidgetIds)
+        // 读数据、读写 prefs 都不放广播主线程；onReceive/onDeleted 共享同一个 PendingResult
+        val appContext = context.applicationContext
+        val ids = appWidgetIds.copyOf()
+        val pending = goAsync()
+        Thread {
+            runCatching {
+                val repo = TodoRepository.get(appContext)
+                ids.forEach { listId ->
+                    repo.snapshot(listId).forEach { item ->
+                        runCatching { ReminderScheduler.cancel(appContext, listId, item.id) }
+                    }
+                    ReminderScheduler.clearKeepFlags(appContext, listId)
+                }
+            }.onFailure { AppLog.w("LightTodo", "删除卡片时撤销提醒失败 ids=" + ids.joinToString(), it) }
+            pending?.finish()
+        }.apply {
+            name = "widget-deleted-reminders"
+            isDaemon = true
+        }.start()
         super.onDeleted(context, appWidgetIds)
     }
 
     override fun onReceive(context: Context, intent: Intent) {
-        Log.d(
+        AppLog.d(
             "LightTodo",
             "onReceive action=${intent.action} widget=${intent.getIntExtra(WidgetRenderer.EXTRA_WIDGET, -1)} column=${intent.getIntExtra(WidgetRenderer.EXTRA_COLUMN, -1)}"
         )
@@ -76,6 +109,8 @@ open class TodoWidgetReceiver : AppWidgetProvider() {
                     "toggle" -> if (listId > 0 && todoId > 0) {
                         toggleAsync(context, listId, todoId, goAsync())
                     }
+
+                    "open" -> openCard(context, intent, focusAdd = false)
 
                     "edit" -> if (listId > 0 && todoId > 0) {
                         startCardStack(
@@ -137,11 +172,11 @@ open class TodoWidgetReceiver : AppWidgetProvider() {
                     WidgetRenderer.refreshRows(appContext, listId)
                 }
                 val t2 = android.os.SystemClock.elapsedRealtime()
-                Log.i(
+                AppLog.i(
                     PERF_TAG,
                     "toggle w=$listId todo=$todoId write=${t1 - t0}ms dispatch=${t2 - t1}ms anim=$animMs"
                 )
-            }.onFailure { Log.w(PERF_TAG, "toggle failed w=$listId todo=$todoId", it) }
+            }.onFailure { AppLog.w(PERF_TAG, "toggle failed w=$listId todo=$todoId", it) }
             pending?.finish()
         }.apply {
             name = "widget-toggle-$listId"

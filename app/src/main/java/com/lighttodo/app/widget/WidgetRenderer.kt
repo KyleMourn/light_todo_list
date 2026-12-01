@@ -7,11 +7,11 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
-import android.util.Log
 import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import com.lighttodo.app.R
+import com.lighttodo.app.util.AppLog
 import com.lighttodo.app.data.TodoItem
 import com.lighttodo.app.data.TodoRepository
 
@@ -44,14 +44,8 @@ object WidgetRenderer {
     /** 双栏卡片里这个 ListView 属于哪一栏：0=左，1=右。 */
     const val EXTRA_COLUMN = "widget_column"
 
-    /** 卡片四周的视觉留白（不是死区：留白放在可点击的子视图内部）。 */
-    private const val H_PADDING_DP = 6f
-    private const val TITLE_PADDING_START_DP = 14f
-    private const val TITLE_PADDING_END_DP = 6f
-    private const val TOP_PADDING_DP = 2f
-
-    /** 隐藏标题时，顶部保留一条可点击的细带（进卡片界面），内容紧跟其下。 */
-    private const val HIDDEN_TITLE_STRIP_DP = 8f
+    // 卡片四周的留白、标题行与列表的内边距、隐藏标题时的顶部点击带，
+    // 全部由 CardStyle 统一：桌面真实渲染、卡片内测量、应用内预览三处共用同一份数值。
 
     fun updateAll(context: Context) {
         widgetIds(context).forEach { update(context, it) }
@@ -81,7 +75,7 @@ object WidgetRenderer {
             } else {
                 manager.notifyAppWidgetViewDataChanged(appWidgetId, R.id.rows)
             }
-        }.onFailure { Log.w(TAG, "notify rows failed id=$appWidgetId", it) }
+        }.onFailure { AppLog.w(TAG, "notify rows failed id=$appWidgetId", it) }
     }
 
     /**
@@ -100,6 +94,9 @@ object WidgetRenderer {
             TodoRepository.get(appContext).migrateLegacyIfNeeded(appWidgetId)
             val config = WidgetConfigStore.load(appContext, appWidgetId)
             val items = TodoRepository.get(appContext).snapshot(appWidgetId)
+            // 这里会下发一份全新的 RemoteViews（高度回到布局默认值），
+            // 先清掉记录，列表稍后重新算出的高度才会再写回去。
+            WidgetViewport.forget(appWidgetId)
             val options = manager.getAppWidgetOptions(appWidgetId)
             val views = build(appContext, appWidgetId, config, items, options)
             val fading = fadeMs > 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
@@ -111,11 +108,11 @@ object WidgetRenderer {
             } else {
                 manager.notifyAppWidgetViewDataChanged(appWidgetId, R.id.rows)
             }
-            Log.d(TAG, "render id=$appWidgetId n=${items.size} done=${items.count { it.done }}")
+            AppLog.d(TAG, "render id=$appWidgetId n=${items.size} done=${items.count { it.done }}")
             if (fading) {
                 Schedule.fadeIn(manager, appWidgetId, views, fadeMs)
             }
-        }.onFailure { Log.w(TAG, "render failed id=$appWidgetId", it) }
+        }.onFailure { AppLog.w(TAG, "render failed id=$appWidgetId", it) }
     }
 
     /**
@@ -135,7 +132,7 @@ object WidgetRenderer {
                         views.setFloat(R.id.card_root, "setAlpha", alpha)
                         manager.updateAppWidget(appWidgetId, views)
                     }
-                }.onFailure { Log.w(TAG_PERF, "fade failed id=$appWidgetId", it) }
+                }.onFailure { AppLog.w(TAG_PERF, "fade failed id=$appWidgetId", it) }
             }.apply {
                 name = "widget-fade-$appWidgetId"
                 isDaemon = true
@@ -174,24 +171,15 @@ object WidgetRenderer {
         val density = context.resources.displayMetrics.density
         fun dp(value: Float) = (value * density + 0.5f).toInt()
 
-        if (config.glass) {
-            views.setInt(R.id.card_root, "setBackgroundResource", R.drawable.widget_bg_glass)
-        } else {
-            views.setInt(R.id.card_root, "setBackgroundColor", config.backgroundColor)
-        }
-
-        // 玻璃底：圆角更大、外圈有 1dp 亮边。内容必须整体往里收一圈，
-        // 否则首行会压在上边沿的亮边上、最后一行会被下沿的圆角切掉（列表贴到圆角就会被裁）。
-        val glassInset = if (config.glass) dp(4f) else 0
-        val glassTop = if (config.glass) dp(6f) else 0
+        views.setInt(R.id.card_root, "setBackgroundColor", config.backgroundColor)
 
         val header = config.cardName.ifBlank { context.getString(R.string.card_title, appWidgetId) }
         if (showTitle) {
             views.setViewPadding(
                 R.id.title_row,
-                dp(TITLE_PADDING_START_DP) + glassInset,
-                dp(TOP_PADDING_DP) + glassTop,
-                dp(TITLE_PADDING_END_DP) + glassInset,
+                dp(CardStyle.TITLE_START_PADDING_DP.toFloat()),
+                dp(CardStyle.TITLE_TOP_PADDING_DP.toFloat()),
+                dp(CardStyle.TITLE_END_PADDING_DP.toFloat()),
                 0
             )
             views.setTextViewText(R.id.title, boldTitle(header, config.bold))
@@ -228,28 +216,32 @@ object WidgetRenderer {
         // 列表是 ListView 集合控件：可在卡片内上下滑动；点击走模板 + fillInIntent。
         // 注意：ListView 是 AdapterView，不能 setOnClickListener（会抛
         // Don't call setOnClickListener for an AdapterView）；空白新建靠每行的 fillInIntent「add」。
-        // 列表内边距：玻璃底时再往里收一圈，并让列表允许画到 padding 区域
-        // （clipToPadding=false），这样滚动时首/末行不会被上下的内边距「咬掉」。
-        val listStart = dp(4f) + glassInset
-        val listEnd = dp(2f) + glassInset
-        val listTop = if (config.glass) dp(if (showTitle) 2f else 8f) else 0
-        val listBottom = if (config.glass) dp(12f) else 0
+        // 列表内边距：列表允许画到 padding 区域（clipToPadding=false），
+        // 这样滚动时首/末行不会被上下的内边距「咬掉」。
+        val pad = CardStyle.pad(CardStyle.PREVIEW_CLASSIC)
+        val listStart = dp(pad.rowsStart.toFloat())
+        val listEnd = dp(pad.rowsEnd.toFloat())
+        val listTop = dp(pad.rowsTop.toFloat())
+        // 底部不留内边距：列表能滚到底时，最后一条的底边要正好贴着视口底；
+        // 留 4dp 的话滚到尽头最后一行还是会被切掉十几个像素。
+        val listBottom = 0
         views.setViewPadding(R.id.rows, listStart, listTop, listEnd, listBottom)
 
-        if (showTitle) {
-            views.setEmptyView(R.id.rows, R.id.empty_text)
-            views.setViewPadding(
-                R.id.empty_text,
-                dp(8f) + glassInset,
-                dp(2f) + glassTop / 2,
-                dp(8f) + glassInset,
-                0
-            )
-            views.setOnClickPendingIntent(
-                R.id.empty_text,
-                action(context, appWidgetId, ACTION_ADD, 0L, 5)
-            )
-        }
+        // 空状态：两种布局都注册，保证「隐藏标题 + 列表为空」时也有提示和新建入口（M5）。
+        // 文字颜色跟随卡片配置，避免浅色宿主把近黑文字画在深色卡片上看不清（M4）。
+        views.setEmptyView(R.id.rows, R.id.empty_text)
+        views.setViewPadding(
+            R.id.empty_text,
+            dp(CardStyle.EMPTY_START_PADDING_DP.toFloat()),
+            dp(CardStyle.EMPTY_TOP_PADDING_DP.toFloat()),
+            dp(CardStyle.EMPTY_END_PADDING_DP.toFloat()),
+            0
+        )
+        views.setTextColor(R.id.empty_text, config.textColor)
+        views.setOnClickPendingIntent(
+            R.id.empty_text,
+            action(context, appWidgetId, ACTION_ADD, 0L, 5)
+        )
         views.setPendingIntentTemplate(
             R.id.rows,
             itemTemplate(context, appWidgetId)
@@ -273,20 +265,42 @@ object WidgetRenderer {
         val views = RemoteViews(context.packageName, R.layout.widget_dual)
         val density = context.resources.displayMetrics.density
         fun dp(value: Float) = (value * density + 0.5f).toInt()
-        if (config.glass) {
-            views.setInt(R.id.card_root, "setBackgroundResource", R.drawable.widget_bg_glass)
-        } else {
-            views.setInt(R.id.card_root, "setBackgroundColor", config.backgroundColor)
-        }
-        views.setInt(R.id.divider, "setBackgroundColor", 0x33FFFFFF)
+        views.setInt(R.id.card_root, "setBackgroundColor", config.backgroundColor)
+        // 分隔线取文字色的 20% 不透明度：浅色/深色卡片上都看得见，不再硬编码白色（L3）
+        views.setInt(R.id.divider, "setBackgroundColor", CardStyle.dividerColor(config.textColor))
 
-        // 玻璃底：两栏内容一并往里收，底部多留 12dp，避免最后一行被下沿圆角切掉。
-        if (config.glass) {
-            views.setViewPadding(R.id.left_title_row, dp(10f), dp(8f), dp(2f), 0)
-            views.setViewPadding(R.id.right_title_row, dp(6f), dp(8f), dp(8f), 0)
-            views.setViewPadding(R.id.rows_left, dp(8f), dp(2f), dp(2f), dp(12f))
-            views.setViewPadding(R.id.rows_right, dp(6f), dp(2f), dp(8f), dp(12f))
-        }
+        // 两栏内容的内边距：列表底部只留 4dp，
+        // 留太多会把「差一丁点就能放下」的行挤出去，底部反而露出半行。
+        val leftPad = CardStyle.pad(0)
+        val rightPad = CardStyle.pad(1)
+        views.setViewPadding(
+            R.id.left_title_row,
+            dp(leftPad.titleStart.toFloat()),
+            dp(leftPad.titleTop.toFloat()),
+            dp(leftPad.titleEnd.toFloat()),
+            0
+        )
+        views.setViewPadding(
+            R.id.right_title_row,
+            dp(rightPad.titleStart.toFloat()),
+            dp(rightPad.titleTop.toFloat()),
+            dp(rightPad.titleEnd.toFloat()),
+            0
+        )
+        views.setViewPadding(
+            R.id.rows_left,
+            dp(leftPad.rowsStart.toFloat()),
+            dp(leftPad.rowsTop.toFloat()),
+            dp(leftPad.rowsEnd.toFloat()),
+            0
+        )
+        views.setViewPadding(
+            R.id.rows_right,
+            dp(rightPad.rowsStart.toFloat()),
+            dp(rightPad.rowsTop.toFloat()),
+            dp(rightPad.rowsEnd.toFloat()),
+            0
+        )
         // 列表是否裁到 padding 由布局里的 android:clipToPadding="false" 决定。
         // RemoteViews 只能反射调用带 @RemotableViewMethod 的方法，setClipToPadding 不在白名单，
         // 用 setBoolean 调它会让整份 RemoteViews 应用失败（桌面显示「载入窗口小部件时出现问题」）。

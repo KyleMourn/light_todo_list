@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  LightTodo 设计令牌 · 尺寸
+  阶梯遵循 4dp 栅格；圆角沿用 iOS 观感（卡片 16~18dp、弹层 28dp、胶囊全圆）。
+  布局里禁止再写裸数字（除 0、match_parent、wrap_content）。
+-->
+<resources>
+    <!-- ===== 间距 ===== -->
+    <!-- 发丝线：只用于「分隔线」（spec §2）。1px 在任何密度屏上都只占一个物理像素；
+         不要改回 1dp —— 3x 屏上 1dp = 3px，比 iOS 的 1/3pt 粗三倍。
+         图形描边与小组件中缝不算分隔线（仍用 1dp），不要拿这个 token 去描边。 -->
+    <dimen name="hairline">1px</dimen>
+    <dimen name="space_2">2dp</dimen>
+    <dimen name="space_4">4dp</dimen>
+    <dimen name="space_6">6dp</dimen>
+    <dimen name="space_8">8dp</dimen>
+    <dimen name="space_10">10dp</dimen>
+    <dimen name="space_12">12dp</dimen>
+    <dimen name="space_14">14dp</dimen>
+    <!-- 应用内小组件预览：两张档位卡片之间的间距 -->
+    <dimen name="list_row_gap">12dp</dimen>
+    <dimen name="space_16">16dp</dimen>
+    <dimen name="space_18">18dp</dimen>
+    <dimen name="space_20">20dp</dimen>
+    <dimen name="space_24">24dp</dimen>
+    <dimen name="space_28">28dp</dimen>
+    <dimen name="space_32">32dp</dimen>
+
+    <!-- ===== 圆角 ===== -->
+    <dimen name="radius_sm">10dp</dimen>   <!-- 小标签 -->
+    <dimen name="radius_md">12dp</dimen>   <!-- 控件 -->
+    <dimen name="radius_lg">16dp</dimen>   <!-- 卡片 -->
+    <dimen name="radius_xl">20dp</dimen>   <!-- 大卡片 -->
+    <dimen name="radius_sheet">28dp</dimen><!-- 弹层 -->
+    <dimen name="radius_pill">100dp</dimen><!-- 胶囊 -->
+
+    <!-- ===== 页面布局 ===== -->
+    <dimen name="page_padding_h">20dp</dimen>
+    <dimen name="page_padding_top">16dp</dimen>
+    <dimen name="page_padding_bottom">32dp</dimen>
+    <dimen name="bar_height">44dp</dimen>          <!-- 导航栏点击区 -->
+    <dimen name="card_padding_h">16dp</dimen>
+    <dimen name="card_padding_v">14dp</dimen>
+    <dimen name="list_row_min_height">56dp</dimen>
+    <dimen name="touch_min">44dp</dimen>           <!-- 最小可点区（HIG） -->
+
+    <!-- ===== 控件尺寸 ===== -->
+    <dimen name="icon_size">24dp</dimen>
+    <dimen name="icon_size_sm">20dp</dimen>
+    <dimen name="icon_touch">32dp</dimen>
+    <dimen name="swatch_size">30dp</dimen>      <!-- 调色板色块 -->
+    <dimen name="control_height">44dp</dimen>
+    <dimen name="dialog_min_width">280dp</dimen>
+    <dimen name="picker_dialog_width">320dp</dimen>
+
+    <!-- ===== 桌面小组件 ===== -->
+    <dimen name="widget_radius">18dp</dimen>
+    <dimen name="widget_padding_h">6dp</dimen>
+
+    <!-- ===== 字阶（iOS 文本样式，单位 sp）===== -->
+    <dimen name="text_large_title">30sp</dimen>
+    <dimen name="text_title1">28sp</dimen>
+    <dimen name="text_title2">22sp</dimen>
+    <dimen name="text_title3">20sp</dimen>
+    <dimen name="text_headline">17sp</dimen>
+    <dimen name="text_body">17sp</dimen>
+    <dimen name="text_callout">16sp</dimen>
+    <dimen name="text_subhead">15sp</dimen>
+    <dimen name="text_footnote">13sp</dimen>
+    <dimen name="text_caption">12sp</dimen>
+    <dimen name="text_caption2">11sp</dimen>
+</resources>

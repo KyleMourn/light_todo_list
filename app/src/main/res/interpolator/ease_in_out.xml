@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ease-in-out cubic-bezier(0.42, 0, 0.58, 1)，spec 第 5 节允许的两条曲线之一（spec 原文就叫它 ease-in-out）。
+     用在「退出」类动画：两端缓、中间快，退场起步不突兀、尾巴收得住，与进入用的 ease 配套。
+     为什么不叫 fast_out_slow_in：这个名字在平台上指的是另一条曲线，即 android:interpolator/fast_out_slow_in
+     为 0.4, 0, 0.2, 1，同名不同曲线会误导后来的人。
+     同样必须在 res/interpolator/，不能放 res/values/（原因见 ease.xml 注释）。 -->
+<pathInterpolator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:controlX1="0.42"
+    android:controlY1="0"
+    android:controlX2="0.58"
+    android:controlY2="1" />

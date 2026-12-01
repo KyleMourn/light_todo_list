@@ -1,16 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 双栏卡片的预览图：静态示意，只在「添加卡片」里显示，不参与运行。 -->
+<!--
+  系统「添加卡片」选择器里的预览图（双栏卡片）：静态示意，不参与运行。
+
+  与 widget_dual.xml + WidgetRenderer.buildDual 的运行时内边距对齐：
+    左标题行 (10,8,2)  左列表 (8,2,2)
+    右标题行 (6,8,8)   右列表 (6,2,8)
+  中缝 1dp，颜色取「文字色 20%」的近似值（@color/widget_divider_dark = #33FFFFFF）。
+  字号/配色同经典预览：默认 13dp / #E6E6EC（真实渲染用 COMPLEX_UNIT_DIP）。
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_preview_bg"
     android:baselineAligned="false"
-    android:orientation="horizontal"
-    android:paddingStart="12dp"
-    android:paddingTop="8dp"
-    android:paddingEnd="8dp"
-    android:paddingBottom="8dp">
+    android:orientation="horizontal">
 
+    <!-- 左栏 -->
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="match_parent"
@@ -20,66 +25,155 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/space_10"
+            android:paddingTop="@dimen/space_8"
+            android:paddingEnd="@dimen/space_2">
 
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:ellipsize="end"
                 android:includeFontPadding="false"
-                android:maxLines="1"
-                android:text="左栏"
-                android:textColor="#E6E6EC"
-                android:textSize="12sp" />
+                android:singleLine="true"
+                android:text="@string/widget_default_left"
+                android:textColor="@color/widget_preview_text"
+                android:textSize="13dp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:includeFontPadding="false"
-                android:text="＋"
-                android:textColor="#E6E6EC"
-                android:textSize="12sp" />
+                android:paddingStart="@dimen/space_6"
+                android:paddingEnd="@dimen/space_6"
+                android:text="+"
+                android:textColor="@color/widget_preview_text"
+                android:textSize="13dp"
+                android:textStyle="bold" />
         </LinearLayout>
 
-        <TextView
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:includeFontPadding="false"
-            android:maxLines="1"
-            android:paddingTop="4dp"
-            android:text="○ 买牛奶"
-            android:textColor="#E6E6EC"
-            android:textSize="12sp" />
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/space_8"
+            android:paddingTop="@dimen/space_2"
+            android:paddingEnd="@dimen/space_2">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:includeFontPadding="false"
-            android:maxLines="1"
-            android:paddingTop="4dp"
-            android:text="○ 取快递"
-            android:textColor="#E6E6EC"
-            android:textSize="12sp" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="top"
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/space_2"
+                android:paddingTop="@dimen/space_4"
+                android:paddingEnd="3dp">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:includeFontPadding="false"
-            android:maxLines="1"
-            android:paddingTop="4dp"
-            android:text="● 写周报"
-            android:textColor="#9C9CA8"
-            android:textSize="12sp" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:paddingTop="@dimen/space_2"
+                    android:paddingEnd="3dp"
+                    android:text="○"
+                    android:textColor="@color/widget_preview_text"
+                    android:textSize="18dp" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:lineSpacingMultiplier="1.0"
+                    android:maxLines="2"
+                    android:paddingTop="@dimen/space_2"
+                    android:paddingBottom="@dimen/space_2"
+                    android:text="@string/widget_preview_item1"
+                    android:textColor="@color/widget_preview_text"
+                    android:textSize="13dp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="top"
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/space_2"
+                android:paddingTop="@dimen/space_4"
+                android:paddingEnd="3dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:paddingTop="@dimen/space_2"
+                    android:paddingEnd="3dp"
+                    android:text="○"
+                    android:textColor="@color/widget_preview_text"
+                    android:textSize="18dp" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:lineSpacingMultiplier="1.0"
+                    android:maxLines="2"
+                    android:paddingTop="@dimen/space_2"
+                    android:paddingBottom="@dimen/space_2"
+                    android:text="@string/widget_preview_item4"
+                    android:textColor="@color/widget_preview_text"
+                    android:textSize="13dp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="top"
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/space_2"
+                android:paddingTop="@dimen/space_4"
+                android:paddingEnd="3dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:paddingTop="@dimen/space_2"
+                    android:paddingEnd="3dp"
+                    android:text="●"
+                    android:textColor="@color/widget_preview_text_done"
+                    android:textSize="18dp" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:lineSpacingMultiplier="1.0"
+                    android:maxLines="2"
+                    android:paddingTop="@dimen/space_2"
+                    android:paddingBottom="@dimen/space_2"
+                    android:text="@string/widget_preview_item2"
+                    android:textColor="@color/widget_preview_text_done"
+                    android:textSize="13dp" />
+            </LinearLayout>
+        </LinearLayout>
     </LinearLayout>
 
-    <!-- 中缝示意 -->
+    <!-- 中缝：RemoteViews 不允许裸 <View>，真实卡片用 TextView 代替，这里保持一致。
+         宽度与 widget_dual.xml 一样写死 1dp：预览必须和桌面上的真实中缝同宽。 -->
     <TextView
         android:layout_width="1dp"
         android:layout_height="match_parent"
-        android:layout_marginStart="4dp"
-        android:layout_marginEnd="4dp"
-        android:background="#33FFFFFF" />
+        android:background="@color/widget_divider_dark" />
 
+    <!-- 右栏 -->
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="match_parent"
@@ -89,55 +183,144 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/space_6"
+            android:paddingTop="@dimen/space_8"
+            android:paddingEnd="@dimen/space_8">
 
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:ellipsize="end"
                 android:includeFontPadding="false"
-                android:maxLines="1"
-                android:text="右栏"
-                android:textColor="#E6E6EC"
-                android:textSize="12sp" />
+                android:singleLine="true"
+                android:text="@string/widget_default_right"
+                android:textColor="@color/widget_preview_text"
+                android:textSize="13dp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:includeFontPadding="false"
-                android:text="＋"
-                android:textColor="#E6E6EC"
-                android:textSize="12sp" />
+                android:paddingStart="@dimen/space_6"
+                android:paddingEnd="@dimen/space_6"
+                android:text="+"
+                android:textColor="@color/widget_preview_text"
+                android:textSize="13dp"
+                android:textStyle="bold" />
         </LinearLayout>
 
-        <TextView
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:includeFontPadding="false"
-            android:maxLines="1"
-            android:paddingTop="4dp"
-            android:text="○ 交房租"
-            android:textColor="#E6E6EC"
-            android:textSize="12sp" />
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/space_6"
+            android:paddingTop="@dimen/space_2"
+            android:paddingEnd="@dimen/space_8">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:includeFontPadding="false"
-            android:maxLines="1"
-            android:paddingTop="4dp"
-            android:text="○ 读书 30 分钟"
-            android:textColor="#E6E6EC"
-            android:textSize="12sp" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="top"
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/space_2"
+                android:paddingTop="@dimen/space_4"
+                android:paddingEnd="3dp">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:includeFontPadding="false"
-            android:maxLines="1"
-            android:paddingTop="4dp"
-            android:text="○ 复盘周会"
-            android:textColor="#E6E6EC"
-            android:textSize="12sp" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:paddingTop="@dimen/space_2"
+                    android:paddingEnd="3dp"
+                    android:text="○"
+                    android:textColor="@color/widget_preview_text"
+                    android:textSize="18dp" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:lineSpacingMultiplier="1.0"
+                    android:maxLines="2"
+                    android:paddingTop="@dimen/space_2"
+                    android:paddingBottom="@dimen/space_2"
+                    android:text="@string/widget_preview_item3"
+                    android:textColor="@color/widget_preview_text"
+                    android:textSize="13dp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="top"
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/space_2"
+                android:paddingTop="@dimen/space_4"
+                android:paddingEnd="3dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:paddingTop="@dimen/space_2"
+                    android:paddingEnd="3dp"
+                    android:text="○"
+                    android:textColor="@color/widget_preview_text"
+                    android:textSize="18dp" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:lineSpacingMultiplier="1.0"
+                    android:maxLines="2"
+                    android:paddingTop="@dimen/space_2"
+                    android:paddingBottom="@dimen/space_2"
+                    android:text="@string/widget_preview_item5"
+                    android:textColor="@color/widget_preview_text"
+                    android:textSize="13dp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="top"
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/space_2"
+                android:paddingTop="@dimen/space_4"
+                android:paddingEnd="3dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:paddingTop="@dimen/space_2"
+                    android:paddingEnd="3dp"
+                    android:text="○"
+                    android:textColor="@color/widget_preview_text"
+                    android:textSize="18dp" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:lineSpacingMultiplier="1.0"
+                    android:maxLines="2"
+                    android:paddingTop="@dimen/space_2"
+                    android:paddingBottom="@dimen/space_2"
+                    android:text="@string/widget_preview_item6"
+                    android:textColor="@color/widget_preview_text"
+                    android:textSize="13dp" />
+            </LinearLayout>
+        </LinearLayout>
     </LinearLayout>
 </LinearLayout>

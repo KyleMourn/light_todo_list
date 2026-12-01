@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  勾选行（未选中）的按压反馈：与卡片同圆角，未选中时只留按压反馈。
+  iOS 的按压是「整块均匀变暗」，不是 Material 的径向涟漪：按下时铺满整块 fill_hover，抬手立即恢复。
+  默认态必须完全透明，否则作为 android:foreground 会把上层内容整块盖住。
+-->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/fill_hover" />
+            <corners android:radius="@dimen/radius_sm" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@android:color/transparent" />
+            <corners android:radius="@dimen/radius_sm" />
+        </shape>
+    </item>
+</selector>

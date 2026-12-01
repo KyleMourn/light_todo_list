@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  LightTodo 设计令牌 · 文字与控件样式
+  字体只用系统自带族：sans-serif（正文）/ sans-serif-medium（半个字重，接近 SF Semibold）。
+  字距（letterSpacing）按 iOS 大标题收紧的观感设置。
+-->
+<resources>
+    <!--
+      样式族根：Android 里样式名含「.」会推导出隐式父样式（Text.LargeTitle → Text），
+      必须显式声明这两个根，否则 AAPT 报 resource style/Text not found。
+    -->
+    <style name="Text" />
+    <style name="Widget" />
+    <style name="Button" />
+    <style name="Card" />
+    <style name="Anim" />
+
+    <!-- ===== 文字 ===== -->
+    <style name="Text.LargeTitle">
+        <item name="android:textSize">@dimen/text_large_title</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="Text.PageTitle">
+        <item name="android:textSize">@dimen/text_title2</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:letterSpacing">-0.01</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <!--
+      小节标题（group header）：12sp + 字距 0.06 + text_secondary（spec §1）。
+      iOS 的 grouped 表头是 13pt 全大写 + 字距；中文没有大小写，用 12sp + 字距表达同一层级。
+      原来用 13sp、字距 0.02，比卡内 17sp 正文弱得没有层级，看起来像说明文字。
+      字重保持 sans-serif（不是 sans-serif-medium）：12sp 再加半个字重会偏重，靠字距拉开层级即可。
+    -->
+    <style name="Text.SectionHeader">
+        <item name="android:textSize">@dimen/text_caption</item>
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:letterSpacing">0.06</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="Text.Headline">
+        <item name="android:textSize">@dimen/text_headline</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="Text.Body">
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="Text.RowTitle">
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="Text.RowSubtitle">
+        <item name="android:textSize">@dimen/text_footnote</item>
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="Text.Footnote">
+        <item name="android:textSize">@dimen/text_footnote</item>
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="Text.Caption">
+        <item name="android:textSize">@dimen/text_caption</item>
+        <item name="android:textColor">@color/text_tertiary</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="Text.Badge">
+        <item name="android:textSize">@dimen/text_caption2</item>
+        <item name="android:textColor">@color/brand</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:background">@drawable/bg_type_chip</item>
+    </style>
+
+    <!-- 分段控件里的选项：选中态由 Kotlin 换背景与字色 -->
+    <style name="Text.Segment">
+        <item name="android:textSize">@dimen/text_subhead</item>
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <!-- ===== 按钮 ===== -->
+    <style name="Button.Primary">
+        <item name="android:textSize">@dimen/text_headline</item>
+        <item name="android:textColor">@color/on_brand</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:background">@drawable/bg_primary_btn</item>
+        <item name="android:minHeight">@dimen/control_height</item>
+        <item name="android:minWidth">88dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">@dimen/space_20</item>
+        <item name="android:paddingEnd">@dimen/space_20</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="Button.Secondary">
+        <item name="android:textSize">@dimen/text_headline</item>
+        <item name="android:textColor">@color/brand</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:background">@drawable/bg_control_plain</item>
+        <item name="android:minHeight">@dimen/control_height</item>
+        <item name="android:minWidth">72dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">@dimen/space_16</item>
+        <item name="android:paddingEnd">@dimen/space_16</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="Button.BarIcon">
+        <item name="android:textSize">@dimen/text_title2</item>
+        <item name="android:textColor">@color/brand</item>
+        <item name="android:background">@drawable/bg_control_plain</item>
+        <item name="android:minHeight">@dimen/touch_min</item>
+        <item name="android:minWidth">@dimen/touch_min</item>
+        <item name="android:gravity">center</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <!-- ===== 容器 ===== -->
+    <style name="Card.Container">
+        <item name="android:background">@drawable/bg_card</item>
+        <item name="android:paddingStart">@dimen/card_padding_h</item>
+        <item name="android:paddingEnd">@dimen/card_padding_h</item>
+        <item name="android:paddingTop">@dimen/card_padding_v</item>
+        <item name="android:paddingBottom">@dimen/card_padding_v</item>
+        <item name="android:minHeight">@dimen/list_row_min_height</item>
+        <item name="android:foreground">@drawable/bg_card_ripple</item>
+    </style>
+
+    <!-- ===== 小组件预览（应用内）===== -->
+    <style name="Widget.Preview">
+        <item name="android:background">@drawable/bg_widget_preview</item>
+        <item name="android:padding">@dimen/space_16</item>
+    </style>
+
+    <!-- ===== 转场动画 =====
+         Activity 之间统一「右侧推入 / 旧页左移 30% 淡出」，返回时反向，对齐 iOS 导航栈的 push/pop；
+         弹层用 0.94 → 1 的缩放淡入，关闭更快（140ms），接近 iOS alert。 -->
+    <style name="Anim.Push">
+        <item name="android:activityOpenEnterAnimation">@anim/slide_in_right</item>
+        <item name="android:activityOpenExitAnimation">@anim/slide_out_left</item>
+        <item name="android:activityCloseEnterAnimation">@anim/slide_in_left</item>
+        <item name="android:activityCloseExitAnimation">@anim/slide_out_right</item>
+    </style>
+
+    <style name="Anim.Dialog">
+        <item name="android:windowEnterAnimation">@anim/dialog_in</item>
+        <item name="android:windowExitAnimation">@anim/dialog_out</item>
+    </style>
+</resources>

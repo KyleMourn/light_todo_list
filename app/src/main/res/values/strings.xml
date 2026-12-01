@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">轻待办</string>
+    <!-- 返回箭头：单字符 "‹"，iOS 导航栏的返回样式 -->
+    <string name="action_back">‹</string>
     <string name="home_subtitle">每张桌面卡片是一个独立清单，点进去管理待办和外观</string>
     <string name="home_hint">还没有卡片？桌面长按空白处 → 小组件 → 轻待办 → 添加到桌面</string>
     <string name="home_empty">桌面上还没有「轻待办」卡片</string>
@@ -19,6 +21,9 @@
     <string name="edit_todo_title">修改待办</string>
     <string name="edit_todo_hint">待办内容</string>
     <string name="edit_saved">已保存</string>
+    <!-- 删除待办的二次确认：标题问「删哪条」，正文说明不可恢复 -->
+    <string name="edit_delete_title">删除这条待办？</string>
+    <string name="edit_delete_message">删除后无法恢复。</string>
 
     <string name="widget_label">轻待办 · 经典</string>
     <string name="widget_description">在桌面查看和勾选待办事项</string>
@@ -28,6 +33,10 @@
     <string name="rename_card_title">修改卡片名称</string>
     <string name="hint_card_name_empty">留空则显示「卡片 #%d」</string>
     <string name="action_cancel">取消</string>
+    <string name="picker_done">完成</string>
+    <string name="picker_time_title">提醒时间</string>
+    <string name="picker_date_title">选择日期</string>
+    <string name="picker_date_too_early">不能选今天之前的日期</string>
     <string name="column_left">左栏</string>
     <string name="column_right">右栏</string>
     <string name="type_classic">经典</string>
@@ -35,4 +44,127 @@
     <string name="rename_column_title">修改栏名称</string>
     <string name="hint_column_name_empty">留空则用默认名称（左栏 / 右栏）</string>
     <string name="hint_rename_column">长按栏名可修改</string>
+
+    <!-- 提醒 -->
+    <string name="rem_title">提醒</string>
+    <string name="rem_entry">设置提醒</string>
+    <string name="swipe_done">完成</string>
+    <string name="edit_pin_title">置顶</string>
+    <string name="rem_switch">开启定时提醒</string>
+    <string name="rem_preview_off">未开启提醒</string>
+    <string name="rem_time_label">提醒时间</string>
+    <string name="rem_repeat_label">重复</string>
+    <string name="rem_repeat_once">仅一次</string>
+    <string name="rem_repeat_weekly">每周几</string>
+    <string name="rem_repeat_date">指定日期</string>
+    <string name="rem_wd_1">一</string>
+    <string name="rem_wd_2">二</string>
+    <string name="rem_wd_3">三</string>
+    <string name="rem_wd_4">四</string>
+    <string name="rem_wd_5">五</string>
+    <string name="rem_wd_6">六</string>
+    <string name="rem_wd_7">日</string>
+    <string name="rem_everyday">每天</string>
+    <string name="rem_weekday_min">至少选一天</string>
+    <string name="rem_date_label">日期</string>
+    <string name="rem_advance_switch">提前提醒</string>
+    <string name="rem_advance_custom">自定义</string>
+    <string name="rem_advance_unit">分钟前</string>
+    <string name="rem_advance_chip">%d 分</string>
+    <string name="rem_advance_mode_once">只提前提醒一次</string>
+    <string name="rem_advance_mode_both">提前 + 准点都提醒</string>
+    <string name="rem_clear">清除提醒</string>
+    <string name="rem_alarm_on">已设置提醒</string>
+    <string name="rem_alarm_off">设置提醒</string>
+    <string name="rem_exact_title">需要精确提醒权限</string>
+    <string name="rem_exact_message">精确提醒需要开启闹钟和提醒权限，否则提醒可能会被系统延后几分钟。</string>
+    <string name="rem_exact_ok">去开启</string>
+    <string name="rem_exact_cancel">暂不</string>
+    <string name="rem_promote_title">开启实时活动（上岛）</string>
+    <string name="rem_promote_message">提醒响起后要显示在状态栏的实时活动（流体云 / 灵动胶囊）里，需要先在系统里允许本应用的实时活动。点「去开启」后，打开「显示实时活动 / 流体云显示实时活动」开关。</string>
+    <string name="rem_promote_ok">去开启</string>
+    <string name="rem_promote_cancel">暂不</string>
+<string name="home_section">我的卡片</string>
+    <string name="card_meta_none">还没有待办</string>
+    <string name="card_meta">%1$d 项 · %2$d 项未完成</string>
+    <string name="card_more">还有 %d 项</string>
+    <string name="action_add_widget">添加卡片</string>
+    <string name="hint_pin_unsupported">当前桌面不支持一键添加，请长按桌面空白处 → 小组件 → 轻待办</string>
+
+    <!-- ================= 外观页（iOS 设置风格） ================= -->
+    <string name="settings_instances_title">小组件设置</string>
+    <string name="settings_instance_name">小组件 #%d</string>
+    <string name="settings_instance_summary">%1$dsp · 行距 %2$d · %3$s</string>
+    <string name="settings_instances_hint">每张桌面卡片是独立的清单，这里只调整它的外观。</string>
+    <string name="settings_subtitle">%1$s · 改动即时生效</string>
+    <string name="settings_title_shown">显示标题</string>
+    <string name="settings_title_hidden">已隐藏标题</string>
+
+    <string name="section_preview">预览</string>
+    <string name="section_text">文字</string>
+    <string name="section_content">内容</string>
+    <string name="section_color">颜色</string>
+    <string name="section_anim">动画</string>
+
+    <string name="row_font_size">字号</string>
+    <string name="row_row_spacing">行间距</string>
+    <string name="row_show_title">显示卡片标题</string>
+    <string name="row_show_done">显示已完成的待办</string>
+    <string name="row_sink_done">完成的排到底部</string>
+    <string name="row_sort">排序方式</string>
+    <string name="row_text_color">文字颜色</string>
+    <string name="row_done_color">已完成颜色</string>
+    <string name="row_card_color">卡片背景</string>
+    <string name="row_opacity">背景透明度</string>
+    <string name="row_anim">勾选动画</string>
+    <string name="row_reset">恢复默认</string>
+    <string name="reset_done">已恢复默认外观</string>
+
+    <string name="sort_newest">最新的在前</string>
+    <string name="sort_oldest">最早的在前</string>
+    <string name="value_off">关闭</string>
+    <string name="value_sp">%1$d sp</string>
+    <string name="value_dp">%1$d dp</string>
+    <string name="value_percent">%1$d%%</string>
+    <string name="style_compact">紧凑</string>
+    <string name="style_default">默认</string>
+    <string name="style_relaxed">宽松</string>
+
+    <string name="color_custom">自定义颜色</string>
+    <string name="color_custom_hint">6 位或 8 位十六进制色值</string>
+    <string name="color_label_transparent">透明</string>
+    <string name="color_label_translucent">半透明白</string>
+    <string name="color_label_white">白色</string>
+    <string name="color_label_light_gray">浅灰</string>
+    <string name="color_label_gray">灰色</string>
+    <string name="color_label_dark_gray">深灰</string>
+    <string name="color_label_black">黑色</string>
+    <string name="color_label_red">红色</string>
+    <string name="color_label_orange">橙色</string>
+    <string name="color_label_yellow">黄色</string>
+    <string name="color_label_green">绿色</string>
+    <string name="color_label_cyan">青色</string>
+    <string name="color_label_blue">蓝色</string>
+    <string name="color_label_purple">紫色</string>
+    <string name="color_label_pink">粉色</string>
+
+    <string name="row_bold">加粗文字</string>
+    <string name="dialog_ok">确定</string>
+    <string name="applied_to_widget">已应用到卡片 #%d</string>
+
+    <!-- 对勾字符：重复方式的勾选行用它表示选中（原来由 IosRadioButton 画圆点）。 -->
+    <string name="check_mark">✓</string>
+
+    <!-- ===== 系统「添加卡片」选择器预览（widget_preview.xml / widget_preview_dual.xml）=====
+         静态示意用的文案；取默认外观（标题「待办清单」、左栏/右栏）与示例待办，
+         让选择器里看到的缩略图等于用户添加后的默认卡片。 -->
+    <string name="widget_default_title">待办清单</string>
+    <string name="widget_default_left">左栏</string>
+    <string name="widget_default_right">右栏</string>
+    <string name="widget_preview_item1">买牛奶</string>
+    <string name="widget_preview_item2">写周报</string>
+    <string name="widget_preview_item3">取快递</string>
+    <string name="widget_preview_item4">读书 30 分钟</string>
+    <string name="widget_preview_item5">回邮件</string>
+    <string name="widget_preview_item6">交周报</string>
 </resources>

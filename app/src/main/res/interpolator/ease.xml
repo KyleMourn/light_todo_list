@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- iOS 默认缓动 cubic-bezier(0.25, 0.1, 0.25, 1)（约等于 CSS 的 ease），spec 第 5 节允许的两条曲线之一。
+     用在「进入」类动画：快起慢收，元素迅速就位后在末段收敛。
+     为什么放 res/interpolator/ 而不是 res/values/interpolators.xml：aapt2 把 <pathInterpolator> 当复合资源处理
+     （实测会生成 v21 限定变体），放进 res/values/ 会直接报 unknown resource type 'pathInterpolator'，已用 aapt2 compile 实测。 -->
+<pathInterpolator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:controlX1="0.25"
+    android:controlY1="0.1"
+    android:controlX2="0.25"
+    android:controlY2="1" />

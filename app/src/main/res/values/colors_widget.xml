@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  桌面小组件专用色（不随系统深浅色切换）
+  原因：RemoteViews 由桌面进程渲染，桌面自身的日夜资源会干扰配色，
+  且小组件配色本来就由用户在「外观」页里自行设定。这里只放小组件默认值。
+-->
+<resources>
+    <color name="widget_default_text">#1B1B1F</color>
+    <color name="widget_default_text_done">#8A8A93</color>
+
+    <!-- 深色小部件默认外观看板（与 WidgetConfig 默认值保持同源） -->
+    <color name="widget_dark_bg">#23232A</color>
+    <color name="widget_dark_text_done">#9C9CA8</color>
+    <color name="widget_divider_dark">#33FFFFFF</color>
+
+    <!-- 系统选择器预览（widget_preview.xml / widget_preview_dual.xml）：
+         固定呈现「默认外观」的缩略图，所以不跟随深浅色，取值与 WidgetConfig 默认值一一对应。
+         widget_preview_card = DEFAULT_BACKGROUND、widget_preview_text = DEFAULT_TEXT_COLOR、
+         widget_preview_text_done = DEFAULT_DONE_COLOR（避免静态布局直接硬编码色值）。 -->
+    <color name="widget_preview_card">#23232A</color>
+    <color name="widget_preview_text">#E6E6EC</color>
+    <color name="widget_preview_text_done">#9C9CA8</color>
+</resources>

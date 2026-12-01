@@ -1,40 +1,159 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 编辑待办：导航栏 + 提醒入口 + 正文输入 + 删除。所有改动即时保存，没有保存按钮。 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/content"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/surface"
+    android:background="@color/bg_page"
     android:orientation="vertical"
-    android:paddingStart="20dp"
-    android:paddingTop="24dp"
-    android:paddingEnd="20dp">
+    android:paddingStart="@dimen/card_padding_h"
+    android:paddingTop="@dimen/space_8"
+    android:paddingEnd="@dimen/card_padding_h"
+    android:paddingBottom="@dimen/page_padding_bottom">
 
-    <TextView
-        android:layout_width="wrap_content"
+    <!-- 顶栏：返回 · 标题 -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/bar_height">
+
+        <TextView
+            android:id="@+id/back"
+            android:layout_width="@dimen/bar_height"
+            android:layout_height="@dimen/bar_height"
+            android:layout_gravity="start|center_vertical"
+            android:background="@drawable/bg_control_plain"
+            android:gravity="center"
+            android:text="@string/action_back"
+            android:textColor="@color/brand"
+            android:textSize="@dimen/text_title2" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/edit_todo_title"
+            android:textColor="@color/text_primary"
+            android:textSize="@dimen/text_title2" />
+    </FrameLayout>
+
+    <!-- 提醒入口：点开与卡片详情同一个提醒设置页；摘要由代码填充 -->
+    <LinearLayout
+        android:id="@+id/reminder_row"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/edit_todo_title"
-        android:textColor="@color/text_primary"
-        android:textSize="22sp"
-        android:textStyle="bold" />
+        android:layout_marginTop="@dimen/space_16"
+        android:background="@drawable/bg_card"
+        android:foreground="@drawable/bg_card_ripple"
+        android:gravity="center_vertical"
+        android:minHeight="@dimen/list_row_min_height"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/card_padding_h"
+        android:paddingTop="@dimen/card_padding_v"
+        android:paddingEnd="@dimen/card_padding_h"
+        android:paddingBottom="@dimen/card_padding_v">
 
+        <ImageView
+            android:id="@+id/reminder_icon"
+            android:layout_width="@dimen/icon_size_sm"
+            android:layout_height="@dimen/icon_size_sm"
+            android:contentDescription="@string/rem_title"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_alarm_off" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_12"
+            android:layout_weight="1"
+            android:text="@string/rem_title"
+            android:textColor="@color/text_primary"
+            android:textSize="@dimen/text_body" />
+
+        <TextView
+            android:id="@+id/reminder_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/rem_entry"
+            android:textColor="@color/text_secondary"
+            android:textSize="@dimen/text_body" />
+    </LinearLayout>
+
+    <!-- 置顶：开关式行，等价于原来行尾的图钉 -->
+    <LinearLayout
+        android:id="@+id/pin_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_12"
+        android:background="@drawable/bg_card"
+        android:clickable="true"
+        android:focusable="true"
+        android:foreground="@drawable/bg_card_ripple"
+        android:gravity="center_vertical"
+        android:minHeight="@dimen/list_row_min_height"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/card_padding_h"
+        android:paddingTop="@dimen/card_padding_v"
+        android:paddingEnd="@dimen/card_padding_h"
+        android:paddingBottom="@dimen/card_padding_v">
+
+        <ImageView
+            android:id="@+id/pin_icon"
+            android:layout_width="@dimen/icon_size_sm"
+            android:layout_height="@dimen/icon_size_sm"
+            android:contentDescription="@string/edit_pin_title"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_pin_off" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_12"
+            android:layout_weight="1"
+            android:text="@string/edit_pin_title"
+            android:textColor="@color/text_primary"
+            android:textSize="@dimen/text_body" />
+
+        <com.lighttodo.app.ui.IosSwitch
+            android:id="@+id/pin_switch"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+    </LinearLayout>
+
+    <!-- 正文：直接铺在页面底色上，进来就聚焦编辑 -->
     <EditText
         android:id="@+id/edit"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="18dp"
+        android:layout_marginTop="@dimen/space_20"
+        android:background="@null"
+        android:gravity="top|start"
         android:hint="@string/edit_todo_hint"
+        android:includeFontPadding="false"
         android:inputType="text"
+        android:lineSpacingMultiplier="1.15"
+        android:minHeight="@dimen/touch_min"
         android:textColor="@color/text_primary"
-        android:textColorHint="@color/text_secondary"
-        android:textSize="18sp" />
+        android:textColorHint="@color/text_tertiary"
+        android:textSize="@dimen/text_body" />
 
+    <!-- 删除：iOS 的破坏性操作，单独一张卡、文字居中 -->
     <TextView
         android:id="@+id/delete"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:paddingTop="8dp"
-        android:paddingBottom="8dp"
+        android:layout_marginTop="@dimen/space_24"
+        android:background="@drawable/bg_card"
+        android:foreground="@drawable/bg_card_ripple"
+        android:gravity="center"
+        android:minHeight="@dimen/list_row_min_height"
+        android:paddingTop="@dimen/card_padding_v"
+        android:paddingBottom="@dimen/card_padding_v"
         android:text="@string/action_delete"
         android:textColor="@color/text_danger"
-        android:textSize="15sp" />
+        android:textSize="@dimen/text_body" />
 </LinearLayout>

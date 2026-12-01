@@ -1,9 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  LightTodo 主题（浅色）。
+  深色同名主题见 values-night/themes.xml：同名覆盖，界面无需判断。
+  Activity 均为 ComponentActivity，没有 Material Components，因此这里用系统属性 + 自定义样式承载设计令牌。
+-->
 <resources>
     <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/bg_page</item>
         <item name="android:colorAccent">@color/brand</item>
         <item name="android:statusBarColor">@color/bg_page</item>
+        <item name="android:navigationBarColor">@color/bg_page</item>
         <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="android:textColorHint">@color/text_tertiary</item>
+        <item name="android:colorControlActivated">@color/brand</item>
+        <item name="android:colorControlHighlight">@color/ripple</item>
+        <item name="android:colorControlNormal">@color/text_secondary</item>
+        <!-- Activity 转场：对齐 iOS 的「横向推入 + 旧页视差淡出」，资源见 styles.xml 的 Anim.Push。
+             这里刻意不再声明 windowContentTransitions / windowActivityTransitions /
+             windowEnter|Exit|Return|ReenterTransition：Activity Transitions API 的优先级高于
+             windowAnimationStyle，只要开了它们（哪怕指向 fade），下面这行 Anim.Push 就会被整个压掉，
+             真机慢动作实测表现为交叉淡入而非横向位移；删掉后才真正走 Anim.Push 的 push/pop。 -->
+        <item name="android:windowAnimationStyle">@style/Anim.Push</item>
+    </style>
+
+    <!-- 弹层：AlertDialog 使用，环形底 + 令牌色 -->
+    <style name="AppTheme.Dialog" parent="android:Theme.Material.Light.Dialog.Alert">
+        <!-- 弹层动画：0.94 → 1 缩放淡入 / 快速淡出 -->
+        <item name="android:windowAnimationStyle">@style/Anim.Dialog</item>
+        <item name="android:colorAccent">@color/brand</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="android:windowBackground">@drawable/bg_dialog</item>
+        <item name="android:windowMinWidthMajor">@dimen/dialog_min_width</item>
     </style>
 </resources>

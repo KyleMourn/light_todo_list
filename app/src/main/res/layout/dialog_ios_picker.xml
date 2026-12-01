@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  iOS 风格滚轮选择器弹层。
+  结构：顶部一行「取消 / 标题 / 完成」（纯文字按钮，不加分隔线），下面是固定高度的滚轮区；
+  滚轮本身在 IosPicker.kt 里程序化创建（时间 2 列、日期 3 列），所以这里只是一个空容器。
+  取消 / 完成 的按压反馈走 bg_control_plain（整块变暗），不再用系统默认的涟漪背景。
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_dialog"
+    android:orientation="vertical"
+    android:paddingBottom="@dimen/space_8">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/bar_height"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/space_8"
+        android:paddingEnd="@dimen/space_8">
+
+        <TextView
+            android:id="@+id/picker_cancel"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_control_plain"
+            android:gravity="center"
+            android:paddingStart="@dimen/space_8"
+            android:paddingEnd="@dimen/space_8"
+            android:text="@string/action_cancel"
+            android:textColor="@color/brand"
+            android:textSize="@dimen/text_body" />
+
+        <TextView
+            android:id="@+id/picker_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:textColor="@color/text_primary"
+            android:textSize="@dimen/text_callout"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/picker_done"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_control_plain"
+            android:gravity="center"
+            android:paddingStart="@dimen/space_8"
+            android:paddingEnd="@dimen/space_8"
+            android:text="@string/picker_done"
+            android:textColor="@color/brand"
+            android:textSize="@dimen/text_body"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/picker_container"
+        android:layout_width="match_parent"
+        android:layout_height="208dp"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/space_8"
+        android:paddingEnd="@dimen/space_8" />
+</LinearLayout>

@@ -10,13 +10,29 @@
         android:layout_width="match_parent"
         android:layout_height="8dp" />
 
-    <ListView
-        android:id="@+id/rows"
+    <!-- 列表容器：与 widget_card.xml 一致，多包一层 FrameLayout 才能挂空状态（M5）。 -->
+    <FrameLayout
+        android:id="@+id/list_area"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:divider="@null"
-        android:dividerHeight="0dp"
-        android:paddingStart="4dp"
-        android:paddingEnd="2dp"
-        android:scrollbars="none" />
+        android:layout_height="match_parent">
+
+        <ListView
+            android:id="@+id/rows"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:divider="@null"
+            android:dividerHeight="0dp"
+            android:paddingStart="@dimen/space_4"
+            android:paddingEnd="@dimen/space_2"
+            android:scrollbars="none" />
+
+        <TextView
+            android:id="@+id/empty_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="@dimen/space_8"
+            android:paddingTop="@dimen/space_2"
+            android:paddingEnd="@dimen/space_8"
+            android:text="暂无待办，点这里添加" />
+    </FrameLayout>
 </LinearLayout>

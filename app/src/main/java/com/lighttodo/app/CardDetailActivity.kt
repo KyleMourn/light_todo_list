@@ -4,7 +4,9 @@ import android.app.AlertDialog
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
+import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.RectF
 import android.os.Bundle
 import android.text.InputType
 import android.view.Gravity
@@ -12,6 +14,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -23,12 +26,15 @@ import androidx.recyclerview.widget.RecyclerView
 import com.lighttodo.app.data.TodoItem
 import com.lighttodo.app.data.TodoRepository
 import com.lighttodo.app.data.sortForDisplay
+import com.lighttodo.app.ui.Insets
+import com.lighttodo.app.ui.Nav
+import com.lighttodo.app.ui.applyIosAnimation
+import com.lighttodo.app.widget.DualWidgetReceiver
 import com.lighttodo.app.widget.TodoWidgetReceiver
 import com.lighttodo.app.widget.WidgetConfig
 import com.lighttodo.app.widget.WidgetConfigStore
 import com.lighttodo.app.widget.WidgetUpdater
 import kotlinx.coroutines.launch
-import android.util.Log
 
 /**
  * 单张卡片的详情页：这个清单的待办 + 这张卡片的外观入口。
@@ -36,8 +42,8 @@ import android.util.Log
  * 卡片名称 = 小组件顶部标题，长按标题就能改（外观页里不再重复放一份）。
  * 所有写操作完成后都立即刷新对应小组件，不需要用户再点「保存」。
  *
- * 列表用 RecyclerView：长按任意一条即可上下拖动排序，松手后把新顺序写回数据
- * （拖动置顶项时顺手取消置顶，否则它会被排序规则排回顶部）。
+ * 列表用 RecyclerView，行内只保留「圆环 + 正文 + 提醒指示」，与 iOS 提醒事项一致：
+ * 动作交给手势 —— 右滑完成 / 取消完成，左滑删除，长按上下拖动排序（松手后写回顺序）。
  */
 class CardDetailActivity : ComponentActivity() {
 
@@ -64,6 +70,7 @@ class CardDetailActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_card_detail)
+        Insets.applyVertical(findViewById(R.id.content))
 
         listId = resolveListId(intent)
         if (listId <= 0) {
@@ -89,7 +96,8 @@ class CardDetailActivity : ComponentActivity() {
         findViewById<View>(R.id.back).setOnClickListener { finish() }
         findViewById<View>(R.id.add).setOnClickListener { submit() }
         findViewById<View>(R.id.card_settings).setOnClickListener {
-            startActivity(
+            Nav.push(
+                this,
                 Intent(this, WidgetSettingsActivity::class.java)
                     .putExtra(WidgetSettingsActivity.EXTRA_WIDGET_ID, listId)
             )
@@ -123,9 +131,16 @@ class CardDetailActivity : ComponentActivity() {
         listView.adapter = adapter
         applyAnimationSpeed()
 
+        // 滑动时露出的底色：右滑绿（完成）、左滑红（删除）
+        val swipeBg = Paint(Paint.ANTI_ALIAS_FLAG)
+        val swipeText = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            textSize = dimenF(R.dimen.text_subhead)
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            color = getColor(R.color.on_brand)
+        }
         val callback = object : ItemTouchHelper.SimpleCallback(
             ItemTouchHelper.UP or ItemTouchHelper.DOWN,
-            0
+            ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT
         ) {
             // 拖拽由行自己的长按手势启动，避免和圆圈点击、文字点击互相抢事件
             override fun isLongPressDragEnabled(): Boolean = false
@@ -144,7 +159,50 @@ class CardDetailActivity : ComponentActivity() {
                 return true
             }
 
-            override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) = Unit
+            override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
+                val position = viewHolder.bindingAdapterPosition
+                if (position == RecyclerView.NO_POSITION) return
+                val item = adapter.rows[position]
+                if (direction == ItemTouchHelper.LEFT) {
+                    mutate { repo.delete(listId, item.id) }
+                } else {
+                    mutate { repo.toggle(listId, item.id) }
+                }
+                // 滑走的行立刻复位；数据变化回来后由 diff 重新排布
+                adapter.notifyItemChanged(position)
+            }
+
+            override fun onChildDraw(
+                c: Canvas,
+                recyclerView: RecyclerView,
+                viewHolder: RecyclerView.ViewHolder,
+                dX: Float,
+                dY: Float,
+                actionState: Int,
+                isCurrentlyActive: Boolean
+            ) {
+                val itemView = viewHolder.itemView
+                if (actionState == ItemTouchHelper.ACTION_STATE_SWIPE && dX != 0f) {
+                    val deleting = dX < 0
+                    swipeBg.color = getColor(if (deleting) R.color.text_danger else R.color.success)
+                    val radius = dimenF(R.dimen.radius_md)
+                    val rect = RectF(
+                        itemView.left.toFloat(), itemView.top.toFloat(),
+                        itemView.right.toFloat(), itemView.bottom.toFloat()
+                    )
+                    c.save()
+                    c.clipRect(rect)
+                    c.drawRoundRect(rect, radius, radius, swipeBg)
+                    val label = if (deleting) getString(R.string.action_delete) else getString(R.string.swipe_done)
+                    val pad = dimenF(R.dimen.space_20)
+                    val textWidth = swipeText.measureText(label)
+                    val x = if (deleting) rect.right - pad - textWidth else rect.left + pad
+                    val y = rect.centerY() - (swipeText.descent() + swipeText.ascent()) / 2f
+                    c.drawText(label, x, y, swipeText)
+                    c.restore()
+                }
+                super.onChildDraw(c, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive)
+            }
 
             override fun clearView(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder) {
                 super.clearView(recyclerView, viewHolder)
@@ -187,18 +245,6 @@ class CardDetailActivity : ComponentActivity() {
             removeDuration = durationMs
             moveDuration = durationMs
             changeDuration = durationMs
-        }
-
-        override fun animateMove(
-            holder: RecyclerView.ViewHolder?,
-            fromX: Int,
-            fromY: Int,
-            toX: Int,
-            toY: Int
-        ): Boolean {
-            // 只为验证「下沉/上浮」确实在跑：打一条带时长的日志
-            Log.i("LightTodoPerf", "anim move dur=${moveDuration}ms from=$fromY to=$toY")
-            return super.animateMove(holder, fromX, fromY, toX, toY)
         }
     }
 
@@ -248,10 +294,14 @@ class CardDetailActivity : ComponentActivity() {
         val active = listOf(colLeft, colRight)
         active.forEachIndexed { index, view ->
             val on = index == selectedColumn
+            // 只切字色：选中是白底胶囊 + text_primary，未选中是透明 ripple 底 + text_secondary。
+            // 未选中也给 bg_control_plain（自带 ripple），否则点上去零反馈。
             view.setTextColor(
-                if (on) getColor(R.color.brand) else getColor(R.color.text_secondary)
+                if (on) getColor(R.color.text_primary) else getColor(R.color.text_secondary)
             )
-            view.background = getDrawable(if (on) R.drawable.bg_row else R.drawable.bg_input)
+            view.setBackgroundResource(
+                if (on) R.drawable.bg_segment_selected else R.drawable.bg_control_plain
+            )
         }
     }
 
@@ -317,6 +367,11 @@ class CardDetailActivity : ComponentActivity() {
         val dialog = android.app.Dialog(this)
         dialog.setContentView(view)
         dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(0x00000000))
+        // iOS 弹层会在背后压一层暗色，让卡片浮起来
+        dialog.window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+        dialog.window?.setDimAmount(0.32f)
+        // 弹层动画：0.94 → 1 缩放淡入 / 140ms 快速淡出
+        dialog.applyIosAnimation()
 
         fun save() {
             val name = edit.text.toString().trim()
@@ -336,8 +391,12 @@ class CardDetailActivity : ComponentActivity() {
         }
 
         dialog.show()
+        // 弹层宽度：窄屏用 86% 宽，平板 / 横屏不再跟着屏幕一起变宽，改用设计令牌的上限
         dialog.window?.setLayout(
-            (resources.displayMetrics.widthPixels * 0.86f).toInt(),
+            minOf(
+                (resources.displayMetrics.widthPixels * 0.86f).toInt(),
+                dimen(R.dimen.dialog_min_width)
+            ),
             ViewGroup.LayoutParams.WRAP_CONTENT
         )
         edit.requestFocus()
@@ -348,8 +407,9 @@ class CardDetailActivity : ComponentActivity() {
         setIntent(intent)
         val newId = resolveListId(intent)
         if (newId > 0 && newId != listId) {
+            // 换卡片 = 换页：走统一入口，动画仍由 AppTheme 的 windowAnimationStyle 提供
             finish()
-            startActivity(intent)
+            Nav.push(this, intent)
             return
         }
         // 从桌面点「新建」时，页面可能已经在栈里，回到前台后要重新聚焦输入框
@@ -363,9 +423,12 @@ class CardDetailActivity : ComponentActivity() {
         if (explicit > 0) {
             return explicit
         }
-        val ids = AppWidgetManager.getInstance(this)
-            .getAppWidgetIds(ComponentName(this, TodoWidgetReceiver::class.java))
-        return ids.firstOrNull() ?: 0
+        // 经典与双栏是两个 Provider：只查经典的话，设备上只装了双栏卡片时会返回 0 并直接 finish()。
+        // 与 MainActivity.listIds() 一致，两边实例合并后再兜底。
+        val manager = AppWidgetManager.getInstance(this)
+        val classic = manager.getAppWidgetIds(ComponentName(this, TodoWidgetReceiver::class.java))
+        val dual = manager.getAppWidgetIds(ComponentName(this, DualWidgetReceiver::class.java))
+        return (classic.toList() + dual.toList()).distinct().sorted().firstOrNull() ?: 0
     }
 
     private fun submit() {
@@ -448,33 +511,64 @@ class CardDetailActivity : ComponentActivity() {
         override fun getItemCount(): Int = rows.size
 
         inner class RowHolder(val row: LinearLayout) : RecyclerView.ViewHolder(row) {
-            val circle: TextView = row.getChildAt(0) as TextView
+            // 索引必须与 buildRowView() 里的 addView 顺序完全一致
+            val circle: FrameLayout = row.getChildAt(0) as FrameLayout
             val body: TextView = row.getChildAt(1) as TextView
-            val pin: ImageView = row.getChildAt(2) as ImageView
-            val delete: TextView = row.getChildAt(3) as TextView
+            val alarm: ImageView = row.getChildAt(2) as ImageView
         }
 
+        /**
+         * 一行 = 一张白色圆角卡片，与 iOS 提醒事项一致：
+         * [圆环（44dp 点击区，视觉 20dp）] [正文] [提醒指示 20dp]。
+         * 动作不在行内堆按钮：右滑完成、左滑删除、长按拖动。
+         * 子视图顺序必须与 RowHolder 的索引一一对应。
+         */
         private fun buildRowView(): LinearLayout {
             val row = LinearLayout(this@CardDetailActivity).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setBackgroundResource(R.drawable.bg_row)
-                setPadding(dp(12), dp(10), dp(12), dp(10))
+                setBackgroundResource(R.drawable.bg_card)
+                // 整行可点：前景 ripple 与 bg_card 同圆角（只做按压反馈，不改背景色）
+                foreground = getDrawable(R.drawable.bg_card_ripple)
+                isClickable = true
+                minimumHeight = dimen(R.dimen.list_row_min_height)
+                setPadding(
+                    dimen(R.dimen.space_12), dimen(R.dimen.space_4),
+                    dimen(R.dimen.space_12), dimen(R.dimen.space_4)
+                )
                 layoutParams = RecyclerView.LayoutParams(
                     RecyclerView.LayoutParams.MATCH_PARENT,
                     RecyclerView.LayoutParams.WRAP_CONTENT
                 )
             }
-            row.addView(TextView(this@CardDetailActivity))
+            // 0. 圆环：外层 44dp 保住最小点击区，内层 20dp 才是视觉圆环
+            val circleBox = FrameLayout(this@CardDetailActivity)
+            circleBox.addView(
+                View(this@CardDetailActivity),
+                FrameLayout.LayoutParams(dimen(R.dimen.icon_size_sm), dimen(R.dimen.icon_size_sm)).apply {
+                    gravity = Gravity.CENTER
+                }
+            )
+            row.addView(
+                circleBox,
+                LinearLayout.LayoutParams(dimen(R.dimen.touch_min), dimen(R.dimen.touch_min)).apply {
+                    marginEnd = dimen(R.dimen.space_8)
+                }
+            )
+            // 1. 正文
             row.addView(
                 TextView(this@CardDetailActivity),
                 LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             )
+            // 2. 提醒指示：只表示「这条有没有设提醒」，不接收点击
+            //    （20dp 的图标做点击区本来就点不中；设置提醒走编辑页或长按菜单）
             row.addView(
                 ImageView(this@CardDetailActivity),
-                LinearLayout.LayoutParams(dp(20), dp(20)).apply { gravity = Gravity.CENTER_VERTICAL }
+                LinearLayout.LayoutParams(dimen(R.dimen.icon_size_sm), dimen(R.dimen.icon_size_sm)).apply {
+                    gravity = Gravity.CENTER_VERTICAL
+                    marginStart = dimen(R.dimen.space_8)
+                }
             )
-            row.addView(TextView(this@CardDetailActivity))
             return row
         }
 
@@ -484,24 +578,30 @@ class CardDetailActivity : ComponentActivity() {
                 RecyclerView.LayoutParams.WRAP_CONTENT
             ).apply { bottomMargin = dp(8) }
 
-            // 圆圈：点一下就是完成 / 取消完成
-            holder.circle.apply {
-                text = if (item.done) "●" else "○"
-                textSize = 24f
-                setTextColor(getColor(if (item.done) R.color.text_secondary else R.color.brand))
-                // 圆圈本身放大，四周补内边距把点击区做到约 44dp（含行内 10dp 上下留白）
-                gravity = Gravity.CENTER
-                minWidth = dp(44)
-                minHeight = dp(40)
-                setPadding(dp(8), 0, dp(8), 0)
+            // 整行可点：点一下 = 切换完成（与原来点圆圈等价），长按开始拖动。
+            // 行容器已经挂了 foreground ripple，所以点击反馈会铺满整行，不再只出现在 20dp 圆圈上。
+            holder.row.apply {
                 setOnClickListener { mutate { repo.toggle(listId, item.id) } }
                 setOnLongClickListener { startDrag(holder) }
+            }
+
+            // 圆环：视觉圆环是 FrameLayout 的第一个子视图。
+            // 这里不再单独挂点击 —— 圆圈区域的事件交给行容器接管，避免同一次点击切换两次完成态。
+            holder.circle.apply {
+                getChildAt(0).setBackgroundResource(
+                    if (item.done) R.drawable.bg_ring_done else R.drawable.bg_ring
+                )
+                contentDescription = item.title
+                isClickable = false
+                isLongClickable = false
+                setOnClickListener(null)
+                setOnLongClickListener(null)
             }
 
             // 文字：点一下进编辑页改内容
             holder.body.apply {
                 text = item.title
-                textSize = 16f
+                setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, dimenF(R.dimen.text_body))
                 setTextColor(
                     getColor(if (item.done) R.color.text_secondary else R.color.text_primary)
                 )
@@ -510,9 +610,10 @@ class CardDetailActivity : ComponentActivity() {
                 } else {
                     paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
                 }
-                setPadding(0, dp(4), dp(8), dp(4))
+                setPadding(0, dimen(R.dimen.space_4), dimen(R.dimen.space_8), dimen(R.dimen.space_4))
                 setOnClickListener {
-                    startActivity(
+                    Nav.push(
+                        this@CardDetailActivity,
                         Intent(this@CardDetailActivity, EditTodoActivity::class.java)
                             .putExtra(EditTodoActivity.EXTRA_LIST_ID, listId)
                             .putExtra(EditTodoActivity.EXTRA_TODO_ID, item.id)
@@ -521,23 +622,16 @@ class CardDetailActivity : ComponentActivity() {
                 setOnLongClickListener { startDrag(holder) }
             }
 
-            // 图钉：置顶 / 取消置顶（置顶项永远排在未置顶项之前）
-            holder.pin.apply {
-                setImageResource(if (item.pinned) R.drawable.ic_pin_on else R.drawable.ic_pin_off)
-                scaleType = ImageView.ScaleType.FIT_XY
-                contentDescription = if (item.pinned) "取消置顶" else "置顶"
-                setPadding(dp(6), dp(4), dp(6), dp(4))
-                setOnClickListener { mutate { repo.setPinned(listId, item.id, !item.pinned) } }
-                setOnLongClickListener { startDrag(holder) }
-            }
-
-            holder.delete.apply {
-                text = getString(R.string.action_delete)
-                textSize = 13f
-                setTextColor(getColor(R.color.text_danger))
-                setPadding(dp(10), dp(4), 0, dp(4))
-                setOnClickListener { mutate { repo.delete(listId, item.id) } }
-                setOnLongClickListener { startDrag(holder) }
+            // 提醒指示：有提醒才显示实心铃铛，没有就整块隐藏（不占宽度、不接收点击）
+            holder.alarm.apply {
+                // 与小组件显示条件一致：只有「已启用且未完成」的提醒才亮铃铛（L5）
+                val hasReminder = item.reminder?.let { it.enabled && !item.done } == true
+                setImageResource(R.drawable.ic_alarm_on)
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                contentDescription = getString(
+                    if (hasReminder) R.string.rem_alarm_on else R.string.rem_alarm_off
+                )
+                visibility = if (hasReminder) View.VISIBLE else View.GONE
             }
         }
 
@@ -550,6 +644,9 @@ class CardDetailActivity : ComponentActivity() {
             return true
         }
     }
+
+    private fun dimen(id: Int): Int = resources.getDimensionPixelSize(id)
+    private fun dimenF(id: Int): Float = resources.getDimension(id)
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density + 0.5f).toInt()
 

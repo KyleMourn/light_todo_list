@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 已完成的待办圆环：次要色实心圆 + 白色对勾（不再只靠变灰传达完成态） -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="20dp"
+    android:height="20dp"
+    android:viewportWidth="20"
+    android:viewportHeight="20">
+
+    <!-- 实心圆：与未完成圆环（1.5dp 描边）同尺寸，只换填充方式 -->
+    <path
+        android:fillColor="@color/text_tertiary"
+        android:pathData="M10,10 m-10,0 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0" />
+
+    <!-- 对勾：约占圆内 60%，1.8dp 圆头圆角，白色与深色主题都可辨 -->
+    <path
+        android:pathData="M6.2,10.4 L8.8,13 L13.8,7.4"
+        android:strokeColor="@color/white"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 转场用：淡入。缓动用 ease（进入类），透明度的末段收敛比线性柔和。 -->
+<alpha xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="220"
+    android:fromAlpha="0.0"
+    android:interpolator="@interpolator/ease"
+    android:toAlpha="1.0" />

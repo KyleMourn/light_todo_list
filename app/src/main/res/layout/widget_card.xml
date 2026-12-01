@@ -15,8 +15,8 @@
         android:layout_height="wrap_content"
         android:gravity="start|center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="14dp"
-        android:paddingEnd="6dp">
+        android:paddingStart="@dimen/space_14"
+        android:paddingEnd="@dimen/space_6">
 
         <TextView
             android:id="@+id/title"
@@ -34,15 +34,17 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:includeFontPadding="false"
-            android:paddingStart="6dp"
+            android:paddingStart="@dimen/space_6"
             android:paddingEnd="0dp"
             android:text="＋" />
     </LinearLayout>
 
+    <!-- 列表容器：高度由卡片代码按「整行高度」接管（setViewLayoutHeight），
+         这里不能再挂 weight，否则 LinearLayout 会把剩余空间又分给它、算好的高度失效。 -->
     <FrameLayout
+        android:id="@+id/list_area"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_height="match_parent">
 
         <ListView
             android:id="@+id/rows"
@@ -50,17 +52,19 @@
             android:layout_height="match_parent"
             android:divider="@null"
             android:dividerHeight="0dp"
-            android:paddingStart="4dp"
-            android:paddingEnd="2dp"
+            android:paddingStart="@dimen/space_4"
+            android:paddingEnd="@dimen/space_2"
+            android:paddingBottom="@dimen/space_4"
+            android:clipToPadding="false"
             android:scrollbars="none" />
 
         <TextView
             android:id="@+id/empty_text"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingStart="8dp"
-            android:paddingTop="2dp"
-            android:paddingEnd="8dp"
+            android:paddingStart="@dimen/space_8"
+            android:paddingTop="@dimen/space_2"
+            android:paddingEnd="@dimen/space_8"
             android:text="暂无待办，点这里添加" />
     </FrameLayout>
 </LinearLayout>

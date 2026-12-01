@@ -1,28 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 卡片里的一行：圆圈（只负责勾选）+ 文字（点击打开编辑页看全文）。
      注意：RemoteViews 不接受可滚动容器（HorizontalScrollView 会让桌面报
-     「无法添加微件」），所以长文字改为自动换行、完整显示，不截断也不加省略号。 -->
+     「无法添加微件」），所以长文字自动换行；但一行最多折几行由代码按可用高度算出来
+     （setMaxLines），再长就用省略号收尾 —— 否则十几行的高标题会比整块卡片还高，
+     桌面会在卡片底边把它切成半行。全文仍可在编辑页看。 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/row"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="top"
-    android:orientation="horizontal">
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/space_2"
+    android:paddingEnd="3dp"
+    android:clipChildren="false"
+    android:clipToPadding="false">
 
     <TextView
         android:id="@+id/circle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:includeFontPadding="false"
-        android:paddingTop="2dp"
+        android:paddingTop="@dimen/space_2"
         android:paddingEnd="3dp"
         android:text="○" />
 
+    <!-- 上下各留 2dp：label 的盒子在测量阶段就固定（RemoteViews 只能改 row 的 padding，
+         而列表按 UNSPECIFIED 测量子项，改 label 的 padding 不参与测量）。
+         行间距滑块再在 row 上追加 S/2，两者叠加后文字永远不会贴到行底。
+         行距必须是 1.0：低于 1.0 时多行中文的上下缘会互相压住，还会溢出行框盖到下一行。 -->
     <TextView
         android:id="@+id/label"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:paddingBottom="1dp"
+        android:includeFontPadding="false"
+        android:lineSpacingMultiplier="1.0"
+        android:paddingTop="@dimen/space_2"
+        android:paddingBottom="@dimen/space_2"
+        android:ellipsize="end"
+        android:maxLines="12"
         android:text="" />
+
+    <!-- 行尾提醒摘要：无提醒时 GONE，字号比正文小 2sp，颜色沿用「已完成」灰。 -->
+    <TextView
+        android:id="@+id/alarm"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:paddingStart="@dimen/space_4"
+        android:paddingTop="@dimen/space_2"
+        android:text=""
+        android:visibility="gone" />
 </LinearLayout>

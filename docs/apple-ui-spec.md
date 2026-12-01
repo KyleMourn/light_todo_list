@@ -1,0 +1,63 @@
+# 苹果化自绘图元规范（可落地数值 · v1）
+
+本文件由 lead 维护，是「自绘图元如何复刻 iOS」的唯一数值口径。任何页面凡自绘分组标题、
+分隔线、圆角、行高，一律按本文件取值，不要再各自发明。
+
+## 1. 分组与小节标题
+- 设置/列表类页面 = 若干 `分组卡片`：浅色白底（深色 #1C1C1E）、**圆角 10dp**、
+  左右各 16dp 外边距、**不加阴影**（iOS inset grouped 不用阴影）。
+- **小节标题（group header）**：字号 **12sp**、`android:letterSpacing="0.06"`（代码里
+  `letterSpacing = 0.06f`）、字重 **500**（`Typeface.create(tf, Typeface.NORMAL)` 不够时用
+  500 不可得则用 BOLD 会导致过重，改用 NORMAL + 字距即可）、颜色 `text_secondary`。
+- iOS 的 grouped 表头是 13pt **全大写 + 字距**；中文无大小写，**用 12sp + 字距表达同一层级**。
+- 位置：位于卡片上方，**左边缘 = 32dp**（页面 16dp + 卡内 16dp），即与「卡片内容的起点」对齐。
+  行首有图标时，图标起点就是卡片内容起点；标题**不**跟着图标后面的文字再往右移。
+  - 真机实测（OnePlus KB2000，3x 屏 = 1dp/3px）：
+    · 首页：卡片左边缘 x=48px(16dp)，卡内圆点/内容起点 x=96px(32dp)，而分组标题「我的卡片」
+      墨迹落在 x=58px(≈16dp) —— 曾是没有缩进的违规处，**已修（task-21：缩进 16dp → 32dp）**。
+    · 首页复测（OnePlus CPH2747，560dpi ≈ 3.5px/dp）：分组标题「我的卡片」墨迹 x=114px(32.6dp)，
+      卡片行前导元素起点 x=112px(32dp) —— 两者对齐，合规。
+    · 外观页：分组标题「预览/文字/内容」墨迹 x=96px(32dp)，与卡片内容起点一致 —— 这是正确基准。
+    · 提醒页：「重复」墨迹 x=103px(≈32dp) —— 正确。
+  - 也就是说：标题既不跟卡片外边缘对齐（16dp 太左），也不跟行内图标后面的文字对齐（太右），
+    而是跟卡片内容起点（32dp）对齐。
+- **禁止**：小节标题用 13sp 且无字距/无字重差异 —— 那会使它比卡内 17sp 正文弱得没有层级，
+  看起来像说明文字（当前实现的缺陷）。
+
+## 2. 发丝分隔线（hairline）
+- 厚度 = **1px**（`TypedValue.applyDimension(COMPLEX_UNIT_PX, 1f, dm)` 或直接 `1` px）。
+  **不要用 1dp**：3x 屏上 1dp = 3px，比 iOS 的 1/3pt 粗 3 倍，是「不像 iOS」的主要来源之一。
+- 颜色：`R.color.divider`（浅色 rgba(60,60,67,0.33) / 深色 rgba(84,84,88,0.6)）。
+- 起始缩进：与卡内文字左边缘对齐；行首有图标时 = 卡内 padding + 图标宽 + 12dp。
+- **分组卡片内最后一行下方不画线**；分组之间也不画线。
+
+## 3. 文字层级（现有 tokens，勿新增）
+- `text_title1` 28sp 大标题（首页）/ `text_title2` 22sp 导航栏标题
+- `text_headline` 17sp 卡片/列表主文本 / `text_body` 17sp 行名称
+- `text_footnote` 13sp 次要说明 / `text_caption` 12sp 小节标题与最小说明
+- 行内结构：`名称(text_body) + 弹簧 + 当前值(text_body, text_secondary) + ›(text_body, text_tertiary)`
+- **不要新增 sp 字号**；层级一律用上表 + 颜色 + 字距组合表达。
+
+## 4. 圆角与内边距
+- 分组卡片 圆角 10dp；卡内左右 padding 16dp（`card_padding_h`）；单行最小高度 44dp；行上下 padding 11dp。
+- **页面左右留白也一律 16dp**（`card_padding_h`）：卡片是 MATCH_PARENT，页面留白就是卡片外边距。
+  `page_padding_h`(20dp) 只允许出现在「卡片不是满宽」的地方；页面根容器改用 20dp 会让该页所有
+  行内文字比别的页多缩进 4dp（编辑页曾经如此，与其他页不齐）。
+- 按钮/输入框沿用现有 `bg_*` drawable，不要改圆角体系。
+
+## 5. 自绘控件的插值（已定，勿改）
+- 缓动必须用 `PathInterpolator(0.42f, 0f, 0.58f, 1f)`（ease-in-out）或 `(0.25f,0.1f,0.25f,1f)`（≈ ease）。**不允许其他插值器**（`DecelerateInterpolator` 这类系统曲线已全部退役）。
+- 时长分两类，别混为一谈：
+  1. **卡片动效**（桌面小组件的淡入 / 列表项进出）**必须**由 `config.animMs` 驱动 —— 它同时是用户可见的设置项，不得写死。
+  2. **App 内 UI 动效**（页面转场、开关/单选/滑块的插值动画）用各自类里命名的常量（`PAGE_ANIM_MS` / `TOGGLE_MS` / `ANIM_MS` / `SLIDE_MS`），取值按 iOS 观感：转场 180–260ms、控件切换 200ms、按压反馈 90/120ms。这些值**不再逐个改读 animMs** —— 把设置页的「卡片动效时长」当成全 App 动画总开关，会让控件手感随用户设置漂移。
+  3. **非动效的延时不算动效**：如落盘防抖 `postDelayed(applyLater, 260L)`，与本节无关。
+- 新写动效时不要新增裸字面量：在所属类里加命名常量，并注明它是「iOS 观感取值」。
+- **平台例外（RemoteViews）**：桌面小组件的淡入只能是阶梯式 alpha（`WidgetRenderer.kt` 从 `FADE_START` 起 0.66 / 0.84 / 1），`RemoteViews` 无法下发插值器，本节的插值器要求对它不适用；也不要为此改成整卡重下发。
+
+## 6. 硬约束
+- 源码改动一律用 ops 文件工具（`ops_edit_file`/`ops_write_file`），**禁止 shell 文本替换**（中文会按 GBK 读坏）。
+- 注释用中文，写「为什么」不写「是什么」。
+- **队友不要跑 gradle、不装 SDK、不用 adb** —— 构建与真机验证由 lead 负责。
+- 只改自己任务的 writeScopes 里的文件；需要新 token 时不要动 styles.xml/dimens.xml/colors.xml，
+  在布局 XML 里内联属性、或在代码里用已有 token 组合。
+- **临时产物一律写进 `artifacts/`**：`adb exec-out uiautomator dump` / `screencap` 的输出走 shell 重定向时不进沙箱审批，写到仓库根会留下散落文件（已发生过）。截图与 dump 放 `artifacts/shot/`、`artifacts/ui_*.xml`。

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 压栈转场：新页从右侧推入，对齐 iOS 导航 push 手感。
+     缓动用自建 @interpolator/ease（进入类）：快起慢收，新页迅速就位再收敛，才有 iOS push 的推入感；
+     原用的系统减速曲线已按 spec 第 5 节退役，不再使用。 -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@interpolator/ease">
+    <translate
+        android:duration="260"
+        android:fromXDelta="100%"
+        android:toXDelta="0" />
+</set>

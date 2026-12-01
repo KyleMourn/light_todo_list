@@ -1,7 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 主按钮：品牌色底 + 12dp 圆角 -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <solid android:color="@color/brand" />
-    <corners android:radius="12dp" />
-</shape>
+<!--
+  主按钮：品牌色胶囊（iOS filled button）。
+  iOS 的按压是「整块均匀变暗」，不是 Material 的径向涟漪：按下时铺满整块 fill_hover，抬手立即恢复。
+  按下用 brand_pressed（systemBlue 的按下态），不再有扩散的涟漪。
+-->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/brand_pressed" />
+            <corners android:radius="@dimen/radius_pill" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/brand" />
+            <corners android:radius="@dimen/radius_pill" />
+        </shape>
+    </item>
+</selector>

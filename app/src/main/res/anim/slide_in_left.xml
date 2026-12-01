@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 出栈转场：被压住的旧页从 -30% 回到 0 并恢复不透明。
+     缓动同样用 ease（进入类）：返回时旧页是归位不是冲刺，和 slide_in_right 同曲线才能一进一退对称。 -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@interpolator/ease">
+    <translate
+        android:duration="260"
+        android:fromXDelta="-30%"
+        android:toXDelta="0" />
+    <alpha
+        android:duration="260"
+        android:fromAlpha="0.7"
+        android:toAlpha="1.0" />
+</set>

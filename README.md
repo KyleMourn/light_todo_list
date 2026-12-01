@@ -7,7 +7,7 @@
 
 > App 里加待办 → 桌面小组件显示 → 在小组件上点一下勾选完成 → App 内同步
 
-**当前状态**：已在本机（JDK 21 + Gradle 8.7 + AGP 8.5.2）编译出 `app-debug.apk`，并在 **OnePlus CPH2747（Android 16）真机**与模拟器 API 37 上跑通主链路：桌面添加小组件 → 显示待办 → 点小组件勾选（数据落盘）→ App 内同步 → 重启后小组件仍显示且可点。现在每个桌面卡片是**一个独立清单**：App 首页只做卡片简要展示，点进去编辑这个清单的待办、并配置这张卡片的字号/行距/颜色/标题。小组件上点圆圈=勾选、点文字=编辑该条、点空白=新建，改完 1–2 秒内自动同步。剩余未验证项见第四节。
+**当前状态**：已在本机（JDK 21 + Gradle 8.7 + AGP 8.5.2）编译出 `app-debug.apk`，并在 **OnePlus KB2000（Android 14 / SDK 34）真机**（历史版本另在 CPH2747 与模拟器 API 37 上验证过）上跑通主链路：桌面添加小组件 → 显示待办 → 点小组件勾选（数据落盘）→ App 内同步 → 重启后小组件仍显示且可点。现在每个桌面卡片是**一个独立清单**：App 首页只做卡片简要展示，点进去编辑这个清单的待办、并配置这张卡片的字号/行距/颜色/标题。小组件上点圆圈=勾选、点文字=编辑该条、点空白=新建，改完 1–2 秒内自动同步。剩余未验证项见第四节。
 
 ---
 
@@ -17,7 +17,7 @@
 settings.gradle.kts            工程与仓库配置
 build.gradle.kts               插件版本（AGP 8.5.2 / Kotlin 1.9.24）
 gradle.properties
-app/build.gradle.kts           compileSdk 34 / minSdk 26
+app/build.gradle.kts           compileSdk 36 / targetSdk 36 / minSdk 26
 app/proguard-rules.pro         保留小组件 receiver / activity 类名（exported 入口）
 app/src/main/AndroidManifest.xml        注册 MainActivity 与小组件 Receiver
 app/src/main/java/com/lighttodo/app/
@@ -30,13 +30,22 @@ app/src/main/java/com/lighttodo/app/
   widget/TodoWidgetReceiver.kt          AppWidgetProvider：onUpdate/拉伸/onDeleted + 卡片内点击入口
   widget/WidgetConfig.kt                每个实例的配置（字号/颜色/行距/标题显隐/卡片名称/卡片标题）
   widget/WidgetUpdater.kt               统一刷新出口（update / updateAll / refreshNow）
-  WidgetSettingsActivity.kt             外观设置页：实例列表 + 单实例编辑（含两个名称输入框）
+  WidgetSettingsActivity.kt             外观设置页：iOS「设置」风格的分组卡片 + 实时预览
+  ReminderSettingsActivity.kt           单条待办的提醒设置页（时间 / 重复 / 提前量）
+  data/Reminder.kt                      提醒模型（JSON 编解码）
+  reminder/                             提醒调度、到点通知、到点广播、开机重排
+  widget/CardStyle.kt                   卡片与预览共用的排版常量（行高、圆圈、视口系数）
+  widget/WidgetViewport.kt              按单元格尺寸算能放几行（卡片与预览同源）
+  ui/                                   自绘 iOS 控件（开关 / 单选 / 滑杆 / 选择器）与导航、系统栏
+  util/AppLog.kt                        全项目唯一日志出口（BuildConfig.DEBUG 门控）
 app/src/main/res/
   layout/activity_main.xml              宿主页布局
   layout/widget_card.xml / widget_row.xml 卡片与单行布局（RemoteViews 用）
   xml/todo_widget_info.xml              小组件尺寸、预览、更新策略
   values/strings.xml colors.xml themes.xml
   drawable/ic_launcher.xml              矢量图标
+docs/apple-ui-spec.md                 自绘图元数值口径（圆角 / 字距 / 发丝线 / 插值器）
+docs/reminder-interfaces.md           提醒功能的三方接口契约（数据层 / 界面层 / 卡片层）
 ```
 
 ## 二、环境要求（本次实际验证过的组合）
@@ -161,7 +170,7 @@ Android Studio 路线：**Open** 选项目根目录 → Sync → Run。仓库没
 | 小组件配色 | 每个实例可配（预设 + HEX），默认深色卡片 | 深浅壁纸都读得清；暂不做 day/night 与动态取色 |
 | 列表 | 按高度显示 N 条 + 「还有 N 条…」 | 避免 Glance 集合控件的坑；后续换 `LazyColumn` 支持滚动 |
 | 刷新 | 只在数据变更时刷新（`updatePeriodMillis=0`） | 最省电；后续加 WorkManager 做跨天/逾期刷新 |
-| 功能 | 单清单、无提醒、无发布配置 | 先验证主链路 |
+| 功能 | 一卡一清单（不做多清单）；提醒已实现；无发布配置（签名 / 商店素材） | 先验证主链路 |
 
 ## 六、容易踩的坑（已处理）
 
@@ -174,6 +183,8 @@ Android Studio 路线：**Open** 选项目根目录 → Sync → Run。仓库没
 - **构建期签名锁**：AGP 的 `validateSigningDebug` 会写 `%USERPROFILE%\.android\debug.keystore.lock`，沙箱受限时需要完整文件权限，否则报 `AccessDeniedException`。
 
 ## 七、下一步
+
+> 状态（v1.2.0）：以下 1–4 **均未动工**；第 5 条仍明确不做。提醒与「苹果化」外观页已完成，见四之十三 / 四之十四。
 
 1. `TodoRepository` 内部换 Room（保留对外接口不变）
 2. 小组件深浅色自适应 / Android 12+ 动态取色
@@ -292,7 +303,27 @@ Android Studio 路线：**Open** 选项目根目录 → Sync → Run。仓库没
 4. 踩坑记录：`RemoteViews` 只能反射调用带 `@RemotableViewMethod` 的方法。用 `setBoolean(R.id.rows, "setClipToPadding", false)` 会让**整份** RemoteViews 应用失败，桌面直接显示「载入窗口小部件时出现问题」；列表的裁切行为只能靠布局里的 `android:clipToPadding` 决定。
 5. 教训：`<item>` 的 `android:top/bottom` 不接受百分比（AAPT 报 `'55%' is incompatible with attribute bottom (attr) dimension`），分层只能靠渐变自身的衰减。
 
+## 四之十三、提醒上岛与流体云（CPH2747 / ColorOS 16 实测）
+
+完整证据见 `artifacts/fluid-cloud-chip-findings.md`，代码侧结论见 `docs/reminder-interfaces.md`。要点：
+
+1. 提升开关是 extras `android.requestPromotedOngoing=true`（`Build.VERSION.SDK_INT >= 36` 时下发）：系统才会加 `FLAG_PROMOTED_ONGOING`、在 SystemUI 建 `LiveAlertModel`，状态栏才出现胶囊。
+2. 别下发 `android.colorized=true`：同一台机器上它会让 `PROMOTED_ONGOING` 标记与 `LiveAlertModel` 条目一起消失，胶囊完全不出现；网上「Android 16 GA 只认 colorized」对 ColorOS 16 不成立。也别拿 `setRequestPromotedOngoing` 方法是否存在来判平台——本机 framework.jar 里就有，反射探测为 true，与提升模型无关。
+3. 胶囊只显示一行约 7 个字：`setShortCriticalText(shortCriticalText(title))` 裁到 7 字补「…」。长标题会被系统做成横向滚动跑马灯，单帧截图像乱码且胶囊间歇不可见。
+
+调试坑：`ReminderReceiver` 是 `exported="false"`，shell 发的 `am broadcast` 会在 enqueue 阶段被丢弃（`am` 仍打印 `Broadcast completed: result=0`），重排闹钟要用 `am start`；判断胶囊是否出现只能靠状态栏截图，`showPrimaryOngoingActivityChip` 一直是 `false` 却真有胶囊。
+
+## 四之十四、v1.2.0（versionCode 3）
+
+1. **删除液态玻璃**：`widget_bg_glass.xml` 与配置 / 渲染分支一并移除，外观页不再有该开关（四之十二第 2 条仅作历史记录）。
+2. **外观页按 iOS「设置」重做**：inset grouped 分组卡片、小节标题左边缘 32dp、1px 发丝线；自绘 `IosSwitch` / `IosRadioButton` / `IosSlider` / `IosPicker`，数值口径见 `docs/apple-ui-spec.md`。
+3. **提醒**：数据层 + 调度 + 通知 + 设置页全链路；卡片行尾显示提醒摘要，到点通知在 Android 16+ 上岛。
+4. **预览与卡片同源**：尺寸 / 字号 / 行高 / 视口系数全部取自 `widget/CardStyle.kt`；预览的「外框显示尺寸」与「测量尺寸」拆成两个函数（外框可夹紧、测量必须用桌面真值，修 task-17 A-4）。
+5. **依赖瘦身**：移除 `androidx.glance:glance-appwidget` 与 `androidx.compose.runtime` —— 运行时一直走 RemoteViews，全仓已无 Glance / Compose 导入。
+
 ## 截图
+
+> 下面两组截图取自 v1.1.0：**液态玻璃已删除**，第二组只作历史对照。
 
 | 首页（含类型标签） | 外观页（双栏预览） |
 | --- | --- |

@@ -9,6 +9,7 @@ package com.lighttodo.app.data
  * order：手动拖动后的位置（1、2、3…）。0 表示没手动排过，
  *        这类条目永远排在所在分组最前面，所以新加的和刚勾选的会出现在顶部。
  * column：双栏卡片里的归属，0 = 左栏，1 = 右栏；经典卡片永远是 0。
+ * reminder：这条待办的提醒设置，null = 没有提醒。
  */
 data class TodoItem(
     val id: Long,
@@ -19,7 +20,8 @@ data class TodoItem(
     val pinned: Boolean = false,
     val movedAt: Long = 0L,
     val order: Long = 0L,
-    val column: Int = 0
+    val column: Int = 0,
+    val reminder: Reminder? = null
 )
 
 /**
