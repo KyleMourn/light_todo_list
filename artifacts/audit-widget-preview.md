@@ -92,3 +92,20 @@
 9. app/src/main/java/com/lighttodo/app/widget/WidgetRenderer.kt:124 — 卡片淡入为阶梯 alpha、无缓动（RemoteViews 限制）— API≥31 淡入 — spec 注明例外 — 高
 10. 字号/圆圈/摘要/列表内边距/行宽同源；animMs 为卡片与列表项动效唯一时长来源；C 节 API 守卫与 desugaring — 未发现问题 — — — 高
 11. 未查 — 真机/模拟器实测（禁跑 gradle/adb）、fontScale≠1 与 MIN≠MAX 的实际 launcher 行为、glance-appwidget 依赖是否可清理 — — — —
+
+## E. 整改状态（2026-12-01，v1.2.0 收尾）
+
+| 回执 | 状态 | 落点 |
+| --- | --- | --- |
+| 1 尺寸取值口径 firstPositive vs maxOf | 已修 | `WidgetSettingsActivity.firstPositive`（MIN 优先）+ `previewCellDp()` |
+| 2 header 用 scaledDensity | 已修 | `previewListAreaPx()` 改用 `resources.displayMetrics.density` |
+| 3 同值双份常量 | 已修 | `CardStyle.PREVIEW_*` 直接引用卡片侧常量 |
+| 4 预览额外夹紧（A-4） | 已修 | 拆 `previewCardSizePx()`（外框，可夹紧）与 `previewMeasureSizePx()`（测量，不夹紧） |
+| 5 首行超限 break 判据不同 | 已修 | 判据收敛到 `CardStyle.fitRows()`，卡片侧与预览侧共用同一循环；`fit == 0` 时两边各自的处理写在各调用点注释里 |
+| 6 奇数 rowSpacingDp 行内边距差 1px | 已修 | 两侧统一 `dp(rowSpacingDp / 2) * 2` |
+| 7 IosSlider 用 DecelerateInterpolator | 已修 | 滑块回弹统一 `PathInterpolator(0.25f, 0.1f, 0.25f, 1f)` |
+| 8 写死毫秒（§5 按字面即违规） | 未处理 | 待 lead 界定 §5 适用范围，或改读 animMs |
+| 9 淡入为阶梯 alpha、无缓动 | 已记录为文档例外 | `docs/apple-ui-spec.md` §5 末尾「平台例外（RemoteViews）」 |
+| 11 三项未查 | 部分完成 | `glance-appwidget` / compose 依赖已删除且编译通过；真机实测、fontScale≠1、MIN≠MAX 的 launcher 行为仍未做 |
+
+验证方式：`:app:compileDebugKotlin` 通过（2026-12-01，EXIT=0）。**桌面视觉等价仍需一次真机对照**——本轮只统一了判据，没有在设备上重跑拉伸与字号用例。

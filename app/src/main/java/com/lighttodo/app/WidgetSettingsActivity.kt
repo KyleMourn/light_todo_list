@@ -1056,9 +1056,20 @@ class WidgetSettingsActivity : Activity() {
         previewLineHeightPx() + dimen(R.dimen.space_2) * 2 +
             dp(config.rowSpacingDp / 2) * 2
 
-    /** 预览每栏显示几行：按卡片真实高度算，桌面能放下几行这里就是几行。 */
-    private fun previewMaxRows(): Int =
-        (previewListAreaPx() / previewRowHeightPx().coerceAtLeast(1)).coerceIn(1, CardStyle.PREVIEW_MAX_ROWS)
+    /**
+     * 预览每栏显示几行：按卡片真实高度算，桌面能放下几行这里就是几行。
+     *
+     * 判据取自 [CardStyle.fitRows]，与桌面侧共用一个循环；上限仍是 [CardStyle.PREVIEW_MAX_ROWS]。
+     * `fit == 0`（连第一行都塞不下）时这里**故意保留 1 行**：桌面此刻照样把这一行画出来、
+     * 只是被列表底部裁掉一截，预览若画空栏，看起来就像「这条待办在桌面上不存在」（task-17 回执第 5 条）。
+     */
+    private fun previewMaxRows(): Int {
+        val rowPx = previewRowHeightPx().coerceAtLeast(1)
+        val fit = CardStyle
+            .fitRows(previewListAreaPx(), List(CardStyle.PREVIEW_MAX_ROWS) { rowPx })
+            .first
+        return fit.coerceAtLeast(1)
+    }
 
     /**
      * 单行标题最多折几行：与 TodoWidgetService 的 labelMaxLines 逐字同算法 ——

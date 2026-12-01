@@ -168,4 +168,26 @@ object CardStyle {
         PREVIEW_CLASSIC -> CLASSIC_PAD
         else -> DUAL_LEFT_PAD
     }
+
+    /**
+     * 能完整放下的行数（fit），以及这些行一共占多高（used，px）。
+     *
+     * 桌面侧（TodoWidgetService.fitViewport）与应用内预览（WidgetSettingsActivity.previewMaxRows）
+     * 共用这一条判据——只要 `used + height > availablePx` 就停，**包括第一行就超限的情况，此时返回 0**。
+     * 之所以把它抽出来：两边各写一遍循环，改一处忘了另一处，预览与桌面就会对同一条待办
+     * 给出「看得见 / 看不见」两种答案（task-17 回执第 5 条）。
+     *
+     * 拿到 0 时两边的处理**故意不同**，并且都写在各自的调用点：
+     * 桌面这时把这一行照常画出来、被列表底部裁掉一截；预览为了不显示一条空栏，至少要画一行。
+     */
+    fun fitRows(availablePx: Int, rowHeights: List<Int>): Pair<Int, Int> {
+        var used = 0
+        var fit = 0
+        for (height in rowHeights) {
+            if (used + height > availablePx) break
+            used += height
+            fit++
+        }
+        return fit to used
+    }
 }

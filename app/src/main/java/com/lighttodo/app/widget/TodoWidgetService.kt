@@ -380,13 +380,9 @@ class TodoViewsFactory(
             heights = measureAll()
         }
         rowHeights = heights.toIntArray()
-        var used = 0
-        var fit = 0
-        for (height in heights) {
-            if (used + height > available) break
-            used += height
-            fit++
-        }
+        // 判据只留一份（CardStyle.fitRows），预览侧调的是同一个函数：
+        // 以前两边各写一遍循环，改一处忘另一处就会对同一条待办给出不同答案。
+        val (fit, used) = CardStyle.fitRows(available, heights)
         // 装得下就铺满可用高度；装不下就停在最后一条完整行的底部，剩下的条目交给滚动。
         // 高度 = 最后一条整行的底 + 列表自己的上内边距（要和 WidgetRenderer 里设的一致）。
         // 多给一点，视口就会宽到把下一条行头顶出来（实测多给 4dp 时下方多露 13px 的半行）。
