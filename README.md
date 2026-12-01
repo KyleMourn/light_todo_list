@@ -33,6 +33,9 @@ app/src/main/java/com/lighttodo/app/
   WidgetSettingsActivity.kt             外观设置页：iOS「设置」风格的分组卡片 + 实时预览
   ReminderSettingsActivity.kt           单条待办的提醒设置页（时间 / 重复 / 提前量）
   data/Reminder.kt                      提醒模型（JSON 编解码）
+  data/TodoEntity.kt                    Room 实体（todos 表 + 提醒列 + meta 表）
+  data/TodoDao.kt                       表的读写（整列表替换在一个事务里）
+  data/TodoDatabase.kt                  Room 数据库单例
   reminder/                             提醒调度、到点通知、到点广播、开机重排
   widget/CardStyle.kt                   卡片与预览共用的排版常量（行高、圆圈、视口系数）
   widget/WidgetViewport.kt              按单元格尺寸算能放几行（卡片与预览同源）
@@ -184,13 +187,15 @@ Android Studio 路线：**Open** 选项目根目录 → Sync → Run。仓库没
 
 ## 七、下一步
 
-> 状态（v1.3.2）：第 2、4 条已实现（见四之十五 / 四之十七）；1、3 仍未动工（v1.3.1 修桌面卡片视口与字距，v1.3.2 补跨天刷新与逾期标红）；第 5 条仍明确不做。提醒与「苹果化」外观页见四之十三 / 四之十四。
+> 状态（v1.3.3）：第 1、2、4 条已实现（见四之十八 / 四之十五 / 四之十七）；只剩第 3 条（可滚动列表、多清单）未动工；第 5 条（发布配置）仍明确不做。v1.3.1 修桌面卡片视口与字距，v1.3.2 补跨天刷新与逾期标红。提醒与「苹果化」外观页见四之十三 / 四之十四。
 
-1. `TodoRepository` 内部换 Room（保留对外接口不变）
+1. ~~`TodoRepository` 内部换 Room（保留对外接口不变）~~ —— v1.3.3 已完成，见四之十八
 2. ~~小组件深浅色自适应 / Android 12+ 动态取色~~ —— v1.3.0 已完成，见四之十五
 3. 可滚动列表、多清单、条目点击进详情
 4. ~~WorkManager 每日刷新（跨天、逾期标红）~~ —— v1.3.2 用 AlarmManager 做了（不引 WorkManager），见四之十七
 5. 发布配置（签名、图标、商店素材）—— 当前明确不做
+
+
 
 ## 四之四、显示密度与返回栈（v3）
 
@@ -344,6 +349,16 @@ Android Studio 路线：**Open** 选项目根目录 → Sync → Run。仓库没
 1. **跨天自动刷新**：卡片上的「今天 19:50 / 明天 08:00 / 已过期」是相对当前时刻算出来的字符串，而系统只在尺寸变化、数据变化、深浅色切换时才叫醒小组件 —— App 不开，第二天早上卡片挂的还是昨天的「今天」。新增 `widget/DailyRefresh.kt`：AlarmManager 一次性闹钟排在**本地零点后 5 分**，响完做三件事（重画所有卡片、重排提醒、排下一天）。用 `setWindow(..., 15 分钟)` 而不是精确闹钟：窗口 ≥ 10 分钟不需要 `SCHEDULE_EXACT_ALARM`，跨天文案差十几分钟对用户没影响。不引 WorkManager（v1.2.0 的依赖瘦身结论不变）。三个入口都会排一次（`LightTodoApp.onCreate`、`BootReceiver` 的开机/改时间/改时区/覆盖安装、闹钟自己），重复排只会覆盖同一个 PendingIntent，不会堆闹钟。
 2. **逾期标红**：`ReminderSchedule.isExpired()` 判定「指定某一天」的提醒是否已过点且未完成 —— 一次性提醒会自动滚到次日、每周重复的本来就会再来，这两种标红只会天天红，反而看不出真问题。命中时行尾摘要（`已过期` 或 `提前10分·已过期`）由次要色改成 `text_danger`（浅色 #FF3B30 / 深色 #FF453A）；`WidgetColors` 增加 `overdue` 字段，桌面渲染与外观页预览共用同一判据。
 3. 版本号 `versionCode 6` / `versionName "1.3.2"`。
+
+## 四之十八、v1.3.3：存储层换 Room
+
+- 待办从「SharedPreferences + 手写 JSON」搬到 Room（SQLite）：新增 `data/TodoEntity.kt`、`data/TodoDao.kt`、`data/TodoDatabase.kt`；`TodoRepository` 的公开 API 一行没改，桌面小组件、首页、详情页、提醒调度都不用动。
+- 表 `todos` 主键 `(listId, id)` —— 一张桌面卡片 = 一个列表；提醒摊平成一组可空列，全部为 null 表示这条没有提醒。另有 `meta` 表存 `next_todo_id`。
+- 迁移：`TodoRepository` 构造时把旧 `list_<appWidgetId>` 键里的 JSON 逐条写进 `todos`（目标列表已有数据就跳过，幂等），搬完删旧键；更早的全局 `items_json` 仍由 `migrateLegacyIfNeeded(appWidgetId)` 兜底落给当前卡片。旧键只在迁移时读，所有写路径都已经走库。
+- 待办 id 计数器跟着进库：`max(计数器, MAX(id)) + 1`，只增不减 —— 删掉的 id 不会被复用（提醒闹钟与通知按 id 定位）。
+- 读仍然同步：`TodoDatabase` 打开 `allowMainThreadQueries()`。数据量是「一张卡片几十条」，单次查询毫秒级，比给全部调用点套一层异步更可控。
+- 构建：KSP `1.9.24-1.0.20` + Room `2.6.1`（`ksp("androidx.room:room-compiler")`），没有启用 kapt。
+- 验证据真机：升级安装后旧数据 9 条完整迁移（`todos` 表 `listId=29` 9 行，`ONCE`/`DATE` 提醒保留）；新增一条拿到 id 902、计数器写 902；滑动删除后回到 9 行且计数器不回退；桌面卡片渲染与迁移前逐行一致。
 
 ## 截图
 

@@ -24,8 +24,11 @@ class TodoRepository private constructor(context: Context) {
 
     private val appContext: Context = context.applicationContext
 
-    private val prefs: SharedPreferences =
+    /** 旧版存储（SharedPreferences + 手写 JSON）。v1.3.3 起只读一次用于迁移，不再写入。 */
+    private val legacyPrefs: SharedPreferences =
         appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    private val dao: TodoDao = TodoDatabase.get(appContext).todoDao()
 
     private val cache = HashMap<Int, MutableStateFlow<List<TodoItem>>>()
 
@@ -39,6 +42,11 @@ class TodoRepository private constructor(context: Context) {
 
     /** 保护 nextId() 的「读计数器 → 取大 → 写回」，避免两条新增并发拿到同一个 id。 */
     private val idLock = Any()
+
+    init {
+        // 升级安装：把 prefs 里的旧数据搬进 Room（幂等，见 migratePrefsToRoom）
+        migratePrefsToRoom()
+    }
 
     private fun holder(listId: Int): MutableStateFlow<List<TodoItem>> = synchronized(cache) {
         cache.getOrPut(listId) { MutableStateFlow(readAll(listId)) }
@@ -221,8 +229,9 @@ class TodoRepository private constructor(context: Context) {
      * 自己在调用 commit 之前撤销那一条的提醒（见 [delete]），不能指望这个钩子兜底。
      */
     private fun commit(listId: Int, list: List<TodoItem>) {
+        // 先落库再推进内存快照：落库抛异常时缓存保持旧值，界面不会显示没存下来的内容
+        dao.replaceList(listId, list.map { it.toEntity(listId) })
         holder(listId).value = list
-        prefs.edit().putString(keyOf(listId), encode(list)).apply()
         // 统一调度钩子：所有写路径（增/删/改/勾选/改提醒）落盘后自动维护闹钟。
         // ReminderScheduler.sync 只碰 AlarmManager 与通知，不回写本仓库，所以不会递归。
         list.forEach { item ->
@@ -234,32 +243,48 @@ class TodoRepository private constructor(context: Context) {
      * 旧版本只有一个全局列表（键 items_json）。第一次拿到实例 id 时把它搬进该实例，
      * 搬完删掉旧键，避免多个实例重复读到同一份数据。
      */
+    /**
+     * 把 v1.3.2 及更早存在 SharedPreferences 里的数据搬进 Room（构造实例时自动跑）。
+     *
+     * 旧键形如 `list_<appWidgetId>`，值是手写 JSON 数组。逐键处理：
+     * 目标列表已经有数据就跳过（重复迁移不会冲掉新数据），搬完删掉该键。
+     * 每个键处理完才删，进程中途被杀下次会重来，靠「已有数据则跳过」保证幂等。
+     */
+    private fun migratePrefsToRoom() {
+        val keys = legacyPrefs.all.keys.filter { it.startsWith(LIST_KEY_PREFIX) }
+        keys.forEach { key ->
+            val listId = key.removePrefix(LIST_KEY_PREFIX).toIntOrNull() ?: return@forEach
+            val raw = legacyPrefs.getString(key, null) ?: return@forEach
+            val items = decode(raw)
+            runCatching {
+                if (dao.itemsOf(listId).isEmpty() && items.isNotEmpty()) {
+                    dao.upsert(items.map { it.toEntity(listId) })
+                }
+                legacyPrefs.edit().remove(key).apply()
+            }
+        }
+    }
+
+    /**
+     * 更早版本的全局单列表（键 items_json）只有一份数据，落给当前这张卡片。
+     * prefs 里的 key 型数据由 [migratePrefsToRoom] 负责，这里只剩这一段历史包袱。
+     */
     fun migrateLegacyIfNeeded(firstListId: Int) {
         if (firstListId <= 0) {
             return
         }
         synchronized(this) {
-            if (prefs.getBoolean(KEY_MIGRATED, false)) {
+            if (legacyPrefs.getBoolean(KEY_MIGRATED, false)) {
                 return
             }
-            val legacy = prefs.getString(KEY_LEGACY_ITEMS, null)
-            if (!legacy.isNullOrBlank() && prefs.getString(keyOf(firstListId), null) == null) {
-                prefs.edit()
-                    .putString(keyOf(firstListId), legacy)
-                    .remove(KEY_LEGACY_ITEMS)
-                    .putBoolean(KEY_MIGRATED, true)
-                    .apply()
-                synchronized(cache) { cache.remove(firstListId) }
-            } else {
-                prefs.edit()
-                    .remove(KEY_LEGACY_ITEMS)
-                    .putBoolean(KEY_MIGRATED, true)
-                    .apply()
+            val legacy = legacyPrefs.getString(KEY_LEGACY_ITEMS, null)
+            if (!legacy.isNullOrBlank() && dao.itemsOf(firstListId).isEmpty()) {
+                dao.upsert(decode(legacy).map { it.toEntity(firstListId) })
             }
+            legacyPrefs.edit().remove(KEY_LEGACY_ITEMS).putBoolean(KEY_MIGRATED, true).apply()
+            synchronized(cache) { cache.remove(firstListId) }
         }
     }
-
-    private fun keyOf(listId: Int): String = "$LIST_KEY_PREFIX$listId"
 
     /**
      * 生成一个永不复用的待办 id（全链路按 Long 传，且调用方用 0L 表示「没有选中条目」，
@@ -276,10 +301,11 @@ class TodoRepository private constructor(context: Context) {
      * 异步的，进程紧接着被杀时计数器可能没落盘，只靠计数器就会回退。
      */
     private fun nextId(): Long = synchronized(idLock) {
-        val persisted = prefs.getLong(KEY_NEXT_ID, 0L)
+        val persisted = dao.nextTodoIdCounter() ?: 0L
         val base = maxOf(persisted, maxExistingTodoId())
         val next = base + 1L
-        prefs.edit().putLong(KEY_NEXT_ID, next).commit()
+        // 写库是同步事务（比原来的 SharedPreferences.commit() 更可靠），进程被杀也不会回退
+        dao.writeNextTodoIdCounter(next)
         next
     }
 
@@ -291,37 +317,12 @@ class TodoRepository private constructor(context: Context) {
      * 在被 migrateLegacyIfNeeded 搬走之前也要算进来。列表数量等于桌面卡片数量，
      * 通常只有一两个，所以每次新增都扫一遍的成本可忽略。
      */
-    private fun maxExistingTodoId(): Long =
-        prefs.all.asSequence()
-            .filter { (key, _) -> key.startsWith(LIST_KEY_PREFIX) || key == KEY_LEGACY_ITEMS }
-            // 计数器本身是 Long，非 String 的值自然被这里滤掉，不用另外判断类型。
-            .mapNotNull { (_, value) -> value as? String }
-            .maxOfOrNull { raw -> decode(raw).maxOfOrNull { it.id } ?: 0L }
-            ?: 0L
+    private fun maxExistingTodoId(): Long = dao.maxTodoId()
 
     private fun readAll(listId: Int): List<TodoItem> =
-        decode(prefs.getString(keyOf(listId), null))
+        dao.itemsOf(listId).map { it.toTodoItem() }
 
-    private fun encode(list: List<TodoItem>): String {
-        val array = JSONArray()
-        list.forEach { item ->
-            val obj = JSONObject()
-                .put("id", item.id)
-                .put("title", item.title)
-                .put("done", item.done)
-                .put("createdAt", item.createdAt)
-                .put("updatedAt", item.updatedAt)
-                .put("pinned", item.pinned)
-                .put("movedAt", item.movedAt)
-                .put("order", item.order)
-                .put("column", item.column)
-            // 没有提醒就不写这个键（旧数据天然缺该键，decode 得到 null）
-            item.reminder?.let { obj.put("reminder", it.encode()) }
-            array.put(obj)
-        }
-        return array.toString()
-    }
-
+    /** 只服务于迁移：解析旧 SharedPreferences 里的 JSON 数组（v1.3.2 及更早的格式）。 */
     private fun decode(raw: String?): List<TodoItem> {
         if (raw.isNullOrBlank()) {
             return emptyList()
@@ -354,12 +355,6 @@ class TodoRepository private constructor(context: Context) {
         private const val LIST_KEY_PREFIX = "list_"
         private const val KEY_LEGACY_ITEMS = "items_json"
         private const val KEY_MIGRATED = "migrated_v2"
-
-        /**
-         * 「下一个可用待办 id」的持久化键，语义是「已发出的最大 id」，只增不减。
-         * 与列表数据同放 light_todo 这份 prefs，进程被杀/重启后都不会回退。
-         */
-        private const val KEY_NEXT_ID = "next_todo_id"
 
         /** 手动排序的步长：写 order 时留出空档，以后要在两条之间插队也有位置可放。 */
         private const val ORDER_STEP = 1000L

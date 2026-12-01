@@ -1,6 +1,7 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("com.google.devtools.ksp")
 }
 
 android {
@@ -11,8 +12,8 @@ android {
         applicationId = "com.lighttodo.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.2.0"
+        versionCode = 7
+        versionName = "1.3.3"
     }
 
     buildFeatures {
@@ -46,6 +47,10 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     // 详情页的拖拽排序用 ItemTouchHelper，必须配 RecyclerView
     implementation("androidx.recyclerview:recyclerview:1.3.2")
+
+    // 待办数据的存储层：Room（SQLite），替代 v1.3.2 及更早的 SharedPreferences + JSON。
+    implementation("androidx.room:room-runtime:2.6.1")
+    ksp("androidx.room:room-compiler:2.6.1")
 
     // 2026-12：移除 glance-appwidget / compose runtime。运行时一直走 RemoteViews，
     // 全仓已无 androidx.glance / androidx.compose 的 import（task-17 回执第 11 条「依赖是否可清理」）。
