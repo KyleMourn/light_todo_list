@@ -104,8 +104,8 @@
 | 5 首行超限 break 判据不同 | 已修 | 判据收敛到 `CardStyle.fitRows()`，卡片侧与预览侧共用同一循环；`fit == 0` 时两边各自的处理写在各调用点注释里 |
 | 6 奇数 rowSpacingDp 行内边距差 1px | 已修 | 两侧统一 `dp(rowSpacingDp / 2) * 2` |
 | 7 IosSlider 用 DecelerateInterpolator | 已修 | 滑块回弹统一 `PathInterpolator(0.25f, 0.1f, 0.25f, 1f)` |
-| 8 写死毫秒（§5 按字面即违规） | 未处理 | 待 lead 界定 §5 适用范围，或改读 animMs |
+| 8 写死毫秒（§5 按字面即违规） | 已修 | 新增 `ui/IosMotion.kt` 作唯一来源（`EASE` / `TOGGLE_MS` / `SLIDE_MS` / `PAGE_MS`），`IosSwitch` `IosRadioButton` `IosSlider` 与页面转场改为引用；§5 同时补上「XML 动画时长只能留在 XML」的适用边界 |
 | 9 淡入为阶梯 alpha、无缓动 | 已记录为文档例外 | `docs/apple-ui-spec.md` §5 末尾「平台例外（RemoteViews）」 |
 | 11 三项未查 | 部分完成 | `glance-appwidget` / compose 依赖已删除且编译通过；真机实测、fontScale≠1、MIN≠MAX 的 launcher 行为仍未做 |
 
-验证方式：`:app:compileDebugKotlin` 通过（2026-12-01，EXIT=0）。**桌面视觉等价仍需一次真机对照**——本轮只统一了判据，没有在设备上重跑拉伸与字号用例。
+验证方式：`:app:compileDebugKotlin` 通过（2026-12-01，EXIT=0；第 8 条整改后重跑仍 EXIT=0，见 .agent-tmp/build22.log）。**桌面视觉等价仍需一次真机对照**——本轮只统一了判据，没有在设备上重跑拉伸与字号用例。

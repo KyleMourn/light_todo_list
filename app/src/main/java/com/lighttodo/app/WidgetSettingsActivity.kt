@@ -20,7 +20,6 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.view.animation.PathInterpolator
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -30,6 +29,7 @@ import android.widget.Toast
 import com.lighttodo.app.ui.applyIosAnimation
 import com.lighttodo.app.ui.IosSlider
 import com.lighttodo.app.ui.Nav
+import com.lighttodo.app.ui.IosMotion
 import com.lighttodo.app.ui.IosSwitch
 import com.lighttodo.app.ui.Insets
 import com.lighttodo.app.ui.SettingsIconView
@@ -1425,11 +1425,10 @@ class WidgetSettingsActivity : Activity() {
         // 桌面真实渲染（WidgetRenderer）、卡片内测量（TodoWidgetService）与应用内预览三处共用同一份数值，
         // 原先分散在这里的 PREVIEW_* / DEFAULT_PREVIEW_* 常量已删除。
 
-        /** 页内导航转场时长。 */
-        private const val PAGE_ANIM_MS = 180L
+        /** 页内导航转场的时长与缓动，统一在 [IosMotion]。 */
+        private const val PAGE_ANIM_MS = IosMotion.PAGE_MS
 
-        /** iOS 默认缓动 cubic-bezier(0.25, 0.1, 0.25, 1)。 */
-        private val PAGE_EASE = PathInterpolator(0.25f, 0.1f, 0.25f, 1f)
+        private val PAGE_EASE = IosMotion.EASE
 
         /** 样例提醒摘要：只看版式，不表示真的有提醒。 */
         private const val SAMPLE_ALARM = "明天 09:00"

@@ -49,10 +49,11 @@
 - 缓动必须用 `PathInterpolator(0.42f, 0f, 0.58f, 1f)`（ease-in-out）或 `(0.25f,0.1f,0.25f,1f)`（≈ ease）。**不允许其他插值器**（`DecelerateInterpolator` 这类系统曲线已全部退役）。
 - 时长分两类，别混为一谈：
   1. **卡片动效**（桌面小组件的淡入 / 列表项进出）**必须**由 `config.animMs` 驱动 —— 它同时是用户可见的设置项，不得写死。
-  2. **App 内 UI 动效**（页面转场、开关/单选/滑块的插值动画）用各自类里命名的常量（`PAGE_ANIM_MS` / `TOGGLE_MS` / `ANIM_MS` / `SLIDE_MS`），取值按 iOS 观感：转场 180–260ms、控件切换 200ms、按压反馈 90/120ms。这些值**不再逐个改读 animMs** —— 把设置页的「卡片动效时长」当成全 App 动画总开关，会让控件手感随用户设置漂移。
+  2. **App 内 UI 动效**（页面转场、开关/单选/滑块的插值动画）统一取 `ui/IosMotion.kt` 的 `PAGE_MS` / `TOGGLE_MS` / `SLIDE_MS` 与 `EASE`（单一来源，别再各写一份），取值按 iOS 观感：转场 180–260ms、控件切换 200ms、按压反馈 90/120ms。这些值**不再逐个改读 animMs** —— 把设置页的「卡片动效时长」当成全 App 动画总开关，会让控件手感随用户设置漂移。
   3. **非动效的延时不算动效**：如落盘防抖 `postDelayed(applyLater, 260L)`，与本节无关。
-- 新写动效时不要新增裸字面量：在所属类里加命名常量，并注明它是「iOS 观感取值」。
+- 新写动效时不要新增裸字面量，也不要再抄一份缓动曲线：新时长加到 `IosMotion` 并注明它是「iOS 观感取值」。
 - **平台例外（RemoteViews）**：桌面小组件的淡入只能是阶梯式 alpha（`WidgetRenderer.kt` 从 `FADE_START` 起 0.66 / 0.84 / 1），`RemoteViews` 无法下发插值器，本节的插值器要求对它不适用；也不要为此改成整卡重下发。
+- **XML 动画的时长留在 XML**：`res/anim/*.xml`（dialog 200/140ms、fade 220ms、slide 260ms）是动画资源，引用不到 Kotlin 常量。它们与 `IosMotion.PAGE_MS`(180ms) 定位不同（activity 转场 vs 外观页内子页切换），不要强行并成同一个数，改一侧时手动对齐另一侧。
 
 ## 6. 硬约束
 - 源码改动一律用 ops 文件工具（`ops_edit_file`/`ops_write_file`），**禁止 shell 文本替换**（中文会按 GBK 读坏）。

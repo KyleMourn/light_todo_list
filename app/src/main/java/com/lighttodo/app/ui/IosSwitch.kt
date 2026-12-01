@@ -8,7 +8,6 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.MotionEvent
-import android.view.animation.PathInterpolator
 import android.view.View
 import androidx.core.content.ContextCompat
 import com.lighttodo.app.R
@@ -166,11 +165,10 @@ class IosSwitch @JvmOverloads constructor(
     }
 
     private companion object {
-        /** 与 iOS 开关的过渡时长一致。 */
-        const val TOGGLE_MS = 200L
+        /** 时长与缓动统一在 [IosMotion]；保留短名只为让调用点不写长前缀。 */
+        const val TOGGLE_MS = IosMotion.TOGGLE_MS
 
-        /** iOS 默认缓动 cubic-bezier(0.25, 0.1, 0.25, 1)，即「ease」。 */
-        val EASE = PathInterpolator(0.25f, 0.1f, 0.25f, 1f)
+        val EASE = IosMotion.EASE
     }
 
     /** 两个 ARGB 颜色按 t（0..1）线性插值。 */

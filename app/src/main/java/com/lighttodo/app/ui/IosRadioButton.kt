@@ -6,7 +6,6 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.util.AttributeSet
 import android.view.Gravity
-import android.view.animation.PathInterpolator
 import android.widget.RadioButton
 import androidx.core.content.ContextCompat
 import com.lighttodo.app.R
@@ -89,10 +88,9 @@ class IosRadioButton @JvmOverloads constructor(
     }
 
     private companion object {
-        /** 与 iOS 单选/开关一致的过渡时长。 */
-        const val ANIM_MS = 200L
+        /** 时长与缓动统一在 [IosMotion]（单选与开关同为 200ms）。 */
+        const val ANIM_MS = IosMotion.TOGGLE_MS
 
-        /** iOS 默认缓动 cubic-bezier(0.25, 0.1, 0.25, 1)。 */
-        val EASE = PathInterpolator(0.25f, 0.1f, 0.25f, 1f)
+        val EASE = IosMotion.EASE
     }
 }

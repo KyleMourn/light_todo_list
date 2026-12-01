@@ -9,7 +9,6 @@ import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
-import android.view.animation.PathInterpolator
 import androidx.core.content.ContextCompat
 import com.lighttodo.app.R
 
@@ -211,10 +210,9 @@ class IosSlider @JvmOverloads constructor(
     }
 
     private companion object {
-        /** 点按轨道后滑块滑到位的时长。 */
-        const val SLIDE_MS = 120L
+        /** 时长与缓动统一在 [IosMotion]。 */
+        const val SLIDE_MS = IosMotion.SLIDE_MS
 
-        /** iOS 默认缓动 cubic-bezier(0.25, 0.1, 0.25, 1)。 */
-        val EASE = PathInterpolator(0.25f, 0.1f, 0.25f, 1f)
+        val EASE = IosMotion.EASE
     }
 }
