@@ -1,57 +1,171 @@
-# 轻待办 LightTodo（验证版）
+# 轻待办 LightTodo
 
-> 下载：[最新 Release](https://github.com/einstein071115/light_todo_list/releases/latest)（APK 见 Release 附件，Android 8.0+）
+> 把待办放到桌面上：不用打开 App，点一下圆圈就勾掉。
 
+轻待办是一个 Android 桌面小组件待办应用，由**桌面卡片**和**配套 App**两部分组成。每张桌面卡片就是一份独立清单：卡片上直接勾选、改名、新建，改完 1-2 秒内落盘并同步回 App。App 首页只做卡片预览，点进去才进入这份清单的详情与外观设置。提醒到点走系统通知，在支持的系统上还能显示为状态栏流体云胶囊。
 
-一个 Android 桌面小组件待办 App，目标是把这条链路先跑通：
+**最新版**：[v1.3.6 Release](https://github.com/KyleMourn/light_todo_list/releases/latest)（APK 见 Release 附件）· Android 8.0+（minSdk 26）
 
-> App 里加待办 → 桌面小组件显示 → 在小组件上点一下勾选完成 → App 内同步
+## 功能亮点
 
-**当前状态**：已在本机（JDK 21 + Gradle 8.7 + AGP 8.5.2）编译出 `app-debug.apk`，并在 **OnePlus KB2000（Android 14 / SDK 34）真机**（历史版本另在 CPH2747 与模拟器 API 37 上验证过）上跑通主链路：桌面添加小组件 → 显示待办 → 点小组件勾选（数据落盘）→ App 内同步 → 重启后小组件仍显示且可点。现在每个桌面卡片是**一个独立清单**：App 首页只做卡片简要展示，点进去编辑这个清单的待办、并配置这张卡片的字号/行距/颜色/标题。小组件上点圆圈=勾选、点文字=编辑该条、点空白=新建，改完 1–2 秒内自动同步。剩余未验证项见第四节。
+### 桌面卡片：待办就在眼前
 
----
+- **一卡一清单**：桌面上可以放多张卡片，每张互不干扰；卡片有单栏、双栏两种版式。
+- **点哪儿都有用**：点圆圈 = 勾选 / 取消，点文字 = 编辑这一条，点空白 = 新建，点行尾铃铛 = 设置这条的提醒，点标题 = 该卡片的外观设置。
+- **随卡片大小自适应**：按实际尺寸算能放几行，超出时先扣一行放「还有 N 条…」，剩下的条目可以上下滚动查看，静止时不会露出半行。
+- **跨天自动刷新**：每天零点后重画一次，卡片上的「今天 / 明天 / 已过期」不会停在昨天；已过期的定点提醒会标红。
+- **深浅色与壁纸取色**：默认跟随系统深浅色，Android 12+ 可从壁纸取底色；也可以给每个实例单独指定背景色、正文色、已完成颜色、字号（11-20sp）和行距（0-12dp）。
+- **行尾铃铛三态**：蓝色 = 离响铃还有 15 分钟以上，红色 = 15 分钟内，灰色 = 已响过或已关闭，一眼看出哪条快到了。
 
-## 一、目录结构
+### 提醒：到点不遗漏
 
-```
-settings.gradle.kts            工程与仓库配置
-build.gradle.kts               插件版本（AGP 8.5.2 / Kotlin 1.9.24）
-gradle.properties
-app/build.gradle.kts           compileSdk 36 / targetSdk 36 / minSdk 26
-app/proguard-rules.pro         保留小组件 receiver / activity 类名（exported 入口）
-app/src/main/AndroidManifest.xml        注册 MainActivity 与小组件 Receiver
+- 支持**一次性**、**指定日期**、**每周重复**，以及提前 N 分钟（含自定义提前量）。
+- **送达方式可选**：系统通知栏 / 状态栏流体云胶囊 / 两者都有；系统不支持实时活动时自动退回普通通知，不会「选了流体云却一声不响」。
+- 通知栏自带「稍后 10 分钟」和「完成」两个动作，不用打开 App 就能处理。
+- 可自定义提醒铃声；一次性提醒响过即关闭，不会偷偷顺延到次日。
+- 开机、改时间、改时区、覆盖安装后都会自动重排闹钟。
+
+### 首页与清单详情
+
+- **首页**是桌面卡片列表：显示卡片名、条数、前三条预览（双栏卡片左右各三条，已完成灰色加删除线），右侧用胶囊标注版式。
+- **清单详情**里能做完整操作：点圆圈或整行切换完成（已完成自动沉底）、点文字编辑、点行尾铃铛设提醒、右滑完成、左滑删除、长按拖动排序。
+- 单条编辑边打字边保存（400ms 防抖，离开页面再兜底提交），没有「保存」按钮。
+
+### iOS 风格界面与交互
+
+- 自绘的开关、单选、滑杆、滚轮选择器，分组卡片式设置页（inset grouped + 发丝线）。
+- 跟手返回手势、底部 sheet、圆环式勾选动画，动效数值统一收在 docs/apple-ui-spec.md。
+
+### 数据与可靠性
+
+- Room（SQLite）持久化，旧版 SharedPreferences / JSON 数据在升级时自动迁移，迁移幂等。
+- 待办 id 只增不减、不复用，提醒和通知都靠 id 定位，删掉再建不会撞车。
+- 无账号、无网络请求、无广告，数据全部留在本机。
+
+## 截图
+
+> 截图取自 v1.1.0：液态玻璃已在 v1.2.0 移除，外观页也已按 iOS「设置」重做，这里只作历史对照。
+
+| 首页（含类型标签） | 外观页（双栏预览） |
+| --- | --- |
+| ![首页](docs/screenshots/app-home.png) | ![外观](docs/screenshots/appearance-preview.png) |
+
+| 桌面双栏卡片（液态玻璃） | 经典卡片玻璃底细节 |
+| --- | --- |
+| ![双栏玻璃](docs/screenshots/dual-glass.png) | ![玻璃细节](docs/screenshots/glass-card.png) |
+
+## 使用说明
+
+### 安装
+
+1. 到 [Releases](https://github.com/KyleMourn/light_todo_list/releases) 下载最新 APK（app-debug.apk）。
+2. 手机上允许「安装未知来源应用」后点击安装；或连接电脑执行 ~~~adb install -r app-debug.apk~~~。
+3. 系统要求 Android 8.0 及以上。
+
+### 添加桌面小组件
+
+桌面长按空白处 → 小组件 → 找到「轻待办」→ 把预览拖到桌面。可以重复添加多张，建议先放一张单栏再试双栏，两种版式可以混用。
+
+### 常用操作
+
+| 位置 | 操作 | 结果 |
+| --- | --- | --- |
+| 桌面卡片 | 点圆圈 | 勾选 / 取消完成 |
+| 桌面卡片 | 点文字 | 打开该条待办的编辑页 |
+| 桌面卡片 | 点空白区域 | 新建待办并聚焦输入框 |
+| 桌面卡片 | 点行尾铃铛 | 打开该条待办的提醒设置 |
+| 桌面卡片 | 点标题 | 打开这张卡片的外观设置 |
+| 桌面卡片 | 上下滑动 | 查看超出可视区的条目 |
+| 首页 | 点某张卡片 | 进入该清单详情 |
+| 清单详情 | 点圆圈 / 整行 | 切换完成，已完成沉底 |
+| 清单详情 | 右滑 / 左滑 | 标记完成 / 删除 |
+| 清单详情 | 长按拖动 | 调整顺序 |
+| 外观设置 | 拖滑块、点色块、勾选 | 立即生效并刷新桌面卡片 |
+
+### 权限说明
+
+- **通知**（Android 13+ 需手动授予）：提醒到点弹通知。
+- **闹钟和提醒 / 精确闹钟**：准点触发；未授权时会晚 0-3.5 分钟，提醒设置页会引导去授权。
+- **电池优化白名单**（建议开启）：ColorOS 等系统会限制后台，桌面卡片重绘可能变慢。
+
+### 设置提醒
+
+在清单详情或桌面卡片上点行尾铃铛，进入该条待办的提醒设置：选时间、重复方式、提前量、铃声与送达方式。保存后立刻排入系统闹钟，卡片行尾的铃铛会按时间变色。
+
+## 构建
+
+要求 JDK 21、Gradle 8.7、Android SDK 36（compileSdk 36 / targetSdk 36 / minSdk 26）。仓库不提交 gradle wrapper，按下表设置环境变量即可复现构建：
+
+~~~powershell
+$root = '<项目根>'
+$env:JAVA_HOME        = 'C:\Program Files\Android\openjdk\jdk-21.0.8'
+$env:GRADLE_USER_HOME = "$root\.gradle-home"
+$env:ANDROID_HOME     = "$root\.android-sdk"
+& "$root\.tools\gradle-8.7in\gradle.bat" -p $root :app:assembleDebug --console=plain
+# 产物：appuild\outputspk\debugpp-debug.apk
+~~~
+
+也可以用 Android Studio：Open 选项目根目录 → Sync → Run（首次会自动补齐 wrapper），或命令行执行 ~~~gradle wrapper --gradle-version 8.7~~~。项目路径含中文时，gradle.properties 里的 android.overridePathCheck=true 是必需的（AGP 默认拦截非 ASCII 路径）。
+
+## 版本记录
+
+| 版本 | 主要内容 |
+| --- | --- |
+| v1.3.6 | 桌面卡片行尾由文字改成铃铛图标，点它直达这条待办的提醒页 |
+| v1.3.5 | 卡片行铃铛三态：蓝（15 分钟外）/ 红（15 分钟内）/ 灰（已响过） |
+| v1.3.4 | 提醒送达方式可选通知栏 / 流体云 / 两者都有；一次性提醒响后不再顺延 |
+| v1.3.3 | 存储层换 Room；首页卡片行预览；卡片背景页与壁纸取色联动收口 |
+| v1.3.2 | 跨天自动刷新；定点提醒逾期标红 |
+| v1.3.1 | 修双栏视口只排得下两行、行距与字距 |
+| v1.3.0 | 跟随系统深浅色，Android 12+ 壁纸取色 |
+| v1.2.0 | 按 iOS「设置」重做外观页；提醒全链路；移除液态玻璃 |
+| v1.1.0 | 液态玻璃卡片版式（v1.2.0 已移除，仅存档） |
+
+各版本的构建环境与真机验证记录见文末「测试环境与验证记录」。
+
+## 项目结构
+
+~~~
 app/src/main/java/com/lighttodo/app/
-  MainActivity.kt                       首页：桌面卡片列表（每张卡一个清单的简要展示）
-  CardDetailActivity.kt                 单张卡片：待办增删改 + 外观设置入口
-  EditTodoActivity.kt                   单条待办编辑（边打字边自动保存）
-  data/TodoItem.kt                      数据模型
-  data/TodoRepository.kt                唯一数据入口：按卡片隔离的列表 + 持久化（list_<appWidgetId>）
-  widget/WidgetRenderer.kt              用 RemoteViews 拼卡片：颜色/字号/行距/行数/点击 PendingIntent
-  widget/TodoWidgetReceiver.kt          AppWidgetProvider：onUpdate/拉伸/onDeleted + 卡片内点击入口
-  widget/WidgetConfig.kt                每个实例的配置（字号/颜色/行距/标题显隐/卡片名称/卡片标题）
-  widget/WidgetUpdater.kt               统一刷新出口（update / updateAll / refreshNow）
-  WidgetSettingsActivity.kt             外观设置页：iOS「设置」风格的分组卡片 + 实时预览
-  ReminderSettingsActivity.kt           单条待办的提醒设置页（时间 / 重复 / 提前量）
-  data/Reminder.kt                      提醒模型（JSON 编解码）
-  data/TodoEntity.kt                    Room 实体（todos 表 + 提醒列 + meta 表）
-  data/TodoDao.kt                       表的读写（整列表替换在一个事务里）
-  data/TodoDatabase.kt                  Room 数据库单例
-  reminder/                             提醒调度、到点通知、到点广播、开机重排
-  widget/CardStyle.kt                   卡片与预览共用的排版常量（行高、圆圈、视口系数）
-  widget/WidgetViewport.kt              按单元格尺寸算能放几行（卡片与预览同源）
-  ui/                                   自绘 iOS 控件（开关 / 单选 / 滑杆 / 选择器）与导航、系统栏
-  util/AppLog.kt                        全项目唯一日志出口（BuildConfig.DEBUG 门控）
-app/src/main/res/
-  layout/activity_main.xml              宿主页布局
-  layout/widget_card.xml / widget_row.xml 卡片与单行布局（RemoteViews 用）
-  xml/todo_widget_info.xml              小组件尺寸、预览、更新策略
-  values/strings.xml colors.xml themes.xml
-  drawable/ic_launcher.xml              矢量图标
-docs/apple-ui-spec.md                 自绘图元数值口径（圆角 / 字距 / 发丝线 / 插值器）
-docs/reminder-interfaces.md           提醒功能的三方接口契约（数据层 / 界面层 / 卡片层）
-```
+  MainActivity.kt               首页：桌面卡片列表（标题 / 条数 / 前三条预览）
+  CardDetailActivity.kt         单张卡片的清单页：增删改、滑动、拖动排序、外观入口
+  EditTodoActivity.kt           单条待办编辑（400ms 防抖自动保存）
+  WidgetSettingsActivity.kt     外观设置：字号 / 行距 / 颜色 / 标题 / 深浅色 / 壁纸
+  ReminderSettingsActivity.kt   提醒设置：时间 / 重复 / 提前量 / 铃声 / 送达方式
+  data/                         TodoItem / TodoEntity / TodoDao / TodoDatabase / TodoRepository / Reminder
+  widget/                       RemoteViews 渲染、卡片度量、单栏与双栏 Receiver、每日刷新、铃铛位图
+  reminder/                     提醒调度、到点广播、通知（通知栏 + 流体云）、开机重排、铃铛配色
+  ui/                           自绘 iOS 控件（开关 / 单选 / 滑杆 / 滚轮 / 返回手势 / sheet）
+  util/AppLog.kt                全项目唯一日志出口
+app/src/main/res/               layout / xml（小组件信息）/ values / drawable
+docs/                           Apple 风规格、提醒接口契约、真机测试计划、截图
+~~~
 
-## 二、环境要求（本次实际验证过的组合）
+## 设计取舍与已知限制
+
+| 项 | 做法 | 原因 |
+| --- | --- | --- |
+| 一卡一清单 | 一个桌面卡片 = 一份清单，不做清单切换 | 点击落点简单，不需要额外的清单选择器 |
+| 刷新 | 数据变更时刷新；每日零点后统一重画（updatePeriodMillis=0） | 省电；系统轮询最短 30 分钟，不保证准时 |
+| 配色 | 默认跟随系统深浅色，可选壁纸取色；每个实例可单独改字号/行距/颜色 | 深浅壁纸都读得清，同时保留个性化 |
+| 存储 | Room（SQLite），对外仍只有一个 TodoRepository | 事务与迁移更稳，调用点不用改 |
+| 列表 | 适配器交出全部条目，滚动交给桌面宿主；视口高度对齐整行 | 静止时不露半行，滚动能看全部 |
+| 发布 | 只出 debug APK，不做签名与商店素材 | 个人自用验证版 |
+
+已知限制：
+
+- ColorOS 等桌面会把小组件重绘节流几十秒：数据其实已经落盘，只是卡片重画慢；重启或重装后首次绑定是即时的。
+- 没授予「闹钟和提醒」时，提醒可能晚 0-3.5 分钟。
+- 双栏卡片升级后若出现右栏圆圈与铃铛错位，删掉卡片重新添加即可（桌面复用了升级前的行视图）。
+- 流体云胶囊依赖系统支持（实测 CPH2747 / ColorOS 16 可用）；系统不允许实时活动时自动退回普通通知。
+
+
+## 测试环境与验证记录
+
+> 以下保留各版本的构建环境与真机验证记录，供复盘查证；日常使用不需要阅读。
+
+
+### 二、环境要求（本次实际验证过的组合）
 
 | 组件 | 版本 / 路径 |
 |---|---|
@@ -73,7 +187,8 @@ $env:ANDROID_USER_HOME = '<项目根>\.android'         # emulator/AVD 数据
 
 > 项目路径含中文时，`gradle.properties` 里的 `android.overridePathCheck=true` 是必需的（AGP 默认直接拦截非 ASCII 路径）。
 
-## 三、构建与运行
+
+### 三、构建与运行
 
 命令行构建（已验证通过）：
 
@@ -96,7 +211,8 @@ adb shell am start -n com.lighttodo.app/.MainActivity
 
 Android Studio 路线：**Open** 选项目根目录 → Sync → Run。仓库没有提交 `gradle/wrapper/`，Android Studio 会自动补齐，或命令行执行 `gradle wrapper --gradle-version 8.7`。
 
-## 四、验收清单（真机实测结果）
+
+### 四、验收清单（真机实测结果）
 
 测试机型：OnePlus CPH2747（Android 16 / ColorOS 16，1272×2772）。模拟器 API 37 上也跑过同样流程。
 
@@ -128,13 +244,15 @@ Android Studio 路线：**Open** 选项目根目录 → Sync → Run。仓库没
 
 > 真机上发现的**刷新延迟**：点小组件后数据立即落盘，Glance 也会用新数据重新渲染并 `updateAppWidget`（logcat 可见 `updateAppWidgetIds`），但 ColorOS 桌面会延迟几十秒才重绘。模拟器上延迟 1–3 秒。这不是数据或渲染问题，是 OEM 桌面的小组件刷新节流；重启/重装后首次绑定是即时的。
 
-## 四之一、小组件尺寸适配（已修）
+
+#### 四之一、小组件尺寸适配（已修）
 
 - 原来固定 `MAX_ITEMS = 5` 行，在真机 4×2（实际约 110–130dp 高）上会把最后一行裁掉。
 - 改为按 `LocalSize` 动态算行数，并把 `sizeMode` 覆盖成 `SizeMode.Exact`——默认的 `SizeMode.Single` 只会给出最小尺寸（110dp），行数会算少。
 - 行高 26dp、标题栏+底部入口 72dp 为估算值；超出部分显示「还有 N 条…」。
 
-## 四之三、一卡一清单（每张桌面卡片各自独立）
+
+#### 四之三、一卡一清单（每张桌面卡片各自独立）
 
 - 数据按卡片隔离：一个桌面小组件实例（appWidgetId）就是一个清单，存储键 `list_<appWidgetId>`。
 - 旧版本那份全局列表（`items_json`）会在首次运行时自动迁移到第一个实例，迁移后删掉旧键。
@@ -143,7 +261,8 @@ Android Studio 路线：**Open** 选项目根目录 → Sync → Run。仓库没
 - **小组件上的点击**：圆圈只负责完成/取消；点文字打开这条待办的编辑页；点空白处新建。
 - 每条写操作（新增/勾选/改名/删除/改外观）完成后立刻刷新对应那张卡片，不再有「保存」按钮；单条编辑是 400ms 防抖自动保存，离开页面时再兜底提交一次。
 - 刷新链路：`WidgetUpdater.refreshNow(context, listId)` 先按 id 精确更新，再 `updateAll` 兜底一遍；小组件回调里 await，避免广播返回后进程被回收丢刷新。
-## 四之三、外观设置（per-instance）
+
+#### 四之三、外观设置（per-instance）
 
 每个小组件实例有独立的配置，存在 `light_todo_widget_cfg` 里，键是 `cfg_<appWidgetId>`：
 
@@ -170,39 +289,8 @@ Android Studio 路线：**Open** 选项目根目录 → Sync → Run。仓库没
 - 有溢出时先扣一行给「还有 N 条…」，避免贴底被裁。
 - 2×2 也能放下至少 1 条；不再保留固定「＋新建待办」行，点卡片任意空白处即可新建。
 
-## 五、这个验证版故意做的取舍
 
-| 项 | 验证版做法 | 原因 / 后续 |
-|---|---|---|
-| 持久化 | SharedPreferences + JSON | 少一个 KSP 依赖，构建更稳；`TodoRepository` 是唯一入口，换 Room 只改它 |
-| 小组件配色 | 每个实例可配（预设 + HEX），默认深色卡片 | 深浅壁纸都读得清；暂不做 day/night 与动态取色 |
-| 列表 | 按高度显示 N 条 + 「还有 N 条…」 | 避免 Glance 集合控件的坑；后续换 `LazyColumn` 支持滚动 |
-| 刷新 | 只在数据变更时刷新（`updatePeriodMillis=0`） | 最省电；后续加 WorkManager 做跨天/逾期刷新 |
-| 功能 | 一卡一清单（不做多清单）；提醒已实现；无发布配置（签名 / 商店素材） | 先验证主链路 |
-
-## 六、容易踩的坑（已处理）
-
-- **Glance 依赖 Compose 编译器**：`buildFeatures.compose = true` + `composeOptions` 缺一不可，否则 `@Composable` 编译失败。
-- **点击动作靠反射实例化**：`ToggleTodoAction` 等类在 release 开启 R8 后会被裁剪，`proguard-rules.pro` 已加 keep 规则。
-- **`ActionCallback` 的包名**：在 `androidx.glance.appwidget.action.ActionCallback`，不在 `androidx.glance.action`，import 错会报「不在类型参数边界内」。
-- **数据要在 `provideContent` 的 lambda 里读**：提前捕获 `todos` 会让重组一直用旧列表。
-- **`updatePeriodMillis` 最小 30 分钟**：这里直接设 0 关掉系统轮询，改成数据变更驱动 `updateAll`。
-- **国产 ROM 后台限制**：ColorOS 会节流桌面小组件重绘；验证时建议把 App 加入电池优化白名单。
-- **构建期签名锁**：AGP 的 `validateSigningDebug` 会写 `%USERPROFILE%\.android\debug.keystore.lock`，沙箱受限时需要完整文件权限，否则报 `AccessDeniedException`。
-
-## 七、下一步
-
-> 状态（v1.3.3）：1–4 条已全部落地或核实（1 Room 见四之十八、2 深浅色见四之十五、3 滚动/多清单/点击见四之十九、4 跨天刷新见四之十七）；第 5 条（发布配置）仍明确不做。v1.3.1 修桌面卡片视口与字距，v1.3.2 补跨天刷新与逾期标红。提醒与「苹果化」外观页见四之十三 / 四之十四。
-
-1. ~~`TodoRepository` 内部换 Room（保留对外接口不变）~~ —— v1.3.3 已完成，见四之十八
-2. ~~小组件深浅色自适应 / Android 12+ 动态取色~~ —— v1.3.0 已完成，见四之十五
-3. ~~可滚动列表、多清单、条目点击进详情~~ —— 拆开看：列表本来就把**全部**条目交给 ListView、只把视口高度对齐到整行，所以超出部分可以上下滑（v1.3.3 真机实测，见四之十九）；多清单在取舍表里明确不做（一卡一清单）；条目点击已有三种落点（圆圈勾选 / 文字进该条编辑页 / 整行其余新建），点卡片标题进卡片页。
-4. ~~WorkManager 每日刷新（跨天、逾期标红）~~ —— v1.3.2 用 AlarmManager 做了（不引 WorkManager），见四之十七
-5. 发布配置（签名、图标、商店素材）—— 当前明确不做
-
-
-
-## 四之四、显示密度与返回栈（v3）
+#### 四之四、显示密度与返回栈（v3）
 
 一、密度
 - 行高系数从 1.45 降到 **1.2**：`rowHeightDp = fontSizeSp * 1.2 + rowSpacingDp`，同样高度多放 1–2 行。
@@ -229,7 +317,8 @@ Android Studio 路线：**Open** 选项目根目录 → Sync → Run。仓库没
 ```
 
 之前是 `FLAG_ACTIVITY_NEW_TASK` 单发，App 没在运行时目标页会成为根页面，一按返回就退回桌面；现在不会。
-## 四之四、ListView 方案（v4）
+
+#### 四之四、ListView 方案（v4）
 
 - 卡片内用 `ListView` 滚动（`RemoteViewsService` + `RemoteViewsFactory`，见 `widget/TodoWidgetService.kt`），行布局 `res/layout/widget_row.xml`。
 - 行内点击必须 `setPendingIntentTemplate` + `setOnClickFillInIntent`，模板 PendingIntent 必须带 `FLAG_MUTABLE`；**绝不能**对 ListView 调 `setOnClickPendingIntent`，否则桌面直接显示「载入窗口小部件时出现问题」（logcat: `Don't call setOnClickListener for an AdapterView`）。
@@ -237,28 +326,32 @@ Android Studio 路线：**Open** 选项目根目录 → Sync → Run。仓库没
 - 排序：`sortForDisplay(items, newestFirst)`，顺序为「置顶 → 未完成 → 最后修改时间（正/倒序）→ id」；`updatedAt` 在改文字/勾选时刷新，新建取创建时间。
 - 置顶：App 卡片详情页每行的 ☆/★。
 - 已知限制：刷新列表后 ListView 会保留上次滚动位置，新排序的头部可能被滚出视口，需手动上滑。
-## 四之五、v5：动作排序、图钉、预览图、液态玻璃
+
+#### 四之五、v5：动作排序、图钉、预览图、液态玻璃
 
 - 排序补了 `movedAt`：勾选/取消完成时写入当前时间，`sortForDisplay` 在「置顶 → 未完成/已完成」之后先比 `movedAt` 倒序。效果：刚取消完成 → 未完成组第一条；刚完成 → 已完成组第一条，且不受「最新/最早在前」开关影响。
 - 置顶图标从 ★/☆ 换成矢量图钉（`res/drawable/ic_pin_on.xml`、`ic_pin_off.xml`）。
 - 标题左边距 `TITLE_PADDING_START_DP = 14f`（代码里 `setViewPadding`，改 XML 不生效）。
 - 小组件选择器预览：`todo_widget_info.xml` 的 `previewLayout` 指向 `res/layout/widget_preview.xml`，长按桌面 → 卡片 → 轻待办可看到示意内容。
 - 液态玻璃：外观页勾选「液态玻璃效果」，卡片改用 `res/drawable/widget_bg_glass.xml`（半透明深底 + 顶部高光渐变 + 1dp 亮边）。RemoteViews 拿不到壁纸像素，没有真正的背景模糊，这是可行的近似；需要更强可读性就关掉它用纯色底。
-## 四之六、v6：名称统一、显示已完成、界面改版
+
+#### 四之六、v6：名称统一、显示已完成、界面改版
 
 - 「卡片名称」与「小组件顶部标题」合并为一个字段 `cardName`：App 首页卡片标题、详情页标题、小组件顶部都用它，留空则回退「卡片 #id」。旧配置里的 `headerTitle` 仍会读入（优先 `cardName`，为空时用 `headerTitle`），写盘时两者同值，兼容老数据。
 - 改名入口：卡片详情页**长按标题**弹「卡片名称」对话框；外观页不再有名称输入框。
 - 新增「显示已完成的待办」开关：关掉后小组件只列未完成项（App 详情页仍显示全部），配置键 `showDone`。
 - 外观页改版：顶栏「← 外观 · 卡片名 · 改动即时生效」，预览放进深色底托（玻璃效果可辨），勾选项依次为「隐藏顶部「卡片名」标题」「显示已完成的待办」「液态玻璃效果」。
 - 卡片详情页改版：返回箭头 + 卡片名 + 「外观」胶囊按钮；输入框圆角 + 「添加」胶囊；每行是圆角卡片（圆圈 / 文字 / 图钉 / 删除）。
-## 四之七、v7：外观页交互修正
+
+#### 四之七、v7：外观页交互修正
 
 - 行间距滑杆现在会实时刷新预览（`refreshPreview()` 里 `preview.setLineSpacing(dp(rowSpacingDp), 1f)`）；此前 onChange 只改配置不重绘。
 - 颜色选择改为「只用色块」：去掉 HEX 输入框，选中色块加 `3dp` 品牌色描边环并放大约 1.12×，未选中是 1dp 半透明白边。
 - 背景色支持透明：色板新增「透明」「半透明白」两项；另有「背景透明度」滑杆（0–100%，写回 alpha 通道）。开启液态玻璃时颜色/透明度被玻璃底覆盖，需先关玻璃。
 - 「完成」按钮已删除——每次改动（滑杆、色块、开关、单选）立即写盘并刷新卡片。
 - 小组件文字尺寸单位由 sp 改为 dp，避免系统字体缩放参与；字号仍只来自卡片配置。
-## 四之八、v8：拖拽排序、沉底开关、粗体、长文本
+
+#### 四之八、v8：拖拽排序、沉底开关、粗体、长文本
 
 - **长文本不再省略号**：`widget_row.xml` 里的 label 去掉 `maxLines=1` / `ellipsize="end"`，改为自动换行、完整显示；圆圈随首行顶部对齐（`gravity=top` + 2dp padding）。
   - 原本想做「行内横向滑动」，实测**不可行**：`RemoteViews` 只接受带 `@RemoteView` 的 View，`HorizontalScrollView` 不在其中，放进集合行后桌面会把整行回退成「无法添加微件」（logcat：`AppWidgetHostView: getErrorView … RemoteCollectionItemsAdapter.getView`）。因此改用换行展示，超过卡片高度时上下滚动列表查看；点文字仍可进编辑页看全文。
@@ -272,7 +365,8 @@ Android Studio 路线：**Open** 选项目根目录 → Sync → Run。仓库没
   - 顺带修掉一个逻辑坑：文字颜色/已完成颜色的色板不再提供「全透明」色块（之前选中它会让文字直接看不见），卡片背景色仍保留透明选项。
 - 外观页字号标签恢复 `sp` 后缀（`字号：17sp`）。
 
-## 四之九、v9：下沉/上浮动画与点击延迟
+
+#### 四之九、v9：下沉/上浮动画与点击延迟
 
 - **详情页动画**：`CardDetailActivity` 的 `submit()` 由 `notifyDataSetChanged()` 改为 `DiffUtil` 派发更新（`areItemsTheSame` 比 id、`areContentsTheSame` 比整个 `TodoItem`），配合 `RowItemAnimator : DefaultItemAnimator`（`supportsChangeAnimations = true`），勾选后该行先变更样式、再以位移滑到「已完成」区，取消勾选反向回弹；`animMs = 0` 时直接 `itemAnimator = null`，瞬间到位。
   - 时长由 `WidgetConfig.animMs` 决定（0–600ms，默认 220），四个时长（add/remove/move/change）统一取值，才会「位移 + 淡入」同时变快变慢。
@@ -285,7 +379,8 @@ Android Studio 路线：**Open** 选项目根目录 → Sync → Run。仓库没
   - 连续快速点 5 次：5 次 toggle 全部落盘，最终状态为奇数次翻转（不丢事件、不串行阻塞）。
 - 取舍：**没有做乐观更新**（先改 UI 再等写盘），避免「界面显示已完成但实际没写进去」的不一致；优化集中在减少不必要重绘（`refreshRows` 只 notify 集合）与把耗时分段量化。
 
-## 四之十、v10：双栏卡片、改名弹窗、详情页提示
+
+#### 四之十、v10：双栏卡片、改名弹窗、详情页提示
 
 - **锁屏卡片**：Android 5.0 起系统移除了第三方应用往锁屏添加 AppWidget 的公开 API（`AppWidgetHost` 只有一个，锁屏由系统/厂商自己托管），因此「锁屏放卡片」无法实现；2×1 尺寸也因此没有补做（桌面端可把经典卡片手动缩到 2×1）。
 - **双栏卡片**：新增第二个 Provider「轻待办 · 双栏」（`DualWidgetReceiver` + `todo_widget_info_dual.xml`，最小 4×2），经典 Provider 的 label 改为「轻待办 · 经典」。
@@ -297,7 +392,8 @@ Android Studio 路线：**Open** 选项目根目录 → Sync → Run。仓库没
 - **改名弹窗改自绘**：不再用系统 `AlertDialog`，换成 `dialog_rename_card.xml`（白底 20dp 圆角 + 圆角输入框 + 品牌色「保存」胶囊 + 文字「取消」），说明行按 `listId` 动态格式化为「留空则显示「卡片 #25」」。
 - 工程教训：**不要用 PowerShell 做源码文本替换**。本轮 `(Get-Content -Raw).Replace(...) | Set-Content -Encoding utf8` 把 `WidgetRenderer.kt` 的 UTF-8 中文按 GBK 读坏，注释变乱码、换行被吞、注释与代码拼行，`Class not allowed` 之外的编译错误一堆；由于仓库没有 git，只能整文件重写。以后一律用 edit/write 工具改源码。
 
-## 四之十一、v10.1
+
+#### 四之十一、v10.1
 
 1. 首页支持双栏卡片：`MainActivity.listIds()` 同时取 `TodoWidgetReceiver` 与 `DualWidgetReceiver` 的 appWidgetId（`distinct().sorted()`），每张卡片右侧用胶囊标注类型（经典 / 双栏，`bg_type_chip.xml`）。
 2. 外观页预览支持双栏：`WidgetSettingsActivity` 的预览由单个 TextView 改为「左列 + 中缝 + 右列」结构，`config.dual` 为真时展示两列各自的「栏名 + 示例条目」。
@@ -305,7 +401,8 @@ Android Studio 路线：**Open** 选项目根目录 → Sync → Run。仓库没
 4. 栏名可改：详情页「左栏 / 右栏」胶囊长按 → 与改卡片名同一套圆角弹窗（标题为「修改栏名称」）；RemoteViews 不支持长按，所以桌面卡片上没有长按入口，改名请在 App 内完成。
 5. 圆圈与热区放大：详情页圆圈 24sp + 最小 44×40dp + 8dp 内边距；桌面行圆圈在字号基础上 +5dp 并加左右内边距，点起来更容易命中。
 6. 踩坑：给「包着 AdapterView 的容器」设 `setOnClickPendingIntent` 会让整份 RemoteViews 的点击失效（视觉上仍能显示，因为行视图由 RemoteViewsService 单独刷新）；栏内空白入口应交给叶子控件（标题、加号、空态）承担。
-## 四之十二、v1.1.0（versionCode 2）
+
+#### 四之十二、v1.1.0（versionCode 2）
 
 1. 多行待办不再被裁：`widget_row.xml` 的 `label` 去掉 `includeFontPadding="false"` 并加 1dp 底部内边距，圆点是单行所以保留该属性用于对齐。
 2. 液态玻璃重写为 Apple Liquid Glass 风格（`widget_bg_glass.xml`，22dp 圆角五层）：暗底 + 冷白磨砂 + 顶部镜面高光 + 底部渐暗 + 1dp 亮边。原来的 16dp 圆角、单层半透明白已废弃。
@@ -313,7 +410,8 @@ Android Studio 路线：**Open** 选项目根目录 → Sync → Run。仓库没
 4. 踩坑记录：`RemoteViews` 只能反射调用带 `@RemotableViewMethod` 的方法。用 `setBoolean(R.id.rows, "setClipToPadding", false)` 会让**整份** RemoteViews 应用失败，桌面直接显示「载入窗口小部件时出现问题」；列表的裁切行为只能靠布局里的 `android:clipToPadding` 决定。
 5. 教训：`<item>` 的 `android:top/bottom` 不接受百分比（AAPT 报 `'55%' is incompatible with attribute bottom (attr) dimension`），分层只能靠渐变自身的衰减。
 
-## 四之十三、提醒上岛与流体云（CPH2747 / ColorOS 16 实测）
+
+#### 四之十三、提醒上岛与流体云（CPH2747 / ColorOS 16 实测）
 
 完整证据见 `artifacts/fluid-cloud-chip-findings.md`，代码侧结论见 `docs/reminder-interfaces.md`。要点：
 
@@ -323,7 +421,8 @@ Android Studio 路线：**Open** 选项目根目录 → Sync → Run。仓库没
 
 调试坑：`ReminderReceiver` 是 `exported="false"`，shell 发的 `am broadcast` 会在 enqueue 阶段被丢弃（`am` 仍打印 `Broadcast completed: result=0`），重排闹钟要用 `am start`；判断胶囊是否出现只能靠状态栏截图，`showPrimaryOngoingActivityChip` 一直是 `false` 却真有胶囊。
 
-## 四之十四、v1.2.0（versionCode 3）
+
+#### 四之十四、v1.2.0（versionCode 3）
 
 1. **删除液态玻璃**：`widget_bg_glass.xml` 与配置 / 渲染分支一并移除，外观页不再有该开关（四之十二第 2 条仅作历史记录）。
 2. **外观页按 iOS「设置」重做**：inset grouped 分组卡片、小节标题左边缘 32dp、1px 发丝线；自绘 `IosSwitch` / `IosRadioButton` / `IosSlider` / `IosPicker`，数值口径见 `docs/apple-ui-spec.md`。
@@ -331,7 +430,8 @@ Android Studio 路线：**Open** 选项目根目录 → Sync → Run。仓库没
 4. **预览与卡片同源**：尺寸 / 字号 / 行高 / 视口系数全部取自 `widget/CardStyle.kt`；预览的「外框显示尺寸」与「测量尺寸」拆成两个函数（外框可夹紧、测量必须用桌面真值，修 task-17 A-4）。
 5. **依赖瘦身**：移除 `androidx.glance:glance-appwidget` 与 `androidx.compose.runtime` —— 运行时一直走 RemoteViews，全仓已无 Glance / Compose 导入。
 
-## 四之十五、v1.3.0（versionCode 4）
+
+#### 四之十五、v1.3.0（versionCode 4）
 
 1. **小组件跟随系统深浅色**：新增 `widget/WidgetPalette.kt` 作为卡片取色的唯一入口 —— 优先级是「用户自定义色 > `values` / `values-night` 令牌色 > 可选壁纸底色」。桌面渲染、列表项（`TodoWidgetService`）与 App 内预览三处共用，不再各自去读 `config.textColor`。
 2. **Android 12+ 壁纸取色**：用 `WallpaperManager.getWallpaperColors(FLAG_SYSTEM)` 的主色，按 `WALLPAPER_TINT_RATIO = 0.18` 掺进底色，只动底色不动文字；掺完做一次亮度差校验（小于 0.30 就放弃壁纸色）。取不到壁纸色（低版本 / 壁纸色为空 / ROM 不给）时静默回落到令牌色。不引入 Material You 依赖。
@@ -339,7 +439,8 @@ Android Studio 路线：**Open** 选项目根目录 → Sync → Run。仓库没
 4. **切深浅色即时生效**：`LightTodoApp` 在 `onCreate` 注册 `ACTION_CONFIGURATION_CHANGED`（manifest 静态注册从 API 26 起收不到这条广播，`AppWidgetProvider.onUpdate` 也不保证被调用），收到后 `WidgetUpdater.updateAll`。注册失败只记一条日志，不阻塞其它功能。
 5. 版本号 `versionCode 4` / `versionName "1.3.0"`。
 
-## 四之十六、v1.3.1（versionCode 5）
+
+#### 四之十六、v1.3.1（versionCode 5）
 
 修 v1.3.0 在真机上暴露的桌面卡片问题，全在 `widget/` 下，不动数据层：
 
@@ -349,13 +450,15 @@ Android Studio 路线：**Open** 选项目根目录 → Sync → Run。仓库没
 4. **真机复验**（CPH2747 / ColorOS 16，cell 336×157dp、density 3.5）：清空视口记忆后冷启动 → 先按 0 下发、300ms 后重发（日志 `bake left=433 right=426`），右栏 4 条整行；把卡片拉大到 388×295dp 时右栏排 7 条、缩回 157dp 后回到 4 条，往返都即时生效。
 5. 版本号 `versionCode 5` / `versionName "1.3.1"`。
 
-## 四之十七、v1.3.2（versionCode 6）
+
+#### 四之十七、v1.3.2（versionCode 6）
 
 1. **跨天自动刷新**：卡片上的「今天 19:50 / 明天 08:00 / 已过期」是相对当前时刻算出来的字符串，而系统只在尺寸变化、数据变化、深浅色切换时才叫醒小组件 —— App 不开，第二天早上卡片挂的还是昨天的「今天」。新增 `widget/DailyRefresh.kt`：AlarmManager 一次性闹钟排在**本地零点后 5 分**，响完做三件事（重画所有卡片、重排提醒、排下一天）。用 `setWindow(..., 15 分钟)` 而不是精确闹钟：窗口 ≥ 10 分钟不需要 `SCHEDULE_EXACT_ALARM`，跨天文案差十几分钟对用户没影响。不引 WorkManager（v1.2.0 的依赖瘦身结论不变）。三个入口都会排一次（`LightTodoApp.onCreate`、`BootReceiver` 的开机/改时间/改时区/覆盖安装、闹钟自己），重复排只会覆盖同一个 PendingIntent，不会堆闹钟。
 2. **逾期标红**：`ReminderSchedule.isExpired()` 判定「指定某一天」的提醒是否已过点且未完成 —— 一次性提醒会自动滚到次日、每周重复的本来就会再来，这两种标红只会天天红，反而看不出真问题。命中时行尾摘要（`已过期` 或 `提前10分·已过期`）由次要色改成 `text_danger`（浅色 #FF3B30 / 深色 #FF453A）；`WidgetColors` 增加 `overdue` 字段，桌面渲染与外观页预览共用同一判据。
 3. 版本号 `versionCode 6` / `versionName "1.3.2"`。
 
-## 四之十八、v1.3.3：存储层换 Room
+
+#### 四之十八、v1.3.3：存储层换 Room
 
 - 待办从「SharedPreferences + 手写 JSON」搬到 Room（SQLite）：新增 `data/TodoEntity.kt`、`data/TodoDao.kt`、`data/TodoDatabase.kt`；`TodoRepository` 的公开 API 一行没改，桌面小组件、首页、详情页、提醒调度都不用动。
 - 表 `todos` 主键 `(listId, id)` —— 一张桌面卡片 = 一个列表；提醒摊平成一组可空列，全部为 null 表示这条没有提醒。另有 `meta` 表存 `next_todo_id`。
@@ -366,7 +469,8 @@ Android Studio 路线：**Open** 选项目根目录 → Sync → Run。仓库没
 - 验证据真机：升级安装后旧数据 9 条完整迁移（`todos` 表 `listId=29` 9 行，`ONCE`/`DATE` 提醒保留）；新增一条拿到 id 902、计数器写 902；滑动删除后回到 9 行且计数器不回退；桌面卡片渲染与迁移前逐行一致。
 
 
-## 四之十九、关于「可滚动列表」的实测结论（无代码改动）
+
+#### 四之十九、关于「可滚动列表」的实测结论（无代码改动）
 
 一直挂在「七、下一步」第 3 条上的「可滚动列表」，核实下来是**早就有、只是没人验证过**：
 
@@ -375,7 +479,8 @@ Android Studio 路线：**Open** 选项目根目录 → Sync → Run。仓库没
 - 因此这一条不需要新代码：截断只发生在**行内文字**（`setMaxLines` + 省略号）与**视口对齐整行**，不会丢弃待办。
 - 另外两项：「多清单」按取舍表不做（一张卡片 = 一个清单）；「条目点击进详情」现有三种落点（圆圈=勾选、文字=该条的编辑页、整行其余=新建），点卡片标题进卡片页。
 
-## 四之二十、首页卡片行的预览（分栏 + 跟随卡片设置）
+
+#### 四之二十、首页卡片行的预览（分栏 + 跟随卡片设置）
 
 首页的卡片行最早不管经典还是双栏，预览都是「单列、最多两条未完成」：勾掉的条目从列表页消失，顺序也和卡片里的排序开关无关。现在改成：单列最多三条、双栏左右两栏各最多三条，并且**完全跟随卡片自己的设置** —— 是否显示已完成、已完成是否沉底、排序方向。双栏卡片在桌面上是左右两栏，列表页却把它们按一条竖线堆下来 —— 同一张卡在 App 里和桌面上长得不一样，用户在列表页看不出某条待办到底在哪一栏，点进去之前只能猜。改动只在 `MainActivity.buildRow` 的预览段，桌面渲染、外观页预览、数据层都没动：
 
@@ -388,7 +493,8 @@ Android Studio 路线：**Open** 选项目根目录 → Sync → Run。仓库没
 7. **底部合计一行**：`还有 N 项` 仍是一条，N = **当前可见条目数** − 预览已展示数：关掉「显示已完成」后，已完成条目既不出现在预览里、也不计入 N。不按栏各算一条，避免同一张卡出现两行提示。第一行的「9 项 · 8 项未完成」保持卡片事实口径（全部条目 / 全部未完成），不随显示设置变化。
 8. **取舍：不做像素级还原**。这一行只回答「哪条在哪栏、还剩几条」，不按桌面上报的真值像素测量折行与行数 —— 那是外观页预览（`WidgetSettingsActivity.buildPreviewCard`）的职责，那里才需要知道卡片实际多高、每栏排得下几行。
 
-## 四之二十一、详情页交互修复：点圆圈、点铃铛（v1.3.3 后续）
+
+#### 四之二十一、详情页交互修复：点圆圈、点铃铛（v1.3.3 后续）
 
 三个问题的根因都在行内点击落点，不在数据层：
 
@@ -412,7 +518,8 @@ bash tools/test_row_logic.sh   # 16 条断言，全 PASS 才算过
 
 真机 CPH2747 实测：点圆圈 → 完成并沉底、铃铛消失；再点 → 回到未完成并排到最前、铃铛复现；点铃铛 → 进提醒页（标题「提醒」、今天 08:00）；无提醒行点原铃铛位置落在正文/行空白上（正文进编辑、行空白切完成）；logcat 无异常。
 
-## 四之二十二、卡片背景页联动：跟壁纸就收起色块，选色就关壁纸（v1.3.3 后续）
+
+#### 四之二十二、卡片背景页联动：跟壁纸就收起色块，选色就关壁纸（v1.3.3 后续）
 
 「卡片背景」页原本三块各干各的：跟壁纸的开关、色块、背景透明度。于是留下两个哑状态 —— 跟壁纸亮着时点色块没反应，透明度拉了没变化。现在按取色链路的顺序收口：
 
@@ -423,11 +530,12 @@ bash tools/test_row_logic.sh   # 16 条断言，全 PASS 才算过
 - **关「跟随系统深浅色」时同时关掉壁纸取色**（外观页开关，同一次 `copy` 里写 `useWallpaperColor = false`）：壁纸色是掺在令牌底色上的最后一层，`WidgetPalette.resolve` 在 `useSystemColors == false` 时直接返回自定义色，壁纸色没有落点。不一起关的话，「卡片背景」页会停在「壁纸开关灰着却仍是开 + 色块行还收着」的死状态 —— 那一页既看不到色块也没法选色。进页时也会做一次同样的归一化，兜住老配置。
 - 系统动画缩放为 0（`IosMotion.duration` 返回 0）时直接落终态，不留半截高度。
 
-## 四之二十三、提醒链路的真机复验与源码审计（v1.3.3 后续）
+
+#### 四之二十三、提醒链路的真机复验与源码审计（v1.3.3 后续）
 
 2026-12-02 在 CPH2747（ColorOS / Android 16，versionCode 7）上按 `docs/reminder_devicetest_plan.md` 对 T1–T7 做了真机复验，并对 `reminder/`、`data/` 做了只读源码审计。完整证据：`tools/ev_t1/RESULTS.md`（结论表）、`tools/ev_t1/rv/`（原始 dump / logcat / DB 快照）、`tools/src_audit.md`（逐行审计 + R1–R12 风险表）。
 
-### 1. 结论表
+##### 1. 结论表
 
 | 用例 | 结论 | 要点 |
 | --- | --- | --- |
@@ -439,7 +547,7 @@ bash tools/test_row_logic.sh   # 16 条断言，全 PASS 才算过
 | T6 进程被杀 | 闹钟跨进程死亡存活 **通过** / 「触发时进程是死的」**未覆盖** | 两次 `run-as kill -9` 后 REMINDER 闹钟仍在册；但进程在 20–44 ms 内被机主侧拉起，死亡前提维持不住 |
 | T7 时间/时区/重装 | **未执行** | 窗口内设备被外部覆盖安装 ≥5 次（07:46:01 / 07:59:54 / 08:03:33 / 08:17:12 / 08:37:41），`install -r` 无法作为受控输入 |
 
-### 2. 必须修的一处：ONCE 到点被顺延到次日
+##### 2. 必须修的一处：ONCE 到点被顺延到次日
 
 复验确认 T1 的「触发后单次闹钟不再重复登记」不成立：一条 ONCE 提醒响过之后会**自动顺延到第二天同一时刻**，提醒开关保持开启，用户不碰它也永远不会关。因果链在源码里是闭合的：
 
@@ -454,7 +562,7 @@ bash tools/test_row_logic.sh   # 16 条断言，全 PASS 才算过
 
 同源的放大版：ONCE 且 `advanceMinutes > 0`、`advanceAlsoOnTime=false` 时，准点那条闹钟在 `ReminderScheduler.kt:73` 根本不会登记，提前那条响完又滚到次日，表现为**连响两天**。
 
-### 3. 另一处语义陷阱：`force-stop` 会把闹钟全清光
+##### 3. 另一处语义陷阱：`force-stop` 会把闹钟全清光
 
 `am force-stop` 会经 `AlarmManagerService.removeForStoppedUid()` 清掉该 uid 的**全部**闹钟（含 stage=2 的 snooze），而 `run-as kill -9` 不会。因此：
 
@@ -462,13 +570,13 @@ bash tools/test_row_logic.sh   # 16 条断言，全 PASS 才算过
 - 任何一次 commit（勾选完成、改提醒、撤销）都会走 `sync → cancelAlarms`，而 `ReminderScheduler.kt:130-160` 的 `cancelAlarms` 遍历 stage 0/1/2 用同一 data URI 取消，所以**snooze 闹钟会被顺带取消**；
 - 复验脚本 `tools/ev_t1/t_pushback.sh` 自带 force-stop（这是改库前的必要动作），这也解释了为什么「布防后闹钟没到点就消失」不能判成 App 的 bug。
 
-### 4. 未授权精确闹钟时，窗口长度是动态的
+##### 4. 未授权精确闹钟时，窗口长度是动态的
 
 App 未拿到 `SCHEDULE_EXACT_ALARM`（`canScheduleExact()=false`，`dumpsys alarm` 的 `exactAllowReason=policy_permission`）时走 `setAndAllowWhileIdle`，同一 App、同一权限状态下实测到的 `windowLength` 各不相同：**+19s / +1m4s / +1m16s / +6m34s / +32m / +1h** 都出现过，`maxWhenElapsed` 也随之变化。闹钟仍会到点触发（T1 在裁剪窗口内 44.6 s 后派发、T3 在窗口内准时出通知），但「到点」在小米/OPPO 这类机型上只能按 `origWhen + window` 区间理解，验收时不能拿「秒级准时」当硬指标。
 
 配套核对：`origWhen` 与 DB 的 `reminderNextTriggerAt` 始终一致，说明「登记时刻」这一层没问题，抖动全部来自系统的派发窗口。
 
-### 5. 顺带修掉的数据事故（与提醒无关，但必须记）
+##### 5. 顺带修掉的数据事故（与提醒无关，但必须记）
 
 复验期间发现设备上的 `light_todo.db` 变成空库（todos 0 行、`meta.next_todo_id=1`），根因和恢复过程：
 
@@ -477,7 +585,7 @@ App 未拿到 `SCHEDULE_EXACT_ALARM`（`canScheduleExact()=false`，`dumpsys ala
 - 恢复：用掉线前的 00:19:42 快照（`tools/ev_t1/db_base_001942/light_todo.db` + 416152 B 的 `-wal`，`journal_mode=wal`）`VACUUM INTO` 出干净单文件 → `tools/ev_t1/restore/light_todo.db`，再推回设备；回读 `todos=30` 行（listId=29 共 9 行）、`meta.next_todo_id=902`、`room_master_table=(42,'ffcce433b3ee3b0635a246cdf0961f11')`，md5 `474cf4c02f8fb11db9fd715fb88cabe8`。推回后广播一次刷新，logcat 出现 `LightTodo: render id=29 n=9 done=2`、`LightTodoFit: id=29 col=1 n=7 fit=4`，桌面卡片恢复 9 条（左 2 右 7）。
 - 教训：读设备库要把 `light_todo.db`、`-wal`、`-shm` **三件套**一起拉（本次最初误把 60 B 的 `-shm` 当主库，才误判成「表在、0 行」）。
 
-### 6. 未覆盖项（如实记录）
+##### 6. 未覆盖项（如实记录）
 
 1. T2 的「10 分钟后重发」—— 外部覆盖安装于设备 08:17:13 杀进程并清掉 snooze 闹钟（`tools/ev_t1/rv/T2B/33_exit.txt`、`20b_alarm_end.txt`）。
 2. T4 的「到点弹通知」—— 窗口内我方 08:41:30 有一次 force-stop，08:43 到点时进程状态不确定（`14_t4_after_notif_rows.txt` 为空）。
@@ -485,18 +593,19 @@ App 未拿到 `SCHEDULE_EXACT_ALARM`（`canScheduleExact()=false`，`dumpsys ala
 4. T6 的「触发时进程处于死亡态」—— 机主反复拉起进程（20–44 ms 内）。
 5. T7 的 `install -r` 重排、`reboot`、`TIME_SET/TIMEZONE` —— 外部安装不可控 + 时间预算耗尽。
 
-### 7. 可直接复用的工具
+##### 7. 可直接复用的工具
 
 `tools/ev_t1/rv/` 下：`x_guard.py`（库结构校验：≥30 行 / listId=29 ≥9 行 / 测试行存在 / id 计数不倒退）、`x_arm.sh`（拉库→校验→改库→推库→校验→广播重排→快照）、`x_push.sh`、`x_t5c.sh`（撤销差分）、`x_t34fire.sh`（真实到点）、`x_wait.sh`、`x_revoke.py`。`tools/src_audit.md` 第 5 节的 R1–R12 风险表可直接当回归清单用。
-## 四之二十四、提醒送达方式：通知栏 / 流体云 / 两者都有（v1.3.4）
+
+#### 四之二十四、提醒送达方式：通知栏 / 流体云 / 两者都有（v1.3.4）
 
 现象（2026-12-02）：设了 12:12 的提醒，到点只有状态栏的流体云胶囊、通知栏里没有这条通知；同一条 ONCE 提醒响过之后还自动跳到了「明天 12:12」。
 
-### 1. 根因：实时活动那条通知不进通知栏
+##### 1. 根因：实时活动那条通知不进通知栏
 
 CPH2747 / ColorOS 16（sdk_full=36.0）实测：通知带上 extras `android.requestPromotedOngoing=true` 被提升成实时活动（`FLAG_PROMOTED_ONGOING`）之后，systemui 只在状态栏画 LiveAlert 胶囊，**不再往通知栏落条目**。旧实现是「能上岛就只发上岛那一条」，于是「只有流体云、没有通知」——不是权限问题，是二选一的逻辑本身。
 
-### 2. 改法
+##### 2. 改法
 
 - `data/Reminder.kt`：新增 `enum class DeliveryType { NOTIFICATION, ISLAND, BOTH }`，字段 `delivery`（JSON 键 `delivery`，缺省 `BOTH`）。
 - `reminder/ReminderNotifier.kt`：`notify(...)` 增加 `delivery`。`BOTH` 发两条——通知栏一条（`buildCompat`，正常发声）＋实时活动一条（`buildPromoted`，走静默渠道 `todo_reminder_silent` 所以不发声），两条 tag 分开（`lt_reminder_<listId>_<todoId>` 与 `..._island`），互不覆盖；`cancel()` 两条都撤。
@@ -504,11 +613,11 @@ CPH2747 / ColorOS 16（sdk_full=36.0）实测：通知带上 extras `android.req
 - `ReminderSettingsActivity` + `activity_reminder_settings.xml`：新增「提醒方式」小节（三行 iOS 勾选行，默认「两者都有」）；系统不允许实时活动时下面显示一行说明。
 - `data/TodoEntity.kt` 新增 `reminderDelivery` 列；`data/TodoDatabase.kt` v1→2 + `MIGRATION_1_2`：`ALTER TABLE todos ADD COLUMN reminderDelivery TEXT`，老数据读出按 `BOTH` 补齐。
 
-### 3. ONCE 顺延修复（对应四之二十三 §2）
+##### 3. ONCE 顺延修复（对应四之二十三 §2）
 
 `ReminderReceiver.advanceNext` 改为 `val next = if (reminder.repeat == RepeatType.ONCE) null else ReminderSchedule.nextTrigger(reminder, base)`：ONCE 响过即 `enabled=false` 关闭提醒，不再滚到明天。`nextTrigger` 本身未动（另外 3 个调用点依赖「过点滚到明天」预填下次时刻）。
 
-### 4. 验收
+##### 4. 验收
 
 | 项 | 做法 | 结果（CPH2747 / ColorOS 16，2026-12-02 实测） |
 | --- | --- | --- |
@@ -521,13 +630,14 @@ CPH2747 / ColorOS 16（sdk_full=36.0）实测：通知带上 extras `android.req
 
 **已知限制（不是本次改动引入）**：本机没有授予「精确闹钟」，`dumpsys alarm` 里提醒的 `window` 实测 +2m13s515ms / +3m35s30ms，到点会晚 0–3.5 分钟。要准点必须去系统设置允许本应用的「闹钟和提醒」——提醒设置页在未授权时本来就会引导。
 
-## 四之二十五、卡片行的铃铛三态：蓝 / 红 / 灰（v1.3.5）
 
-### 1. 现象与诉求
+#### 四之二十五、卡片行的铃铛三态：蓝 / 红 / 灰（v1.3.5）
+
+##### 1. 现象与诉求
 
 卡片详情页原来只要「有提醒」就画一颗品牌蓝铃铛（`R.drawable.ic_alarm_on`），颜色和时间无关。诉求：离提醒 15 分钟变红、过了变灰。
 
-### 2. 判定（`reminder/ReminderTone.kt`）
+##### 2. 判定（`reminder/ReminderTone.kt`）
 
 新增 `enum class AlarmTone { NONE, ACTIVE, SOON, PAST }` 与 `object ReminderTone.of(reminder, done, now)`：
 
@@ -538,11 +648,11 @@ CPH2747 / ColorOS 16（sdk_full=36.0）实测：通知带上 extras `android.req
 
 配色：`brand` 蓝 / `text_danger` 红 / `text_secondary` 灰。向量图里写死了品牌色，运行时要改色只能靠 `ImageView.imageTintList`（tint 用 SRC_IN 整块替换，描边和填充一起变色）。
 
-### 3. 时间流逝怎么刷新
+##### 3. 时间流逝怎么刷新
 
 颜色只跟「现在」有关，`TodoItem` 本身没变，`DiffUtil` 不会触发重绑。所以页面在 `onResume` 起一个 20 秒的 `alarmTicker`，只重画可见行的铃铛，`onPause` 移除；`bindRow` 与它共用 `TodoAdapter.applyAlarmVisual`，没有第二条绘制路径。
 
-### 4. 验收（CPH2747 / ColorOS 16，2026-12-02 实测）
+##### 4. 验收（CPH2747 / ColorOS 16，2026-12-02 实测）
 
 | 项 | 做法 | 结果 |
 | --- | --- | --- |
@@ -553,13 +663,14 @@ CPH2747 / ColorOS 16（sdk_full=36.0）实测：通知带上 extras `android.req
 
 **关于 20 秒 ticker**：上面四种状态都是「进页面那一刻」实测的；「停在页面上不动、到点后红变灰」这一步没能在真机上抓到截图（测试机当时锁屏，卡片页被切到后台，ticker 按设计在 `onPause` 移除）。代码路径与 `bindRow` 共用同一个 `applyAlarmVisual`，回到前台时 `onResume` 会立即再算一次，所以不会停在过期颜色上。
 
-## 四之二十六、桌面卡片：行尾铃铛图标 + 点它直奔提醒页（v1.3.6）
 
-### 1. 起因
+#### 四之二十六、桌面卡片：行尾铃铛图标 + 点它直奔提醒页（v1.3.6）
+
+##### 1. 起因
 
 卡片行尾原来写的是提醒时间文字（`ReminderSchedule.summary`，形如「明天 08:01」），字号跟正文一样大，很占地方。改成和卡片详情页一致的铃铛图标：蓝色＝离响铃还有 15 分钟以上、红色＝15 分钟内、灰色＝已过期；点这一小块直接进这条待办的提醒页（不再走整行的「编辑标题」）。
 
-### 2. 改法
+##### 2. 改法
 
 - **图标位图**：新增 `app/src/main/java/com/lighttodo/app/widget/AlarmMark.kt`。RemoteViews 只有 `setImageViewBitmap`，拿不到 View 去 `setTint`，所以用 `drawable/ic_alarm_on` 的 mutate + setTint 直接画进 ARGB_8888 位图；按 `sizePx|color|densityDpi` 缓存（超 16 张清空），与 `CircleMark` 同一套路。
 - **颜色同源**：`WidgetColors` 增加第五个颜色 `brand`（`WidgetPalette` 的自定义配色分支与令牌分支都填 `R.color.brand`，注释写明它只给普通状态的铃铛用，不参与标题/圆圈着色）。`TodoWidgetService.alarmBitmap(tone, colors)` 按 `AlarmTone` 取色：SOON→`overdue`、PAST→`done`、其余→`brand`；判定仍是详情页那一个 `ReminderTone.of(item.reminder, item.done)`，不存第二套逻辑。
@@ -569,7 +680,7 @@ CPH2747 / ColorOS 16（sdk_full=36.0）实测：通知带上 extras `android.req
 - **点击落点**：`getViewAt` 里 `setOnClickFillInIntent(R.id.alarm, fillIn("reminder", item.id, item.column))`；`TodoWidgetReceiver` 的 ACTION_ITEM 增加 `"reminder"` 分支，`startCardStack` 直接拉起 `ReminderSettingsActivity` 并带上 `EXTRA_LIST_ID` / `EXTRA_TODO_ID`。
 - **应用内外观预览**：`WidgetSettingsActivity` 的 `PreviewRow` 从 `(title, done, alarmText, overdue)` 改成 `(title, done, tone)`，行尾同样用 ImageView + `AlarmMark.bitmap` 画，`previewAlarmFits()` 改用图标宽做预算——「外观」页看到的与桌面上一致。
 
-### 3. 真机状态（CPH2747 / ColorOS 16，2026-12-02）
+##### 3. 真机状态（CPH2747 / ColorOS 16，2026-12-02）
 
 | 项 | 结果 |
 | --- | --- |
@@ -578,21 +689,18 @@ CPH2747 / ColorOS 16（sdk_full=36.0）实测：通知带上 extras `android.req
 | 桌面卡片右栏 | 升级后出现「圆圈与铃铛位置互换」的错位 —— **未通过，见第 4 节** |
 | 点铃铛进提醒页 | 桌面卡片在排查中被移除，未复验 —— 待验 |
 
-### 4. 右栏错位的排查结论
+##### 4. 右栏错位的排查结论
 
 同一张卡片，长按进入编辑态时右栏渲染是对的、应用内预览也是对的、`aapt2 dump xmltree` 确认 APK 里 `widget_row.xml` 的子 View 顺序是 `circle → label → alarm`；全项目没有 RTL/`layoutDirection` 代码，两个 ListView 用的是同一个 RemoteViews 布局、同一段 `getViewAt`。最省事的解释是 ColorOS 桌面复用了升级前的行视图（`RemoteViews.reapply` 在同一 layoutId 下不会重新 inflate，旧视图树里 id 与新布局错位）；重启桌面、打开 App 触发重绘都没能把它换掉。
 
 处置：桌面上那张卡片删掉重新添加即可（列表行是 launcher 自己 inflate 的，只有新建 host view 才会用新布局）。代码这边不需要为此改动。
 
 
-## 截图
 
-> 下面两组截图取自 v1.1.0：**液态玻璃已删除**，第二组只作历史对照。
+### 历史踩坑（留档）
 
-| 首页（含类型标签） | 外观页（双栏预览） |
-| --- | --- |
-| ![首页](docs/screenshots/app-home.png) | ![外观](docs/screenshots/appearance-preview.png) |
-
-| 桌面双栏卡片（液态玻璃） | 经典卡片玻璃底细节 |
-| --- | --- |
-| ![双栏玻璃](docs/screenshots/dual-glass.png) | ![玻璃细节](docs/screenshots/glass-card.png) |
+- 小组件基于 RemoteViews，不是 Glance / Compose；v1.2.0 起已彻底移除 Glance 依赖。
+- 点击动作类在 release 开启 R8 后会被裁剪，proguard-rules.pro 里保留了对应规则。
+- 给包着 AdapterView 的容器设 setOnClickPendingIntent 会让整份 RemoteViews 的点击失效，空白区入口要交给叶子控件。
+- 部分 View 方法没有 @RemotableViewMethod，RemoteViews 只能反射调用；写错会让整份布局显示「载入窗口小部件时出现问题」。
+- AGP 的 validateSigningDebug 会写 %USERPROFILE%\.android\debug.keystore.lock，沙箱或受限环境需要该路径可写。
