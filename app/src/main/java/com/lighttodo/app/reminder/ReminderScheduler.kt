@@ -73,6 +73,12 @@ object ReminderScheduler {
         if (advanceMinutes <= 0 || reminder.advanceAlsoOnTime) {
             setAlarm(context, listId, item.id, ReminderReceiver.STAGE_ON_TIME, triggerAt)
         }
+        // 铃铛变红的那一刻（实际响铃前 15 分钟）：只用来刷新卡片与详情页，不发通知。
+        // 不登记它的话，界面上「15 分钟内变红」只有打开 App 时才会重算，盯桌面永远不变。
+        val soonAt = ReminderSchedule.alarmAt(triggerAt, advanceMinutes) - ReminderTone.SOON_WINDOW_MS
+        if (soonAt > now) {
+            setAlarm(context, listId, item.id, ReminderReceiver.STAGE_SOON, soonAt)
+        }
     }
 
     /** 取消某条待办的全部闹钟与通知。 */
@@ -133,7 +139,8 @@ object ReminderScheduler {
             for (stage in intArrayOf(
                 ReminderReceiver.STAGE_ON_TIME,
                 ReminderReceiver.STAGE_ADVANCE,
-                ReminderReceiver.STAGE_SNOOZE
+                ReminderReceiver.STAGE_SNOOZE,
+                ReminderReceiver.STAGE_SOON
             )) {
                 val pending = pendingIntent(context, listId, todoId, stage, 0L)
                 runCatching { manager.cancel(pending) }

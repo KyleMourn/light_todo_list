@@ -30,8 +30,7 @@
                 android:background="@drawable/bg_control_plain"
                 android:gravity="center"
                 android:text="@string/action_back"
-                android:textColor="@color/brand"
-                android:textSize="@dimen/text_title2" />
+                style="@style/Text.NavAction" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -40,9 +39,7 @@
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="@string/rem_title"
-                android:textColor="@color/text_primary"
-                android:textSize="@dimen/text_headline"
-                android:textStyle="bold" />
+                style="@style/Text.NavTitle" />
         </FrameLayout>
 
         <TextView
@@ -53,8 +50,7 @@
             android:maxLines="1"
             android:paddingTop="@dimen/space_2"
             android:paddingBottom="@dimen/space_12"
-            android:textColor="@color/text_secondary"
-            android:textSize="@dimen/text_footnote" />
+            style="@style/Text.Footnote" />
 
         <!-- 实时预览：ReminderSchedule.summary(reminder) -->
         <TextView
@@ -69,7 +65,7 @@
             android:paddingBottom="@dimen/card_padding_v"
             android:text="@string/rem_preview_off"
             android:textColor="@color/brand"
-            android:textSize="@dimen/text_body" />
+            style="@style/Text.Body" />
 
         <!-- 总开关 -->
         <LinearLayout
@@ -142,26 +138,159 @@
                     android:textSize="@dimen/text_body" />
             </LinearLayout>
 
-            <!-- 重复方式 -->
+            <!-- 提醒方式：决定这条提醒发到哪儿（通知栏 / 实时活动即流体云 / 两者都有）。
+                 与「重复方式」同一套 iOS 勾选行，选中态由 Kotlin 的 paintDeliveryRows() 切换。 -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/card_padding_h"
+                android:layout_marginTop="@dimen/space_28"
+                android:layout_marginBottom="@dimen/space_8"
+                android:text="@string/rem_delivery_label"
+                style="@style/Text.SectionHeader" />
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_12"
                 android:background="@drawable/bg_card"
                 android:orientation="vertical"
-                android:paddingStart="@dimen/card_padding_h"
-                android:paddingTop="@dimen/card_padding_v"
-                android:paddingEnd="@dimen/card_padding_h"
                 android:paddingBottom="@dimen/card_padding_v">
 
-                <TextView
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/rem_repeat_label"
-                    android:textSize="@dimen/text_caption"
-                    android:letterSpacing="0.06"
-                    android:fontFamily="sans-serif-medium"
-                    android:textColor="@color/text_secondary" />
+                    android:layout_marginTop="@dimen/space_2"
+                    android:orientation="vertical">
+
+                <LinearLayout
+                    android:id="@+id/rem_delivery_notification"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_check_row"
+                    android:gravity="center_vertical"
+                    android:minHeight="@dimen/touch_min"
+                    android:orientation="horizontal"
+                    android:paddingStart="@dimen/card_padding_h"
+                    android:paddingEnd="@dimen/card_padding_h">
+
+                    <TextView
+                        android:id="@+id/rem_delivery_notification_label"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/rem_delivery_notification"
+                        android:textColor="@color/text_primary"
+                        android:textSize="@dimen/text_body" />
+
+                    <TextView
+                        android:id="@+id/rem_delivery_notification_check"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/check_mark"
+                        android:textColor="@color/brand"
+                        android:textSize="@dimen/text_body"
+                        android:visibility="gone" />
+                </LinearLayout>
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/hairline"
+                    android:layout_marginStart="@dimen/card_padding_h"
+                    android:background="@color/divider" />
+                <LinearLayout
+                    android:id="@+id/rem_delivery_island"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_check_row"
+                    android:gravity="center_vertical"
+                    android:minHeight="@dimen/touch_min"
+                    android:orientation="horizontal"
+                    android:paddingStart="@dimen/card_padding_h"
+                    android:paddingEnd="@dimen/card_padding_h">
+
+                    <TextView
+                        android:id="@+id/rem_delivery_island_label"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/rem_delivery_island"
+                        android:textColor="@color/text_primary"
+                        android:textSize="@dimen/text_body" />
+
+                    <TextView
+                        android:id="@+id/rem_delivery_island_check"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/check_mark"
+                        android:textColor="@color/brand"
+                        android:textSize="@dimen/text_body"
+                        android:visibility="gone" />
+                </LinearLayout>
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/hairline"
+                    android:layout_marginStart="@dimen/card_padding_h"
+                    android:background="@color/divider" />
+                <LinearLayout
+                    android:id="@+id/rem_delivery_both"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_check_row"
+                    android:gravity="center_vertical"
+                    android:minHeight="@dimen/touch_min"
+                    android:orientation="horizontal"
+                    android:paddingStart="@dimen/card_padding_h"
+                    android:paddingEnd="@dimen/card_padding_h">
+
+                    <TextView
+                        android:id="@+id/rem_delivery_both_label"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/rem_delivery_both"
+                        android:textColor="@color/text_primary"
+                        android:textSize="@dimen/text_body" />
+
+                    <TextView
+                        android:id="@+id/rem_delivery_both_check"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/check_mark"
+                        android:textColor="@color/brand"
+                        android:textSize="@dimen/text_body"
+                        android:visibility="gone" />
+                </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/rem_delivery_hint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/card_padding_h"
+                android:layout_marginTop="@dimen/space_8"
+                android:layout_marginEnd="@dimen/card_padding_h"
+                android:text="@string/rem_delivery_hint"
+                android:visibility="gone"
+                style="@style/Text.Footnote" />
+
+            <!-- 重复方式：小节标题在卡片外（spec §1），左边 32dp = 页面 16 + 卡内 16。
+                 卡片自身不再留左右内边距：勾选行要满宽（iOS 选中蓝色底铺满整张卡），
+                 行内文字由行自己的 card_padding_h 对齐到 32dp。 -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/card_padding_h"
+                android:layout_marginTop="@dimen/space_28"
+                android:layout_marginBottom="@dimen/space_8"
+                android:text="@string/rem_repeat_label"
+                style="@style/Text.SectionHeader" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:paddingBottom="@dimen/card_padding_v">
 
                 <!-- 重复方式：iOS 勾选行（选中整行淡蓝底 + 蓝字 + 蓝色对勾，未选只留按压反馈）。
                      行由 Kotlin 的 paintRepeatRows() 切换，XML 里给的是未选中默认态。 -->
@@ -286,6 +415,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_4"
                     android:orientation="vertical"
+                    android:paddingStart="@dimen/card_padding_h"
+                    android:paddingEnd="@dimen/card_padding_h"
                     android:visibility="gone">
 
                     <LinearLayout
@@ -397,6 +528,8 @@
                     android:layout_marginTop="@dimen/space_8"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
+                    android:paddingStart="@dimen/card_padding_h"
+                    android:paddingEnd="@dimen/card_padding_h"
                     android:visibility="gone">
 
                     <TextView

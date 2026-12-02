@@ -12,6 +12,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import com.lighttodo.app.EditTodoActivity
 import com.lighttodo.app.R
+import com.lighttodo.app.data.DeliveryType
 import com.lighttodo.app.util.AppLog
 
 /**
@@ -23,6 +24,14 @@ import com.lighttodo.app.util.AppLog
 object ReminderNotifier {
 
     const val CHANNEL_ID = "todo_reminder"
+
+    /**
+     * 静默渠道：只给「两者都有」时上岛的那条用。
+     * API 26+ 之后声音/振动挂在渠道上（Notification.Builder 没有 setSilent），
+     * 要做到「两次展示、只响一次」必须换一个不出声的渠道；重要性仍是 HIGH，
+     * 因为 IMPORTANCE_MIN 的渠道会让通知失去上岛资格。
+     */
+    private const val CHANNEL_ID_SILENT = "todo_reminder_silent"
 
     private const val TAG = "LightTodoReminder"
     private const val TITLE = "轻待办 · 提醒"
@@ -47,6 +56,12 @@ object ReminderNotifier {
     private fun tagOf(listId: Int, todoId: Long): String = "lt_reminder_" + listId + "_" + todoId
 
     /**
+     * 实时活动那条单独用一个 tag：和通知栏那条同 tag 的话，后发的会把先发的整条顶掉，
+     * 「两者都有」就退化成只剩一条。
+     */
+    private fun islandTagOf(listId: Int, todoId: Long): String = tagOf(listId, todoId) + "_island"
+
+    /**
      * 提升实时活动的开关（本机 CPH2747 / ColorOS 16 / sdk_full=36.0 实测结论）：
      * 只有 extras 里的 android.requestPromotedOngoing=true 会让系统给这条通知加上
      * FLAG_PROMOTED_ONGOING，并在 systemui 里生成我们包的 LiveAlert（胶囊/流体云）；
@@ -68,6 +83,18 @@ object ReminderNotifier {
             setShowBadge(true)
         }
         manager.createNotificationChannel(channel)
+        // 静默副本：除声音/振动外与主渠道完全一致
+        val silentChannel = NotificationChannel(
+            CHANNEL_ID_SILENT,
+            "待办提醒（静默）",
+            NotificationManager.IMPORTANCE_HIGH
+        ).apply {
+            description = "实时活动用的静默提醒"
+            setSound(null, null)
+            enableVibration(false)
+            setShowBadge(false)
+        }
+        manager.createNotificationChannel(silentChannel)
     }
 
     /**
@@ -81,13 +108,15 @@ object ReminderNotifier {
         title: String,
         isAdvance: Boolean,
         advanceMinutes: Int,
-        at: Long
+        at: Long,
+        delivery: DeliveryType = DeliveryType.BOTH
     ) {
         runCatching {
             ensureChannel(context)
             val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
                 ?: return
             val tag = tagOf(listId, todoId)
+            val islandTag = islandTagOf(listId, todoId)
             val contentIntent = contentIntent(context, listId, todoId)
             val snoozeIntent = actionIntent(
                 context, listId, todoId, ReminderReceiver.ACTION_SNOOZE, "snooze"
@@ -97,21 +126,38 @@ object ReminderNotifier {
             )
 
             val canPromote = Build.VERSION.SDK_INT >= 36 && manager.canPostPromotedNotifications()
-            AppLog.i(TAG, "notify tag=" + tag + " sdk=" + Build.VERSION.SDK_INT + " canPromote=" + canPromote)
-            if (canPromote) {
+            // 该发哪几条：ISLAND 只上岛，NOTIFICATION 只进通知栏，BOTH 两条都发。
+            val wantsIsland = delivery == DeliveryType.ISLAND || delivery == DeliveryType.BOTH
+            val wantsShade = delivery == DeliveryType.NOTIFICATION || delivery == DeliveryType.BOTH
+            AppLog.i(
+                TAG,
+                "notify tag=" + tag + " delivery=" + delivery + " sdk=" + Build.VERSION.SDK_INT +
+                    " canPromote=" + canPromote
+            )
+
+            // 先发实时活动那条；BOTH 时它静默，声音/振动只由通知栏那条出，避免同一次提醒响两遍
+            var islandPosted = false
+            if (wantsIsland && canPromote) {
                 val promoted = runCatching {
                     buildPromoted(
                         context, title, isAdvance, advanceMinutes, at,
-                        contentIntent, snoozeIntent, doneIntent
+                        contentIntent, snoozeIntent, doneIntent,
+                        silent = delivery == DeliveryType.BOTH
                     )
                 }.onFailure { AppLog.w(TAG, "buildPromoted 失败", it) }.getOrNull()
-                val posted = promoted != null && runCatching { manager.notify(tag, NOTIFICATION_ID, promoted) }
+                islandPosted = promoted != null && runCatching {
+                    manager.notify(islandTag, NOTIFICATION_ID, promoted)
+                }
                     .onFailure { AppLog.w(TAG, "promoted notify 失败", it) }
                     .isSuccess
-                if (posted) {
-                    logPromotion(manager, tag)
-                    return
+                if (islandPosted) {
+                    logPromotion(manager, islandTag)
                 }
+            }
+            // 「只上岛」但系统没放行实时活动（或发送失败）时不能一声不响：退化成普通通知
+            val postShade = wantsShade || (wantsIsland && !islandPosted)
+            if (!postShade) {
+                return
             }
             manager.notify(
                 tag,
@@ -128,8 +174,10 @@ object ReminderNotifier {
     fun cancel(context: Context, listId: Int, todoId: Long) {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
             ?: return
-        // 与 [notify] 用同一个 tag：tag 由 (listId, todoId) 直接拼成、不压缩，撤的一定是自己发的那条
+        // 与 [notify] 用同一组 tag：通知栏一条、实时活动一条，两条都要撤，
+        // 否则「提醒关掉了，胶囊还挂在状态栏上」。
         runCatching { manager.cancel(tagOf(listId, todoId), NOTIFICATION_ID) }
+        runCatching { manager.cancel(islandTagOf(listId, todoId), NOTIFICATION_ID) }
     }
 
     private fun buildCompat(
@@ -174,10 +222,12 @@ object ReminderNotifier {
         at: Long,
         contentIntent: PendingIntent,
         snoozeIntent: PendingIntent,
-        doneIntent: PendingIntent
+        doneIntent: PendingIntent,
+        silent: Boolean
     ): Notification {
         val icon = Icon.createWithResource(context, R.drawable.ic_launcher)
-        val builder = Notification.Builder(context, CHANNEL_ID)
+        // 静默那条走静默渠道：声音/振动在渠道上，单条通知改不了
+        val builder = Notification.Builder(context, if (silent) CHANNEL_ID_SILENT else CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_launcher)
             .setContentTitle(TITLE)
             .setContentText(title)

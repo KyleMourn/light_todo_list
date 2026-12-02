@@ -16,6 +16,7 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.LinearLayout
+import com.lighttodo.app.ui.IosBackGesture
 import com.lighttodo.app.ui.IosPicker
 import com.lighttodo.app.ui.IosSwitch
 import com.lighttodo.app.ui.applyIosAnimation
@@ -23,6 +24,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
+import com.lighttodo.app.data.DeliveryType
 import com.lighttodo.app.data.Reminder
 import com.lighttodo.app.data.RepeatType
 import com.lighttodo.app.data.TodoItem
@@ -59,6 +61,7 @@ class ReminderSettingsActivity : ComponentActivity() {
     private var dateEpochDay = LocalDate.now().toEpochDay()
     private var advanceMinutes = 0
     private var advanceAlsoOnTime = false
+    private var delivery = DeliveryType.BOTH
 
     private lateinit var subtitle: TextView
     private lateinit var preview: TextView
@@ -79,6 +82,14 @@ class ReminderSettingsActivity : ComponentActivity() {
     private lateinit var repeatLabels: List<TextView>
     private lateinit var repeatChecks: List<TextView>
 
+    /** 送达方式的三行「行 / 标题 / 对勾」，顺序固定 NOTIFICATION · ISLAND · BOTH。 */
+    private lateinit var deliveryRows: List<LinearLayout>
+    private lateinit var deliveryLabels: List<TextView>
+    private lateinit var deliveryChecks: List<TextView>
+
+    /** 系统没放行实时活动时的一句说明（不可上岛时选中「流体云」只会退化成通知）。 */
+    private lateinit var deliveryHint: TextView
+
     private val weekdayChips = ArrayList<TextView>()
     private val advanceChips = ArrayList<TextView>()
     private val handler = Handler(Looper.getMainLooper())
@@ -91,6 +102,8 @@ class ReminderSettingsActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_reminder_settings)
         Insets.applyVerticalWithIme(findViewById(R.id.content))
+        // 左边缘跟手返回：和卡片详情、外观页同一套手势
+        IosBackGesture.attach(this)
 
         listId = intent.getIntExtra(EXTRA_LIST_ID, 0)
         todoId = intent.getLongExtra(EXTRA_TODO_ID, 0L)
@@ -130,6 +143,19 @@ class ReminderSettingsActivity : ComponentActivity() {
             .map { findViewById(it) }
         repeatChecks = listOf(R.id.rem_repeat_once_check, R.id.rem_repeat_weekly_check, R.id.rem_repeat_date_check)
             .map { findViewById(it) }
+        deliveryRows = listOf(R.id.rem_delivery_notification, R.id.rem_delivery_island, R.id.rem_delivery_both)
+            .map { findViewById(it) }
+        deliveryLabels = listOf(
+            R.id.rem_delivery_notification_label,
+            R.id.rem_delivery_island_label,
+            R.id.rem_delivery_both_label
+        ).map { findViewById(it) }
+        deliveryChecks = listOf(
+            R.id.rem_delivery_notification_check,
+            R.id.rem_delivery_island_check,
+            R.id.rem_delivery_both_check
+        ).map { findViewById(it) }
+        deliveryHint = findViewById(R.id.rem_delivery_hint)
         weekdayBox = findViewById(R.id.rem_weekday_box)
         dateBox = findViewById(R.id.rem_date_box)
         dateValue = findViewById(R.id.rem_date)
@@ -164,6 +190,20 @@ class ReminderSettingsActivity : ComponentActivity() {
             findViewById<View>(id).setOnClickListener {
                 if (suppress || repeat == type) return@setOnClickListener
                 applyRepeat(type)
+            }
+        }
+
+        // 提醒方式：同样没有 RadioGroup，点整行即选中
+        listOf(
+            R.id.rem_delivery_notification to DeliveryType.NOTIFICATION,
+            R.id.rem_delivery_island to DeliveryType.ISLAND,
+            R.id.rem_delivery_both to DeliveryType.BOTH
+        ).forEach { (id, type) ->
+            findViewById<View>(id).setOnClickListener {
+                if (suppress || delivery == type) return@setOnClickListener
+                delivery = type
+                refreshAll()
+                persist()
             }
         }
 
@@ -250,6 +290,7 @@ class ReminderSettingsActivity : ComponentActivity() {
             enabled = false
             advanceMinutes = 0
             advanceAlsoOnTime = false
+            delivery = DeliveryType.BOTH
             weekdays.clear()
             repeat = RepeatType.ONCE
             refreshAll()
@@ -270,6 +311,7 @@ class ReminderSettingsActivity : ComponentActivity() {
             dateEpochDay = today
             advanceMinutes = 0
             advanceAlsoOnTime = false
+            delivery = DeliveryType.BOTH
             return
         }
         enabled = reminder.enabled
@@ -280,6 +322,7 @@ class ReminderSettingsActivity : ComponentActivity() {
         dateEpochDay = reminder.dateEpochDay.coerceAtLeast(today)
         advanceMinutes = reminder.advanceMinutes.coerceIn(0, 1440)
         advanceAlsoOnTime = reminder.advanceAlsoOnTime
+        delivery = reminder.delivery
     }
 
     /** 当前界面状态 -> Reminder（顺带把下次触发时刻算好写进去）。 */
@@ -291,6 +334,7 @@ class ReminderSettingsActivity : ComponentActivity() {
             dateEpochDay = if (repeat == RepeatType.DATE) dateEpochDay else 0L,
             advanceMinutes = if (advanceMinutes > 0) advanceMinutes else 0,
             advanceAlsoOnTime = advanceAlsoOnTime && advanceMinutes > 0,
+            delivery = delivery,
             enabled = true,
             nextTriggerAt = 0L
         )
@@ -316,6 +360,9 @@ class ReminderSettingsActivity : ComponentActivity() {
         timeValue.text = formatTime(timeMinutes)
 
         paintRepeatRows(repeat)
+        paintDeliveryRows(delivery)
+        // 系统没放行实时活动时补一句说明，避免用户选了「流体云」却什么都没看到
+        deliveryHint.visibility = if (canPostPromotedSafely()) View.GONE else View.VISIBLE
         weekdayBox.visibility = if (repeat == RepeatType.WEEKLY) View.VISIBLE else View.GONE
         dateBox.visibility = if (repeat == RepeatType.DATE) View.VISIBLE else View.GONE
 
@@ -365,6 +412,20 @@ class ReminderSettingsActivity : ComponentActivity() {
             row.background = getDrawable(if (on) R.drawable.bg_row_selected else R.drawable.bg_check_row)
             repeatLabels[index].setTextColor(getColor(if (on) R.color.brand else R.color.text_primary))
             repeatChecks[index].visibility = if (on) View.VISIBLE else View.GONE
+        }
+    }
+
+    /**
+     * 送达方式的勾选行：与重复方式同一套样式（选中整行淡蓝底 + 蓝字 + 蓝勾）。
+     * 三行顺序固定 NOTIFICATION · ISLAND · BOTH，必须与 bindViews() 的绑定顺序一致。
+     */
+    private fun paintDeliveryRows(selected: DeliveryType) {
+        val order = listOf(DeliveryType.NOTIFICATION, DeliveryType.ISLAND, DeliveryType.BOTH)
+        deliveryRows.forEachIndexed { index, row ->
+            val on = order[index] == selected
+            row.background = getDrawable(if (on) R.drawable.bg_row_selected else R.drawable.bg_check_row)
+            deliveryLabels[index].setTextColor(getColor(if (on) R.color.brand else R.color.text_primary))
+            deliveryChecks[index].visibility = if (on) View.VISIBLE else View.GONE
         }
     }
 
@@ -525,6 +586,13 @@ class ReminderSettingsActivity : ComponentActivity() {
         val manager = getSystemService(NotificationManager::class.java) ?: return false
         return manager.canPostPromotedNotifications()
     }
+
+    /**
+     * [canPostPromoted] 的版本安全检查：canPostPromotedNotifications 是 API 36 才有的方法，
+     * 低版本直接调用会抛 NoSuchMethodError，所以任何地方调它都得先过 SDK 门槛。
+     */
+    private fun canPostPromotedSafely(): Boolean =
+        Build.VERSION.SDK_INT >= 36 && canPostPromoted()
 
     // ---------- 小工具 ----------
 

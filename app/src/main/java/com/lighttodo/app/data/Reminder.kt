@@ -16,6 +16,25 @@ enum class RepeatType {
 }
 
 /**
+ * 提醒的送达方式。
+ *
+ * 背景（CPH2747 / ColorOS 16 实测）：把通知提升成「实时活动」（流体云 / 灵动胶囊）之后，
+ * 系统只在状态栏画胶囊，不再往通知栏落条目——只发一条上岛通知就等于「只有流体云、
+ * 通知栏什么都没有」。要让两者同时出现必须发两条：一条普通通知进通知栏，
+ * 一条 ongoing 通知上岛（后者静默，避免同一次提醒响两遍）。
+ */
+enum class DeliveryType {
+    /** 只发通知栏通知（普通通知，有声音/振动）。 */
+    NOTIFICATION,
+
+    /** 只上岛（实时活动 / 流体云），通知栏不留条目。 */
+    ISLAND,
+
+    /** 两者都有：通知栏一条发声 + 实时活动一条静默；系统不支持实时活动时自动退化为普通通知。 */
+    BOTH
+}
+
+/**
  * 一条待办上的提醒设置（纯数据，不依赖 Android，可单测）。
  *
  * timeMinutes：一天内的分钟数 0..1439（480 = 08:00）。
@@ -23,10 +42,11 @@ enum class RepeatType {
  * dateEpochDay：repeat=DATE 时用 LocalDate.toEpochDay()。
  * advanceMinutes：提前量，0 表示不提前。
  * advanceAlsoOnTime：true = 提前响且准点也响；false = 只提前响一次。
+ * delivery：送达方式（系统通知 / 流体云实时活动 / 两者都有）。
  * nextTriggerAt：下一次「提醒时刻」（不含提前量）的毫秒时间戳，0 = 未计算。
  *
  * JSON 键名固定：timeMinutes / repeat / weekdays / dateEpochDay /
- * advanceMinutes / advanceAlsoOnTime / enabled / nextTriggerAt。
+ * advanceMinutes / advanceAlsoOnTime / delivery / enabled / nextTriggerAt。
  */
 data class Reminder(
     val timeMinutes: Int = 480,
@@ -35,6 +55,7 @@ data class Reminder(
     val dateEpochDay: Long = 0L,
     val advanceMinutes: Int = 0,
     val advanceAlsoOnTime: Boolean = false,
+    val delivery: DeliveryType = DeliveryType.BOTH,
     val enabled: Boolean = true,
     val nextTriggerAt: Long = 0L
 ) {
@@ -47,6 +68,7 @@ data class Reminder(
         .put(KEY_DATE_EPOCH_DAY, dateEpochDay)
         .put(KEY_ADVANCE_MINUTES, advanceMinutes)
         .put(KEY_ADVANCE_ALSO_ON_TIME, advanceAlsoOnTime)
+        .put(KEY_DELIVERY, delivery.name)
         .put(KEY_ENABLED, enabled)
         .put(KEY_NEXT_TRIGGER_AT, nextTriggerAt)
 
@@ -68,6 +90,7 @@ data class Reminder(
         const val KEY_DATE_EPOCH_DAY = "dateEpochDay"
         const val KEY_ADVANCE_MINUTES = "advanceMinutes"
         const val KEY_ADVANCE_ALSO_ON_TIME = "advanceAlsoOnTime"
+        const val KEY_DELIVERY = "delivery"
         const val KEY_ENABLED = "enabled"
         const val KEY_NEXT_TRIGGER_AT = "nextTriggerAt"
 
@@ -102,6 +125,11 @@ data class Reminder(
                     }
                 }
 
+                // 旧版本写入的 JSON 没有 delivery 键：缺省当成「两者都有」（与新建默认一致）
+                val delivery = runCatching {
+                    DeliveryType.valueOf(o.optString(KEY_DELIVERY, DeliveryType.BOTH.name))
+                }.getOrDefault(DeliveryType.BOTH)
+
                 Reminder(
                     timeMinutes = o.optInt(KEY_TIME_MINUTES, 480),
                     repeat = repeat,
@@ -109,6 +137,7 @@ data class Reminder(
                     dateEpochDay = o.optLong(KEY_DATE_EPOCH_DAY, 0L),
                     advanceMinutes = o.optInt(KEY_ADVANCE_MINUTES, 0),
                     advanceAlsoOnTime = o.optBoolean(KEY_ADVANCE_ALSO_ON_TIME, false),
+                    delivery = delivery,
                     enabled = o.optBoolean(KEY_ENABLED, true),
                     nextTriggerAt = o.optLong(KEY_NEXT_TRIGGER_AT, 0L)
                 ).sanitized()

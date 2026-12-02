@@ -4,8 +4,10 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.lighttodo.app.data.Reminder
+import com.lighttodo.app.data.RepeatType
 import com.lighttodo.app.data.TodoRepository
 import com.lighttodo.app.util.AppLog
+import com.lighttodo.app.widget.WidgetUpdater
 import kotlinx.coroutines.runBlocking
 
 /**
@@ -56,11 +58,12 @@ class ReminderReceiver : BroadcastReceiver() {
             }
 
             ACTION_REMINDER -> {
-                if (intent.getIntExtra(EXTRA_STAGE, STAGE_ON_TIME) == STAGE_SNOOZE) {
+                when (intent.getIntExtra(EXTRA_STAGE, STAGE_ON_TIME)) {
+                    // 铃铛进入 15 分钟红色窗口的那一刻：只刷新界面，不发通知、不推进
+                    STAGE_SOON -> refreshTone(context, listId, todoId)
                     // 稍后提醒到期：只重发通知，不推进 nextTriggerAt、不重排
-                    handleSnooze(context, listId, todoId, item.title, reminder)
-                } else {
-                    handleAlarm(context, repo, listId, todoId, item.title, reminder, intent)
+                    STAGE_SNOOZE -> handleSnooze(context, listId, todoId, item.title, reminder)
+                    else -> handleAlarm(context, repo, listId, todoId, item.title, reminder, intent)
                 }
             }
 
@@ -91,7 +94,8 @@ class ReminderReceiver : BroadcastReceiver() {
             title,
             isAdvance,
             reminder.advanceMinutes,
-            firedAt
+            firedAt,
+            reminder.delivery
         )
 
         if (isAdvance && reminder.advanceAlsoOnTime) {
@@ -99,6 +103,7 @@ class ReminderReceiver : BroadcastReceiver() {
             // 只重排一次让闹钟状态与数据保持一致。
             repo.snapshot(listId).firstOrNull { it.id == todoId }
                 ?.let { ReminderScheduler.sync(context, listId, it) }
+            WidgetUpdater.update(context, listId)
             return
         }
         // 走到这里有两种情况：
@@ -127,7 +132,12 @@ class ReminderReceiver : BroadcastReceiver() {
         base: Long
     ) {
         // base 已经是「本次提醒时刻 + 1000ms」，严格从这一轮之后找下一次
-        val next = ReminderSchedule.nextTrigger(reminder, base)
+        // ONCE 只该响这一次：响完直接把提醒关掉，不再滚到明天（历史 bug：同一条会连响两天）
+        val next = if (reminder.repeat == RepeatType.ONCE) {
+            null
+        } else {
+            ReminderSchedule.nextTrigger(reminder, base)
+        }
         if (next == null) {
             runBlocking { repo.setReminder(listId, todoId, reminder.copy(enabled = false)) }
         } else {
@@ -135,6 +145,9 @@ class ReminderReceiver : BroadcastReceiver() {
             repo.snapshot(listId).firstOrNull { it.id == todoId }
                 ?.let { ReminderScheduler.sync(context, listId, it) }
         }
+        // 响过之后铃铛要么变灰（ONCE/DATE 关掉提醒）要么回到蓝色（重复提醒已前移），
+        // 桌面卡片不会自己重画，这里推一次。
+        WidgetUpdater.update(context, listId)
     }
 
     /**
@@ -142,6 +155,14 @@ class ReminderReceiver : BroadcastReceiver() {
      * 不推进 nextTriggerAt、不重排——原本的下一次闹钟（若还没到点）保持不动，
      * 这样 ONCE 的一次性提醒不会被拖到明天，循环提醒的节奏也不会被打乱。
      */
+    /** 铃铛进入红色窗口：只把卡片和闹钟刷新一遍，静默无感。 */
+    private fun refreshTone(context: Context, listId: Int, todoId: Long) {
+        WidgetUpdater.update(context, listId)
+        // 重排一次：这次的 STAGE_SOON 已经过期，sync 不会再登记它；其它闹钟顺便对齐最新数据。
+        TodoRepository.get(context).snapshot(listId).firstOrNull { it.id == todoId }
+            ?.let { ReminderScheduler.sync(context, listId, it) }
+    }
+
     private fun handleSnooze(
         context: Context,
         listId: Int,
@@ -157,7 +178,8 @@ class ReminderReceiver : BroadcastReceiver() {
             title,
             false,
             reminder.advanceMinutes,
-            System.currentTimeMillis()
+            System.currentTimeMillis(),
+            reminder.delivery
         )
     }
 
@@ -173,10 +195,18 @@ class ReminderReceiver : BroadcastReceiver() {
         const val EXTRA_STAGE = "reminder_stage"
         const val EXTRA_TRIGGER_AT = "reminder_trigger_at"
 
-        /** 0 = 准点，1 = 提前，2 = 稍后提醒到期（只重发通知，不算准点）。 */
+        /** 0 = 准点，1 = 提前，2 = 稍后提醒到期（只重发通知，不算准点），3 = 铃铛变红。 */
         const val STAGE_ON_TIME = 0
         const val STAGE_ADVANCE = 1
         const val STAGE_SNOOZE = 2
+
+        /**
+         * 铃铛从蓝变红的那一刻（实际响铃前 15 分钟）。
+         *
+         * 到点只刷新卡片与详情页，不发通知、不推进下一次 —— 颜色是「时间到了自己变」的，
+         * 光靠打开 App 时重算是看不到它变的。
+         */
+        const val STAGE_SOON = 3
 
         /** 「稍后提醒」推迟的时长。 */
         const val SNOOZE_MS = 10 * 60 * 1000L
