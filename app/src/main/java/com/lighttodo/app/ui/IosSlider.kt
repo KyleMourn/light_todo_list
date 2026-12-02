@@ -95,7 +95,8 @@ class IosSlider @JvmOverloads constructor(
     /** 滑块圆心可移动的横向范围。 */
     private fun travel(): Float = (width - thumbR * 2f).coerceAtLeast(1f)
 
-    private fun centerX(): Float = thumbR + travel() * frac
+    // 弹簧会短暂越界，圆心要夹在轨道内，避免滑块被画到控件的 padding 外
+    private fun centerX(): Float = thumbR + travel() * frac.coerceIn(0f, 1f)
 
     private fun fractionOf(v: Int): Float {
         val span = (maxValue - minValue).coerceAtLeast(1)
@@ -108,10 +109,10 @@ class IosSlider @JvmOverloads constructor(
         if (kotlin.math.abs(to - frac) < 0.0005f) return
         slideAnimator?.cancel()
         slideAnimator = ValueAnimator.ofFloat(frac, to).apply {
-            duration = SLIDE_MS
-            // 与滑块其余动效同一条曲线：spec §5 只允许 ease-in-out 与 ease 两种，
-            // 系统 DecelerateInterpolator 不在其中（起手太冲、收尾过慢，不像 iOS）。
-            interpolator = EASE
+            // 点按轨道时滑块弹到位：用弹簧而不是缓动，收尾会有一点点回弹，
+            // 和 iOS 滑块「啪」地贴到目标的手感一致（DecelerateInterpolator 起手太冲，不像 iOS）。
+            duration = IosMotion.duration(context, SLIDE_MS)
+            interpolator = SLIDE_SPRING
             addUpdateListener {
                 frac = it.animatedValue as Float
                 invalidate()
@@ -214,5 +215,8 @@ class IosSlider @JvmOverloads constructor(
         const val SLIDE_MS = IosMotion.SLIDE_MS
 
         val EASE = IosMotion.EASE
+
+        /** 点按归位用弹簧（阻尼 0.75，收尾有轻微回弹）。 */
+        val SLIDE_SPRING = IosMotion.SLIDE_SPRING
     }
 }

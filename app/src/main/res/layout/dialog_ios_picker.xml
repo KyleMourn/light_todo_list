@@ -1,16 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   iOS 风格滚轮选择器弹层。
-  结构：顶部一行「取消 / 标题 / 完成」（纯文字按钮，不加分隔线），下面是固定高度的滚轮区；
-  滚轮本身在 IosPicker.kt 里程序化创建（时间 2 列、日期 3 列），所以这里只是一个空容器。
-  取消 / 完成 的按压反馈走 bg_control_plain（整块变暗），不再用系统默认的涟漪背景。
+  结构：顶部一行「取消 / 标题 / 完成」（纯文字按钮，不加分隔线），下面是滚轮区；
+  滚轮列在 IosPicker.kt 里程序化创建（时间 2 列 + 单位、日期 3 列），这里只提供容器和高亮条。
+  高亮条画在滚轮列「下面」而不是每列各画一条：iOS 的整条灰带是贯通的，分区画会在列缝处断开。
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_dialog"
-    android:orientation="vertical"
-    android:paddingBottom="@dimen/space_8">
+    android:background="@android:color/transparent"
+    android:orientation="vertical">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -29,8 +28,7 @@
             android:paddingStart="@dimen/space_8"
             android:paddingEnd="@dimen/space_8"
             android:text="@string/action_cancel"
-            android:textColor="@color/brand"
-            android:textSize="@dimen/text_body" />
+            style="@style/Text.NavAction" />
 
         <TextView
             android:id="@+id/picker_title"
@@ -38,9 +36,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center"
-            android:textColor="@color/text_primary"
-            android:textSize="@dimen/text_callout"
-            android:textStyle="bold" />
+            style="@style/Text.SheetTitle" />
 
         <TextView
             android:id="@+id/picker_done"
@@ -51,16 +47,28 @@
             android:paddingStart="@dimen/space_8"
             android:paddingEnd="@dimen/space_8"
             android:text="@string/picker_done"
-            android:textColor="@color/brand"
-            android:textSize="@dimen/text_body"
-            android:textStyle="bold" />
+            style="@style/Text.NavAction" />
     </LinearLayout>
 
-    <LinearLayout
-        android:id="@+id/picker_container"
+    <!-- 160dp = 5 行 × 32dp（@dimen/wheel_picker_height、@dimen/wheel_row_height）：
+         高度必须恰好是「可见行数 × 行高」，否则可视区会切在半行上，看起来就是行距不匀。 -->
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="208dp"
-        android:orientation="vertical"
+        android:layout_height="@dimen/wheel_picker_height"
         android:paddingStart="@dimen/space_8"
-        android:paddingEnd="@dimen/space_8" />
+        android:paddingEnd="@dimen/space_8">
+
+        <View
+            android:id="@+id/picker_band"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/wheel_row_height"
+            android:layout_gravity="center_vertical"
+            android:background="@drawable/bg_wheel_band" />
+
+        <LinearLayout
+            android:id="@+id/picker_row"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="horizontal" />
+    </FrameLayout>
 </LinearLayout>

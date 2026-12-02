@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- sheet 顶部的握把：36x4 的浅灰胶囊，提示「可以往下拖」。 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/fill_tertiary" />
+    <corners android:radius="@dimen/radius_pill" />
+</shape>

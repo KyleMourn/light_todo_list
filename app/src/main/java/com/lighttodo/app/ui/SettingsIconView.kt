@@ -34,6 +34,7 @@ class SettingsIconView @JvmOverloads constructor(
         const val BACKGROUND = 9
         const val OPACITY = 10
         const val TIMER = 11
+        const val FOLLOW_SYSTEM = 12
     }
 
     var kind: Int = TEXT_SIZE
@@ -81,13 +82,32 @@ class SettingsIconView @JvmOverloads constructor(
                 canvas.drawText("B", 5.8f, 17.6f, glyph)
             }
             TEXT_COLOR -> {
+                // 水滴（颜料）：原来是「三角 + 圆」，和下面的「跟随系统」撞脸；
+                // 改成描边水滴 + 一点高光，一眼是「上色」而不是「切换深浅色」。
+                stroke.strokeWidth = 2.4f
                 path.reset()
-                path.addCircle(12f, 15.2f, 5.6f, Path.Direction.CW)
+                path.moveTo(12f, 3.4f)
+                path.cubicTo(12f, 3.4f, 5.8f, 11.2f, 5.8f, 15.1f)
+                path.cubicTo(5.8f, 18.8f, 8.6f, 21.2f, 12f, 21.2f)
+                path.cubicTo(15.4f, 21.2f, 18.2f, 18.8f, 18.2f, 15.1f)
+                path.cubicTo(18.2f, 11.2f, 12f, 3.4f, 12f, 3.4f)
+                path.close()
+                canvas.drawPath(path, stroke)
+                body.color = Color.WHITE
+                path.reset()
+                path.addCircle(9.5f, 15.4f, 1.5f, Path.Direction.CW)
                 canvas.drawPath(path, body)
+            }
+            FOLLOW_SYSTEM -> {
+                // 跟随系统：一个圆一半实心一半空心，正是「浅色 / 深色」的切换意象。
+                // 原来这行借用 TEXT_COLOR 的图标，和「文字颜色」一模一样，用户分不出两行。
+                stroke.strokeWidth = 2.2f
+                rect.set(3.6f, 3.6f, 20.4f, 20.4f)
+                canvas.drawCircle(12f, 12f, 8.4f, stroke)
+                body.color = Color.WHITE
                 path.reset()
-                path.moveTo(12f, 2.8f)
-                path.lineTo(6.5f, 15.2f)
-                path.lineTo(17.5f, 15.2f)
+                path.moveTo(12f, 12f)
+                path.arcTo(rect, -90f, 180f, false)
                 path.close()
                 canvas.drawPath(path, body)
             }
@@ -110,7 +130,21 @@ class SettingsIconView @JvmOverloads constructor(
                 path.close()
                 canvas.drawPath(path, body)
             }
-            DONE_COLOR, SHOW_DONE -> {
+            DONE_COLOR -> {
+                // 调色盘：圆盘 + 三个色点 + 右下拇指孔。对勾留给「显示已完成的待办」，
+                // 两行原来共用同一个对勾，用户看不出「这行是配色、那行是开关」。
+                stroke.strokeWidth = 2.2f
+                canvas.drawCircle(12f, 12f, 8.4f, stroke)
+                body.color = Color.WHITE
+                canvas.drawCircle(8.9f, 9.5f, 1.75f, body)
+                canvas.drawCircle(15.1f, 9.5f, 1.75f, body)
+                canvas.drawCircle(12f, 15.1f, 1.75f, body)
+                // 拇指孔直接用图标底板色「切」出来，所以任何 tint 下都不会露出白边
+                body.color = tint
+                canvas.drawCircle(18.9f, 18.9f, 2.7f, body)
+                body.color = Color.WHITE
+            }
+            SHOW_DONE -> {
                 path.reset()
                 path.moveTo(4.6f, 12.6f)
                 path.lineTo(9.8f, 17.8f)

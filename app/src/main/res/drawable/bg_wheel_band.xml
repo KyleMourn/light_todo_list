@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  滚轮的高亮条：横贯所有列的一条浅灰圆角带。
+  颜色用 fill_tertiary（深浅模式各自有值），不要另造 token；iOS 14 之后滚轮没有上下分隔线，
+  只有这条底色，所以不要再给它加 stroke。
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/fill_tertiary" />
+    <!-- 半径取行高的一半：高亮带收成 iOS 那条胶囊形的灰条，而不是一块方角矩形。 -->
+    <corners android:radius="16dp" />
+</shape>

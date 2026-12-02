@@ -64,8 +64,9 @@ class IosRadioButton @JvmOverloads constructor(
     private fun animateTo(checked: Boolean) {
         animator?.cancel()
         animator = ValueAnimator.ofFloat(frac, if (checked) 1f else 0f).apply {
-            duration = ANIM_MS
-            interpolator = EASE
+            // 内圆用弹簧弹出，落点有一点点过冲再收回（iOS 单选打点的手感）
+            duration = IosMotion.duration(context, ANIM_MS)
+            interpolator = TOGGLE_SPRING
             addUpdateListener {
                 frac = it.animatedValue as Float
                 invalidate()
@@ -82,7 +83,8 @@ class IosRadioButton @JvmOverloads constructor(
         canvas.drawCircle(cx, cy, dotR - ring.strokeWidth / 2f, ring)
         if (frac > 0f) {
             dot.color = dotColor
-            canvas.drawCircle(cx, cy, (dotR - innerPad) * frac, dot)
+            // 弹簧过冲不能让内圆顶出外圈：半径按夹紧后的 0..1 计算
+            canvas.drawCircle(cx, cy, (dotR - innerPad) * frac.coerceIn(0f, 1f), dot)
         }
         super.onDraw(canvas)
     }
@@ -91,6 +93,7 @@ class IosRadioButton @JvmOverloads constructor(
         /** 时长与缓动统一在 [IosMotion]（单选与开关同为 200ms）。 */
         const val ANIM_MS = IosMotion.TOGGLE_MS
 
-        val EASE = IosMotion.EASE
+        /** 选中/取消共用开关弹簧，两个控件手感一致。 */
+        val TOGGLE_SPRING = IosMotion.TOGGLE_SPRING
     }
 }

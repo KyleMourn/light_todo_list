@@ -77,8 +77,10 @@ class IosSwitch @JvmOverloads constructor(
     private fun animateTo(target: Boolean) {
         animator?.cancel()
         animator = ValueAnimator.ofFloat(fraction, if (target) 1f else 0f).apply {
-            duration = TOGGLE_MS
-            interpolator = EASE
+            // 弹簧解析解：滑块先冲到位再轻微回落（过冲约 4%），比纯缓动更接近 UISwitch 的收尾；
+            // 系统动画缩放为 0 时 duration 直接是 0，落在终态。
+            duration = IosMotion.duration(context, TOGGLE_MS)
+            interpolator = TOGGLE_SPRING
             addUpdateListener {
                 fraction = it.animatedValue as Float
                 invalidate()
@@ -113,12 +115,15 @@ class IosSwitch @JvmOverloads constructor(
         val h = height.toFloat()
         trackRect.set(0f, (h - trackH) / 2f, w, (h + trackH) / 2f)
         val radius = trackRegRadius()
+        // 弹簧会短暂越过 1 / 低于 0：颜色和位置都必须夹回 0..1，
+        // 否则 track 会朝未定义色插值、滑块会被画到轨道外面。
+        val shown = fraction.coerceIn(0f, 1f)
         // 轨道：关 → 灰，开 → 系统绿，按 fraction 插值
-        fill.color = blend(trackColorOff, trackColorOn, fraction)
+        fill.color = blend(trackColorOff, trackColorOn, shown)
         canvas.drawRoundRect(trackRect, radius, radius, fill)
         // 滑块：始终是一枚白色圆，阴影用软件层绘制；按下时半径放大 8%
         val r = thumbR * (1f + 0.08f * press)
-        val cx = thumbR + fraction * (w - thumbR * 2f)
+        val cx = thumbR + shown * (w - thumbR * 2f)
         val cy = h / 2f
         canvas.drawCircle(cx, cy + density, r + density * 0.5f, thumbShadow)
         canvas.drawCircle(cx, cy, r, thumb)
@@ -169,6 +174,9 @@ class IosSwitch @JvmOverloads constructor(
         const val TOGGLE_MS = IosMotion.TOGGLE_MS
 
         val EASE = IosMotion.EASE
+
+        /** 切换用弹簧：末段略有过冲，和 UISwitch 一致。 */
+        val TOGGLE_SPRING = IosMotion.TOGGLE_SPRING
     }
 
     /** 两个 ARGB 颜色按 t（0..1）线性插值。 */
