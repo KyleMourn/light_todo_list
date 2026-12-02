@@ -98,16 +98,8 @@ class TodoRepository private constructor(context: Context) {
     suspend fun toggle(listId: Int, id: Long): Unit = withContext(Dispatchers.IO) {
         writeLock.withLock {
             val now = System.currentTimeMillis()
-            commit(
-                listId,
-                holder(listId).value.map {
-                    if (it.id == id) {
-                        it.copy(done = !it.done, updatedAt = now, movedAt = now, order = 0L)
-                    } else {
-                        it
-                    }
-                }
-            )
+            // 翻转逻辑放在 TodoItem.kt 的纯函数里，方便脱离 Room 单测
+            commit(listId, holder(listId).value.toggleDone(id, now))
         }
     }
 

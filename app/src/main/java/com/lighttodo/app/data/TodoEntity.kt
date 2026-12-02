@@ -32,6 +32,8 @@ data class TodoEntity(
     val reminderDateEpochDay: Long? = null,
     val reminderAdvanceMinutes: Int? = null,
     val reminderAdvanceAlsoOnTime: Boolean? = null,
+    /** 送达方式 DeliveryType.name；null 表示迁移前的老数据，读出时按默认「两者都有」处理。 */
+    val reminderDelivery: String? = null,
     val reminderEnabled: Boolean? = null,
     val reminderNextTriggerAt: Long? = null
 )
@@ -76,6 +78,8 @@ private fun TodoEntity.reminderOf(): Reminder? {
         dateEpochDay = reminderDateEpochDay ?: 0L,
         advanceMinutes = reminderAdvanceMinutes ?: 0,
         advanceAlsoOnTime = reminderAdvanceAlsoOnTime ?: false,
+        delivery = runCatching { DeliveryType.valueOf(reminderDelivery ?: "") }
+            .getOrDefault(DeliveryType.BOTH),
         enabled = reminderEnabled ?: true,
         nextTriggerAt = reminderNextTriggerAt ?: 0L
     ).sanitized()
@@ -99,6 +103,7 @@ fun TodoItem.toEntity(listId: Int): TodoEntity = TodoEntity(
     reminderDateEpochDay = reminder?.dateEpochDay,
     reminderAdvanceMinutes = reminder?.advanceMinutes,
     reminderAdvanceAlsoOnTime = reminder?.advanceAlsoOnTime,
+    reminderDelivery = reminder?.delivery?.name,
     reminderEnabled = reminder?.enabled,
     reminderNextTriggerAt = reminder?.nextTriggerAt
 )

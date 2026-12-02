@@ -54,3 +54,25 @@ fun sortForDisplay(
             .thenByDescending { it.id }
     )
 }
+
+/**
+ * 勾选 / 取消完成：只翻转 done，并把这条顶到所在分组最前面。
+ *
+ * order 归零 = 手动拖过的位置作废（与 iOS 提醒事项一致：刚操作过的那条直接排前面），
+ * movedAt 刷新保证同一时刻的多条之间按操作时间排序。抽成纯函数是为了能脱离 Room 单测。
+ */
+fun List<TodoItem>.toggleDone(id: Long, now: Long): List<TodoItem> = map {
+    if (it.id == id) {
+        it.copy(done = !it.done, updatedAt = now, movedAt = now, order = 0L)
+    } else {
+        it
+    }
+}
+
+/**
+ * 这条待办此刻要不要亮提醒铃铛。
+ *
+ * 判定与小组件一致：只有「已启用且未完成」的提醒才显示；完成后铃铛收起，
+ * 提醒本身不删（取消完成它会重新出现）。
+ */
+fun TodoItem.hasActiveReminder(): Boolean = reminder?.let { r -> r.enabled && !done } == true
