@@ -12,6 +12,8 @@ import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
 import com.lighttodo.app.data.TodoRepository
 import com.lighttodo.app.reminder.ReminderSchedule
+import com.lighttodo.app.ui.IosBackGesture
+import com.lighttodo.app.ui.IosMotion
 import com.lighttodo.app.ui.IosSwitch
 import com.lighttodo.app.ui.applyIosAnimation
 import com.lighttodo.app.ui.Insets
@@ -41,6 +43,8 @@ class EditTodoActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_edit_todo)
         Insets.applyVerticalWithIme(findViewById(R.id.content))
+        // 左边缘跟手返回（松手按位移/速度判定，未过门限弹簧弹回）
+        IosBackGesture.attach(this)
 
         listId = intent.getIntExtra(EXTRA_LIST_ID, 0)
         todoId = intent.getLongExtra(EXTRA_TODO_ID, 0L)
@@ -64,7 +68,16 @@ class EditTodoActivity : ComponentActivity() {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
             override fun afterTextChanged(s: Editable?) {
-                scheduleSave(s?.toString().orEmpty())
+                // 键盘「完成」不产生换行，但粘贴进来的文本可能带换行：标题只存一行，
+                // 否则小组件行会因为 \n 提前断行、后面的文字看不到。
+                val raw = s?.toString().orEmpty()
+                if (raw.contains('\n')) {
+                    val clean = raw.replace("\n", "")
+                    edit.setText(clean)
+                    edit.setSelection(clean.length)
+                    return
+                }
+                scheduleSave(raw)
             }
         })
 
@@ -86,7 +99,13 @@ class EditTodoActivity : ComponentActivity() {
         bindReminder()
         bindPin()
 
-        findViewById<TextView>(R.id.delete).setOnClickListener { confirmDelete() }
+        findViewById<TextView>(R.id.delete).apply {
+            setOnClickListener { confirmDelete() }
+            // 破坏性操作也一样有按下收缩，避免只有卡片行会「动」的割裂感
+            IosMotion.pressable(this)
+        }
+        IosMotion.pressable(findViewById(R.id.reminder_row))
+        IosMotion.pressable(findViewById(R.id.pin_row))
     }
 
     /** 删除是不可逆操作：先弹二次确认，确认后才真正删除并退出。 */
@@ -144,13 +163,16 @@ class EditTodoActivity : ComponentActivity() {
         }
     }
 
-    /** 入口上显示当前提醒摘要，没设置就显示「设置提醒」。 */
+    /** 入口上显示当前提醒摘要；没有提醒、或日期已经过去，都显示「未开启提醒」。 */
     private fun bindReminder() {
         val reminder = repo.snapshot(listId).firstOrNull { it.id == todoId }?.reminder
+        // 只看「非空」不够：指定日期的提醒过了那个时刻就没有下一次（nextTrigger 返回 null），
+        // 此时 summary() 只能算出「已过期」，于是从没开过闹钟的待办也会显示过期。
+        val active = reminder?.takeIf { ReminderSchedule.nextTrigger(it, System.currentTimeMillis()) != null }
         findViewById<TextView>(R.id.reminder_text).text =
-            if (reminder != null) ReminderSchedule.summary(reminder) else getString(R.string.rem_entry)
+            if (active != null) ReminderSchedule.summary(active) else getString(R.string.rem_preview_off)
         findViewById<android.widget.ImageView>(R.id.reminder_icon).setImageResource(
-            if (reminder != null) R.drawable.ic_alarm_on else R.drawable.ic_alarm_off
+            if (active != null) R.drawable.ic_alarm_on else R.drawable.ic_alarm_off
         )
     }
 

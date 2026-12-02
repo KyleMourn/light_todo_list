@@ -5,6 +5,7 @@
     <string name="action_back">‹</string>
     <string name="home_subtitle">每张桌面卡片是一个独立清单，点进去管理待办和外观</string>
     <string name="home_hint">还没有卡片？桌面长按空白处 → 小组件 → 轻待办 → 添加到桌面</string>
+    <string name="home_hint_more">桌面长按空白处可添加更多卡片</string>
     <string name="home_empty">桌面上还没有「轻待办」卡片</string>
     <string name="hint_new_todo">要做什么？</string>
     <string name="action_add">添加</string>
@@ -29,6 +30,12 @@
     <string name="widget_description">在桌面查看和勾选待办事项</string>
     <string name="widget_label_dual">轻待办 · 双栏</string>
     <string name="widget_description_dual">左右两栏，各放一组待办</string>
+
+    <!-- 桌面卡片的空状态。桌面渲染（WidgetRenderer 的 setEmptyView）与外观页预览共用这两条：
+         卡片没有待办时，预览画的就是桌面上那句空状态，不再自造示例待办来撑版式。
+         经典卡片一句 10 字、双栏每栏一句 5 字，改文案只需改这一处。 -->
+    <string name="widget_empty">暂无待办，点这里添加</string>
+    <string name="widget_empty_add">点这里添加</string>
     <string name="hint_rename_card">长按标题可修改卡片名称</string>
     <string name="rename_card_title">修改卡片名称</string>
     <string name="hint_card_name_empty">留空则显示「卡片 #%d」</string>
@@ -36,6 +43,9 @@
     <string name="picker_done">完成</string>
     <string name="picker_time_title">提醒时间</string>
     <string name="picker_date_title">选择日期</string>
+    <!-- 滚轮里不滚动的单位字：iOS 的时间滚轮是「16 时 04 分」这样连着读的 -->
+    <string name="picker_unit_hour">时</string>
+    <string name="picker_unit_minute">分</string>
     <string name="picker_date_too_early">不能选今天之前的日期</string>
     <string name="column_left">左栏</string>
     <string name="column_right">右栏</string>
@@ -49,6 +59,7 @@
     <string name="rem_title">提醒</string>
     <string name="rem_entry">设置提醒</string>
     <string name="swipe_done">完成</string>
+    <string name="swipe_undo">取消完成</string>
     <string name="edit_pin_title">置顶</string>
     <string name="rem_switch">开启定时提醒</string>
     <string name="rem_preview_off">未开启提醒</string>
@@ -57,6 +68,11 @@
     <string name="rem_repeat_once">仅一次</string>
     <string name="rem_repeat_weekly">每周几</string>
     <string name="rem_repeat_date">指定日期</string>
+    <string name="rem_delivery_label">提醒方式</string>
+    <string name="rem_delivery_notification">系统通知</string>
+    <string name="rem_delivery_island">流体云（实时活动）</string>
+    <string name="rem_delivery_both">两者都有</string>
+    <string name="rem_delivery_hint">当前系统未允许实时活动，选「流体云」时只会退化成系统通知。可去系统设置里打开本应用的实时活动开关。</string>
     <string name="rem_wd_1">一</string>
     <string name="rem_wd_2">二</string>
     <string name="rem_wd_3">三</string>
@@ -76,6 +92,8 @@
     <string name="rem_clear">清除提醒</string>
     <string name="rem_alarm_on">已设置提醒</string>
     <string name="rem_alarm_off">设置提醒</string>
+    <string name="rem_alarm_soon">15 分钟内提醒</string>
+    <string name="rem_alarm_expired">提醒已过期</string>
     <string name="rem_exact_title">需要精确提醒权限</string>
     <string name="rem_exact_message">精确提醒需要开启闹钟和提醒权限，否则提醒可能会被系统延后几分钟。</string>
     <string name="rem_exact_ok">去开启</string>
@@ -114,10 +132,18 @@
     <string name="row_sort">排序方式</string>
     <string name="row_text_color">文字颜色</string>
     <string name="row_follow_system">跟随系统深浅色</string>
-    <string name="row_wallpaper_color">取壁纸颜色</string>
+    <!-- 壁纸取色不是独立设置项，而是「卡片背景」的一种来源；开关放在卡片背景子菜单里。
+         文案用「卡片背景色」而不是「取壁纸颜色」：开着的时候底色仍然会被对比度兜底修正，
+         叫「取」会让人以为拿到的就是壁纸原色。 -->
+    <string name="row_follow_wallpaper">跟随壁纸颜色</string>
+    <string name="row_follow_wallpaper_hint">跟随壁纸主色自动配色</string>
+    <!-- 跟随系统关闭时，配置里存的还是「跟随壁纸」，但底色实际不生效。置灰 + 这行说明，
+         好过让开关看起来开着却什么也没发生。 -->
+    <string name="row_follow_wallpaper_disabled">需先打开「跟随系统深浅色」</string>
     <string name="row_wallpaper_color_hint">仅 Android 12 及以上可用</string>
     <string name="row_done_color">已完成颜色</string>
     <string name="row_card_color">卡片背景</string>
+    <string name="row_card_background">卡片背景色</string>
     <string name="row_opacity">背景透明度</string>
     <string name="row_anim">勾选动画</string>
     <string name="row_reset">恢复默认</string>

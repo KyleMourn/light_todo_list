@@ -4,6 +4,7 @@ import android.app.AlertDialog
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
@@ -25,8 +26,11 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.lighttodo.app.data.TodoItem
 import com.lighttodo.app.data.TodoRepository
+import com.lighttodo.app.reminder.AlarmTone
+import com.lighttodo.app.reminder.ReminderTone
 import com.lighttodo.app.data.sortForDisplay
 import com.lighttodo.app.ui.Insets
+import com.lighttodo.app.ui.IosBackGesture
 import com.lighttodo.app.ui.Nav
 import com.lighttodo.app.ui.applyIosAnimation
 import com.lighttodo.app.widget.DualWidgetReceiver
@@ -71,6 +75,9 @@ class CardDetailActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_card_detail)
         Insets.applyVertical(findViewById(R.id.content))
+        // 左边缘跟手返回：拖动时整页跟手右移，松手按位移(32%) / 速度(700dp/s) 判定是否退出，
+        // 未过门限用弹簧弹回（spec「弹簧与手势」）。返回箭头仍走 finish()。
+        IosBackGesture.attach(this)
 
         listId = resolveListId(intent)
         if (listId <= 0) {
@@ -160,16 +167,23 @@ class CardDetailActivity : ComponentActivity() {
             }
 
             override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
-                val position = viewHolder.bindingAdapterPosition
-                if (position == RecyclerView.NO_POSITION) return
-                val item = adapter.rows[position]
+                // 行自己缓存了绑定的数据，位置编号在这条回调里不保证有效
+                val item = (viewHolder as? TodoAdapter.RowHolder)?.item ?: return
                 if (direction == ItemTouchHelper.LEFT) {
+                    // 先把这一行从列表里摘掉，再落库删。
+                    // 只 notifyItemChanged 的话这行会留在原地让 ItemTouchHelper 播「滑回原位」的
+                    // recover 动画，而红色删除底是画在 RecyclerView 画布上的，回收动画期间还会
+                    // 继续整块重画 —— 观感就是「删除已经生效，红色底和『删除』字样又闪一下」。
+                    val position = adapter.rows.indexOfFirst { it.id == item.id }
+                    if (position >= 0) {
+                        adapter.rows.removeAt(position)
+                        adapter.notifyItemRemoved(position)
+                        syncEmpty()
+                    }
                     mutate { repo.delete(listId, item.id) }
                 } else {
                     mutate { repo.toggle(listId, item.id) }
                 }
-                // 滑走的行立刻复位；数据变化回来后由 diff 重新排布
-                adapter.notifyItemChanged(position)
             }
 
             override fun onChildDraw(
@@ -182,10 +196,23 @@ class CardDetailActivity : ComponentActivity() {
                 isCurrentlyActive: Boolean
             ) {
                 val itemView = viewHolder.itemView
-                if (actionState == ItemTouchHelper.ACTION_STATE_SWIPE && dX != 0f) {
+                // 只给「还在列表里」的行画底。删掉的行已经不在 rows 里，回收动画期间再画
+                // 就会在画布上留下擦不掉的红色残影（下一行上移只盖住一部分）。
+                val item = (viewHolder as? TodoAdapter.RowHolder)?.item
+                val stillInList = item != null && adapter.rows.any { it.id == item.id }
+                if (actionState == ItemTouchHelper.ACTION_STATE_SWIPE && dX != 0f && stillInList) {
                     val deleting = dX < 0
-                    swipeBg.color = getColor(if (deleting) R.color.text_danger else R.color.success)
-                    val radius = dimenF(R.dimen.radius_md)
+                    // 右滑是切换完成状态：未完成显示绿色「完成」，已完成显示橙色「取消完成」，
+                    // 颜色先告诉用户这一次滑动是「加」还是「减」。
+                    val done = (viewHolder as? TodoAdapter.RowHolder)?.item?.done == true
+                    swipeBg.color = getColor(
+                        when {
+                            deleting -> R.color.text_danger
+                            done -> R.color.icon_orange
+                            else -> R.color.success
+                        }
+                    )
+                    val radius = dimenF(R.dimen.radius_control)
                     val rect = RectF(
                         itemView.left.toFloat(), itemView.top.toFloat(),
                         itemView.right.toFloat(), itemView.bottom.toFloat()
@@ -193,7 +220,13 @@ class CardDetailActivity : ComponentActivity() {
                     c.save()
                     c.clipRect(rect)
                     c.drawRoundRect(rect, radius, radius, swipeBg)
-                    val label = if (deleting) getString(R.string.action_delete) else getString(R.string.swipe_done)
+                    // 已完成的行再右滑，文案必须变成「取消完成」，
+                    // 否则滑下去看到的还是「完成」，实际却被打回未完成。
+                    val label = when {
+                        deleting -> getString(R.string.action_delete)
+                        done -> getString(R.string.swipe_undo)
+                        else -> getString(R.string.swipe_done)
+                    }
                     val pad = dimenF(R.dimen.space_20)
                     val textWidth = swipeText.measureText(label)
                     val x = if (deleting) rect.right - pad - textWidth else rect.left + pad
@@ -407,9 +440,25 @@ class CardDetailActivity : ComponentActivity() {
         setIntent(intent)
         val newId = resolveListId(intent)
         if (newId > 0 && newId != listId) {
-            // 换卡片 = 换页：走统一入口，动画仍由 AppTheme 的 windowAnimationStyle 提供
+            /*
+             * 换卡片 = 换页。
+             *
+             * 这里原来是 finish() + Nav.push()：两个窗口的转场会同时开跑——旧页按 closeExit
+             * 播 slide_out_right，新页同时按 openEnter 从右侧滑入，一次点击里出现两段位移，
+             * 观感就是「闪一下 / 跳一下」（用户反馈过同类问题）。
+             * 现在的顺序是先起新页（新页从右滑入，被盖的旧页由 Anim.Push 的 openExit=@null 保持静止），
+             * 再把自己无动画关掉：若不 override，旧页会在新页滑入的那条缝里同时往右跑。
+             *
+             * 新页必须用干净的 Intent 重建：桌面小组件给的 Intent 带 CLEAR_TOP|NEW_TASK，
+             * 原样 startActivity 会被系统重新投递回本实例（onNewIntent 再进来一次），这里要换一个新实例。
+             */
+            val next = Intent(this, CardDetailActivity::class.java)
+                .putExtra(EXTRA_LIST_ID, newId)
+                .putExtra(EXTRA_COLUMN, intent.getIntExtra(EXTRA_COLUMN, 0))
+                .putExtra(EXTRA_FOCUS_ADD, intent.getBooleanExtra(EXTRA_FOCUS_ADD, false))
+            Nav.push(this, next)
             finish()
-            Nav.push(this, intent)
+            overridePendingTransition(0, 0)
             return
         }
         // 从桌面点「新建」时，页面可能已经在栈里，回到前台后要重新聚焦输入框
@@ -455,7 +504,30 @@ class CardDetailActivity : ComponentActivity() {
         bindTitle()
         applyAnimationSpeed()
         if (lastItems.isNotEmpty()) render(lastItems)
+        // 15 分钟窗口的边界不会产生数据变化，所以自己按固定节奏把可见行的铃铛颜色重刷一遍。
+        listView.removeCallbacks(alarmTicker)
+        listView.postDelayed(alarmTicker, ALARM_TICK_MS)
     }
+
+    override fun onPause() {
+        super.onPause()
+        listView.removeCallbacks(alarmTicker)
+    }
+
+    /** 停留在这张卡片上时，红色窗口（响铃前 15 分钟）必须自己滚出来，不能等用户操作。 */
+    private val alarmTicker = object : Runnable {
+        override fun run() {
+            for (index in 0 until listView.childCount) {
+                val holder = listView.getChildViewHolder(listView.getChildAt(index)) as? TodoAdapter.RowHolder
+                    ?: continue
+                val row = holder.item ?: continue
+                adapter.applyAlarmVisual(holder, row)
+            }
+            listView.postDelayed(this, ALARM_TICK_MS)
+        }
+    }
+
+    private val ALARM_TICK_MS = 20_000L
 
     private fun render(items: List<TodoItem>) {
         val newestFirst = config.sortMode == WidgetConfig.SORT_NEWEST_FIRST
@@ -465,7 +537,12 @@ class CardDetailActivity : ComponentActivity() {
             items
         }
         adapter.submit(sortForDisplay(visible, newestFirst, config.sinkDone))
-        empty.visibility = if (visible.isEmpty()) View.VISIBLE else View.GONE
+        syncEmpty()
+    }
+
+    /** 空态提示只看列表里还剩几行；滑动删除会先摘行，所以要和数据刷新共用同一处判断。 */
+    private fun syncEmpty() {
+        empty.visibility = if (adapter.rows.isEmpty()) View.VISIBLE else View.GONE
     }
 
     // ---------- 列表 ----------
@@ -511,17 +588,22 @@ class CardDetailActivity : ComponentActivity() {
         override fun getItemCount(): Int = rows.size
 
         inner class RowHolder(val row: LinearLayout) : RecyclerView.ViewHolder(row) {
+            /** 当前绑定的数据。滑动回调里 bindingAdapterPosition 可能还是 NO_POSITION，
+             *  直接拿 rows[position] 会取不到（于是已完成的行也显示「完成」）。 */
+            var item: TodoItem? = null
             // 索引必须与 buildRowView() 里的 addView 顺序完全一致
             val circle: FrameLayout = row.getChildAt(0) as FrameLayout
             val body: TextView = row.getChildAt(1) as TextView
-            val alarm: ImageView = row.getChildAt(2) as ImageView
+            // 提醒指示外层是 44dp 点击区，内层 20dp 才是视觉铃铛
+            val alarmBox: FrameLayout = row.getChildAt(2) as FrameLayout
+            val alarmIcon: ImageView = alarmBox.getChildAt(0) as ImageView
         }
 
         /**
          * 一行 = 一张白色圆角卡片，与 iOS 提醒事项一致：
-         * [圆环（44dp 点击区，视觉 20dp）] [正文] [提醒指示 20dp]。
-         * 动作不在行内堆按钮：右滑完成、左滑删除、长按拖动。
-         * 子视图顺序必须与 RowHolder 的索引一一对应。
+         * [圆环（44dp 点击区，视觉 20dp）] [正文] [提醒指示（44dp 点击区，视觉 20dp）]。
+         * 点圆环 = 切换完成，点正文 = 改内容，点铃铛 = 进提醒设置；
+         * 另外还能右滑完成、左滑删除、长按拖动。子视图顺序必须与 RowHolder 的索引一一对应。
          */
         private fun buildRowView(): LinearLayout {
             val row = LinearLayout(this@CardDetailActivity).apply {
@@ -542,7 +624,10 @@ class CardDetailActivity : ComponentActivity() {
                 )
             }
             // 0. 圆环：外层 44dp 保住最小点击区，内层 20dp 才是视觉圆环
-            val circleBox = FrameLayout(this@CardDetailActivity)
+            val circleBox = FrameLayout(this@CardDetailActivity).apply {
+                // 按下反馈只铺在这块 44dp 圆形区域上（iOS 是整块均匀变暗，不用径向涟漪）
+                foreground = getDrawable(R.drawable.bg_tap_circle)
+            }
             circleBox.addView(
                 View(this@CardDetailActivity),
                 FrameLayout.LayoutParams(dimen(R.dimen.icon_size_sm), dimen(R.dimen.icon_size_sm)).apply {
@@ -560,19 +645,29 @@ class CardDetailActivity : ComponentActivity() {
                 TextView(this@CardDetailActivity),
                 LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             )
-            // 2. 提醒指示：只表示「这条有没有设提醒」，不接收点击
-            //    （20dp 的图标做点击区本来就点不中；设置提醒走编辑页或长按菜单）
-            row.addView(
+            // 2. 提醒指示：有提醒时它本身就是入口（点一下进这条待办的提醒设置页），
+            //    所以外层同样做 44dp 点击区，内层 20dp 才是视觉铃铛
+            val alarmBox = FrameLayout(this@CardDetailActivity).apply {
+                foreground = getDrawable(R.drawable.bg_tap_circle)
+            }
+            alarmBox.addView(
                 ImageView(this@CardDetailActivity),
-                LinearLayout.LayoutParams(dimen(R.dimen.icon_size_sm), dimen(R.dimen.icon_size_sm)).apply {
+                FrameLayout.LayoutParams(dimen(R.dimen.icon_size_sm), dimen(R.dimen.icon_size_sm)).apply {
+                    gravity = Gravity.CENTER
+                }
+            )
+            row.addView(
+                alarmBox,
+                LinearLayout.LayoutParams(dimen(R.dimen.touch_min), dimen(R.dimen.touch_min)).apply {
                     gravity = Gravity.CENTER_VERTICAL
-                    marginStart = dimen(R.dimen.space_8)
+                    marginStart = dimen(R.dimen.space_2)
                 }
             )
             return row
         }
 
         private fun bindRow(holder: RowHolder, item: TodoItem) {
+            holder.item = item
             holder.row.layoutParams = RecyclerView.LayoutParams(
                 RecyclerView.LayoutParams.MATCH_PARENT,
                 RecyclerView.LayoutParams.WRAP_CONTENT
@@ -586,16 +681,17 @@ class CardDetailActivity : ComponentActivity() {
             }
 
             // 圆环：视觉圆环是 FrameLayout 的第一个子视图。
-            // 这里不再单独挂点击 —— 圆圈区域的事件交给行容器接管，避免同一次点击切换两次完成态。
+            // 圆圈自己挂点击（切完成态）并吃掉这次事件，行容器就不会再收到同一次点击，不会切换两次。
+            // 注意：setOnClickListener(null) 同样会把 View 重新标记成可点（点了却没人接），
+            // 所以这里必须挂真监听，否则圆圈会变成「吃掉点击但不响应」的死区。
             holder.circle.apply {
                 getChildAt(0).setBackgroundResource(
                     if (item.done) R.drawable.bg_ring_done else R.drawable.bg_ring
                 )
                 contentDescription = item.title
-                isClickable = false
-                isLongClickable = false
-                setOnClickListener(null)
-                setOnLongClickListener(null)
+                isLongClickable = true
+                setOnClickListener { mutate { repo.toggle(listId, item.id) } }
+                setOnLongClickListener { startDrag(holder) }
             }
 
             // 文字：点一下进编辑页改内容
@@ -622,17 +718,53 @@ class CardDetailActivity : ComponentActivity() {
                 setOnLongClickListener { startDrag(holder) }
             }
 
-            // 提醒指示：有提醒才显示实心铃铛，没有就整块隐藏（不占宽度、不接收点击）
-            holder.alarm.apply {
-                // 与小组件显示条件一致：只有「已启用且未完成」的提醒才亮铃铛（L5）
-                val hasReminder = item.reminder?.let { it.enabled && !item.done } == true
+            // 铃铛三态：离响铃 15 分钟内红色、已经过去灰色、其余蓝色（见 ReminderTone）。
+            // 隐藏仍只发生在「没有提醒」或「已完成」：ONCE 响过后 enabled=false，铃铛留着变灰，
+            // 到提醒设置页重新打开提醒就会回到蓝/红。
+            applyAlarmVisual(holder, item)
+            // 点铃铛进这条待办的提醒设置页（页面即时生效，没有保存按钮）
+            holder.alarmBox.setOnClickListener {
+                Nav.push(
+                    this@CardDetailActivity,
+                    Intent(this@CardDetailActivity, ReminderSettingsActivity::class.java)
+                        .putExtra(ReminderSettingsActivity.EXTRA_LIST_ID, listId)
+                        .putExtra(ReminderSettingsActivity.EXTRA_TODO_ID, item.id)
+                )
+            }
+        }
+
+        /**
+         * 只重画铃铛的颜色与可见性：bind 时调用一次，页面停留期间由 alarmTicker 每 20 秒重刷。
+         * 列表数据没变（时间流逝不影响 TodoItem 的相等性），所以不能靠 diff 触发。
+         */
+        fun applyAlarmVisual(holder: RowHolder, item: TodoItem) {
+            val tone = ReminderTone.of(item.reminder, item.done)
+            holder.alarmIcon.apply {
                 setImageResource(R.drawable.ic_alarm_on)
                 scaleType = ImageView.ScaleType.FIT_CENTER
-                contentDescription = getString(
-                    if (hasReminder) R.string.rem_alarm_on else R.string.rem_alarm_off
-                )
-                visibility = if (hasReminder) View.VISIBLE else View.GONE
+                imageTintList = if (tone == AlarmTone.NONE) {
+                    null
+                } else {
+                    ColorStateList.valueOf(
+                        getColor(
+                            when (tone) {
+                                AlarmTone.SOON -> R.color.text_danger
+                                AlarmTone.PAST -> R.color.text_secondary
+                                else -> R.color.brand
+                            }
+                        )
+                    )
+                }
             }
+            holder.alarmBox.visibility = if (tone == AlarmTone.NONE) View.GONE else View.VISIBLE
+            holder.alarmBox.contentDescription = getString(
+                when (tone) {
+                    AlarmTone.NONE -> R.string.rem_alarm_off
+                    AlarmTone.PAST -> R.string.rem_alarm_expired
+                    AlarmTone.SOON -> R.string.rem_alarm_soon
+                    else -> R.string.rem_alarm_on
+                }
+            )
         }
 
         /** 长按任意位置开始拖动；记下这条的 id，松手时若它是置顶项就一并取消置顶。 */

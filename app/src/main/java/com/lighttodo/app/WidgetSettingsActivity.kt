@@ -1,12 +1,16 @@
 package com.lighttodo.app
 
 import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
 import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.app.Activity
 import android.app.AlertDialog
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
@@ -20,12 +24,15 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import android.window.OnBackInvokedDispatcher
 import com.lighttodo.app.ui.applyIosAnimation
 import com.lighttodo.app.ui.IosSlider
 import com.lighttodo.app.ui.Nav
@@ -35,10 +42,14 @@ import com.lighttodo.app.ui.Insets
 import com.lighttodo.app.ui.SettingsIconView
 import com.lighttodo.app.data.TodoRepository
 import com.lighttodo.app.data.sortForDisplay
-import com.lighttodo.app.reminder.ReminderSchedule
+import com.lighttodo.app.reminder.AlarmTone
+import com.lighttodo.app.reminder.ReminderTone
 import com.lighttodo.app.util.AppLog
 import android.os.Build
+import com.lighttodo.app.widget.AlarmMark
+import com.lighttodo.app.widget.CardMetrics
 import com.lighttodo.app.widget.CardStyle
+import com.lighttodo.app.widget.CircleMark
 import com.lighttodo.app.widget.DualWidgetReceiver
 import com.lighttodo.app.widget.TodoWidgetReceiver
 import com.lighttodo.app.widget.WidgetConfig
@@ -88,12 +99,23 @@ class WidgetSettingsActivity : Activity() {
 
     /** 当前页面正在跑的入场动画：换页时先取消，避免动画继续改已经不在屏幕上的旧页面。 */
     private val pageAnimators = mutableListOf<Animator>()
+    /** 「卡片背景色」那一段（分隔线 + 色块行）的容器；跟随壁纸取色时整段收起，见 [updateCardColorFold]。 */
+    private var cardColorFold: LinearLayout? = null
+    /** 折叠 / 展开动画；中途再拨开关时先取消它，从当前高度反向走。 */
+    private var cardColorFoldAnimator: ValueAnimator? = null
 
     private val applyHandler = Handler(Looper.getMainLooper())
     private val applyLater = Runnable { autoApply() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // targetSdk 36 起系统把手势返回交给 OnBackInvoked，不再回调 onBackPressed，
+        // 于是二级页按返回会把整个外观页一起关掉。这里接过来，交给页内返回栈。
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(
+                OnBackInvokedDispatcher.PRIORITY_DEFAULT
+            ) { goBack() }
+        }
         widgetId = intent.getIntExtra(EXTRA_WIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
         if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
             pageBuilder = { showInstanceList() }
@@ -103,6 +125,9 @@ class WidgetSettingsActivity : Activity() {
             pageBuilder = { showEditor() }
             showEditor()
         }
+        // 左边缘跟手返回：外观页是多级页内导航，手势要回到上一级而不是直接关掉页面
+        // 手势返回：页面已经被手指整页拖出屏幕，重建出来的上一级不能再滑入一次（见 goBack 注释）
+        com.lighttodo.app.ui.IosBackGesture.attach(this) { goBack(fromGesture = true) }
     }
 
     override fun onResume() {
@@ -120,24 +145,98 @@ class WidgetSettingsActivity : Activity() {
         goBack()
     }
 
+    override fun onDestroy() {
+        // 底衬截图是整屏位图（一张约 14MB）。这里只断开引用，不 recycle：
+        // onDestroy 时窗口可能还挂在 WindowManager 上，万一再画一帧就会踩到已回收的位图。
+        pageBackdrops.clear()
+        super.onDestroy()
+    }
+
     // ---------- 页内导航 ----------
 
-    /** 进入二级页，把当前页面压栈。 */
+    /** 每个已压栈页面的滚动位置，与 pageHistory 一一对应。 */
+    private val pageScrollY = ArrayDeque<Int>()
+
+    /** 当前页面的滚动容器：恢复位置时滚的就是它（setPage 每次都换新的）。 */
+    private var pageScroll: ScrollView? = null
+
+    /**
+     * 每一级「上一页」的截图，与 pageHistory 一一对应（栈底 = 根页面的截图）。
+     *
+     * 页内导航是整页重建的，被盖住的那一页在 setPage 里就被换掉了，跟手拖动时窗口下面的
+     * 并不是上一级页面（而是半透明窗口外层的卡片详情）。要让拖开时看到上一页，只能在离开
+     * 那一刻把上一页画进一张位图，作为拖动的底衬；返回上一级时这张图也就没用了，顺手回收。
+     */
+    private val pageBackdrops = ArrayDeque<Bitmap>()
+
+    /**
+     * 下一次 setPage 的入场方向：true = 从右进来（进入二级页），false = 从左回来（返回上一级）。
+     *
+     * 页内导航是整页重建（setPage 换一个新的 ScrollView），拿不到上一页的视图来做「上一页左移」，
+     * 所以只用新页自身的一小段横向位移表达方向，见 setPage 的注释。
+     */
+    private var nextPageFromRight = true
+
+    /**
+     * 下一次 setPage 不做入场位移（只用在「跟手返回」上）。
+     *
+     * 手势返回时页面已经被整页拖出屏幕，拖动过程中露出的就是上一页的截图；如果重建好的上一级
+     * 再从左往右滑 6% 屏宽补一段动画，观感是「页面滑走后上一页先歪一下再回正」，也就是用户
+     * 说的「划到快结束会抽搐一下」。这里让它直接落在原位。
+     */
+    private var suppressPageAnim = false
+
+    /** 进入二级页，把当前页面压栈（连同它的滚动位置）。 */
     private fun navigate(builder: () -> Unit) {
+        pageScrollY.addLast(pageScroll?.scrollY ?: 0)
         pageHistory.addLast(pageBuilder)
         pageBuilder = builder
         builder()
     }
 
-    /** 返回上一页；已在栈底则关闭 Activity。 */
-    private fun goBack() {
+    /**
+     * 返回上一页；已在栈底则关闭 Activity。
+     *
+     * 二级页返回时 pageBuilder() 会整页重建（预览卡片、每一行都按最新配置重算），
+     * 新的 ScrollView 的 scrollY 自然是 0。这里把压栈时记下的位置放回去，
+     * 否则从「文字颜色」等二级页退回外观页会跳回顶部。
+     */
+    /**
+     * @param fromGesture 由左边缘跟手返回触发时为 true：页面已随手指拖走，重建的上一级直接落位，
+     *                    不再做 6% 的入场位移（否则收尾那一下会「抽搐」）。
+     */
+    private fun goBack(fromGesture: Boolean = false) {
         autoApply()
         if (pageHistory.isEmpty()) {
             finish()
         } else {
             pageBuilder = pageHistory.removeLast()
+            // 返回上一级：新页从左边一点点滑入（方向相反，才有「退回去」的动势）
+            nextPageFromRight = false
+            suppressPageAnim = fromGesture
             pageBuilder()
+            restoreScroll(if (pageScrollY.isEmpty()) 0 else pageScrollY.removeLast())
         }
+    }
+
+    /**
+     * 把滚动位置放回当前页。
+     *
+     * 必须等到预绘制阶段再滚：setContentView 之后这一帧还没量内容高度，
+     * 直接 scrollTo 会被 ScrollView 按「内容高 = 0」钳成 0；onPreDraw 时布局已算完，
+     * 滚动范围才是对的。只监听一次，滚完立刻摘掉。
+     */
+    private fun restoreScroll(y: Int) {
+        if (y <= 0) return
+        val scroll = pageScroll ?: return
+        scroll.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                val observer = scroll.viewTreeObserver
+                if (observer.isAlive) observer.removeOnPreDrawListener(this)
+                scroll.scrollTo(0, y)
+                return true
+            }
+        })
     }
 
     // ---------- 实例列表 ----------
@@ -173,11 +272,12 @@ class WidgetSettingsActivity : Activity() {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            // 上下 11dp（spec §4「行上下 padding 11dp」）。没有 11dp 的 spacing token，
-            // 用本类 dpf(Float) 就地换算，与 baseRow 完全同口径。
+            // 上下 11dp（spec §4「行上下 padding 11dp」），与 baseRow 同口径（row_padding_v）。
             // 这行没有 minimumHeight 兜底（是「标题 + 摘要」两行文本），高度就是内容 + 内边距之和，
-            // 所以 10dp → 11dp 会实打实让每行高 2dp。
-            setPadding(dimen(R.dimen.card_padding_h), dpf(11f), dimen(R.dimen.card_padding_h), dpf(11f))
+            setPadding(
+                dimen(R.dimen.card_padding_h), dimen(R.dimen.row_padding_v),
+                dimen(R.dimen.card_padding_h), dimen(R.dimen.row_padding_v)
+            )
             background = getDrawable(R.drawable.bg_row_ripple)
             isClickable = true
         }
@@ -190,6 +290,7 @@ class WidgetSettingsActivity : Activity() {
         row.addView(lines, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         row.addView(chevron())
         row.setOnClickListener { openEditor(id) }
+        IosMotion.pressable(row)
         return row
     }
 
@@ -297,52 +398,34 @@ class WidgetSettingsActivity : Activity() {
         ) { navigate { showSortPage() } }
 
         // ===== 颜色 =====
+        // 只有「来源」放在这一页，具体色值都在各自的二级页里：壁纸取色与背景透明度曾经也是两行，
+        // 但它们是同一个底色链路上的开关（先决定跟不跟壁纸，不跟才用色板，透明度最后盖上去），
+        // 平铺成三行时用户看不出谁压过谁，还会遇到「选了色板却没变」（因为跟壁纸开着）这种像坏了的状态。
         root.addView(sectionTitle(getString(R.string.section_color)))
         val colorCard = group(root)
-        switchRow(colorCard, R.color.icon_blue, SettingsIconView.TEXT_COLOR, R.string.row_follow_system, config.useSystemColors) {
+        switchRow(colorCard, R.color.icon_blue, SettingsIconView.FOLLOW_SYSTEM, R.string.row_follow_system, config.useSystemColors) { enabled ->
             // 打开「跟随系统」后用户自定义的三个色值仍然留着，关掉开关就能原样回来。
-            applyConfig(config.copy(useSystemColors = it))
-        }
-        divider(colorCard)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            switchRow(
-                colorCard, R.color.icon_teal, SettingsIconView.BACKGROUND,
-                R.string.row_wallpaper_color, config.useWallpaperColor
-            ) { applyConfig(config.copy(useWallpaperColor = it)) }
-        } else {
-            // 壁纸取色依赖 WallpaperManager.getWallpaperColors（API 31+）。
-            // 低版本不给假开关：显示一行说明，点了也没反应比开着却没效果更不容易误导。
-            valueRow(
-                colorCard, R.color.icon_teal, SettingsIconView.BACKGROUND,
-                R.string.row_wallpaper_color, "wallpaper",
-                { getString(R.string.row_wallpaper_color_hint) },
-                {}
+            // 关掉时顺手把壁纸取色也关掉：壁纸色是掺在令牌底色上的最后一层（见 WidgetPalette.resolve），
+            // 没有令牌底色它就没有落点。留着开关只会让「卡片背景」页停在「灰着却是开、色块行还收着」
+            // 的死状态 —— 那一页既看不到色块也没法选色，要退出得先打开系统深浅色再关壁纸。
+            applyConfig(
+                if (enabled) config.copy(useSystemColors = true)
+                else config.copy(useSystemColors = false, useWallpaperColor = false)
             )
         }
         divider(colorCard)
-        colorRow(colorCard, R.color.icon_blue, SettingsIconView.TEXT_COLOR, R.string.row_text_color, { previewColors.text }, false,
+        colorRow(colorCard, R.color.icon_orange, SettingsIconView.TEXT_COLOR, R.string.row_text_color, { previewColors.text }, false,
             { config.copy(textColor = it, useSystemColors = false) })
         divider(colorCard)
         colorRow(colorCard, R.color.icon_green, SettingsIconView.DONE_COLOR, R.string.row_done_color, { previewColors.done }, true,
             { config.copy(doneTextColor = it, useSystemColors = false) })
         divider(colorCard)
-        colorRow(colorCard, R.color.icon_purple, SettingsIconView.BACKGROUND, R.string.row_card_color, { previewColors.background }, true,
-            { config.copy(backgroundColor = it, useSystemColors = false) })
-        divider(colorCard)
-        valueRow(
-            colorCard, R.color.icon_teal, SettingsIconView.OPACITY, R.string.row_opacity, "opacity",
-            { getString(R.string.value_percent, transparencyPercent(config.backgroundColor)) }
-        ) {
+        // 色点显示的是「当前最终生效的底色」：跟随壁纸时它是掺过壁纸主色、且过了对比度兜底之后的颜色，
+        // 与 config.backgroundColor 里存的原始值并不相同（见 WidgetPalette.resolve）。
+        colorNavRow(colorCard, R.color.icon_purple, SettingsIconView.BACKGROUND, R.string.row_card_color,
+            { previewColors.background }) {
             commitNow()
-            navigate {
-                showNumberEditor(
-                    R.string.row_opacity, transparencyPercent(config.backgroundColor), 0, 100, 5,
-                    getString(R.string.value_percent, 0),
-                    getString(R.string.value_percent, 100),
-                    { getString(R.string.value_percent, it) },
-                    { config.copy(backgroundColor = withOpacity(config.backgroundColor, 100 - it)) }
-                )
-            }
+            navigate { showCardBackgroundPage() }
         }
 
         // ===== 动画 =====
@@ -406,7 +489,9 @@ class WidgetSettingsActivity : Activity() {
             setTextSize(TypedValue.COMPLEX_UNIT_PX, sp(R.dimen.text_title1))
             setTextColor(getColor(R.color.text_primary))
             gravity = Gravity.CENTER
-            setTypeface(typeface, Typeface.BOLD)
+            // 大数值用中等字重而不是 BOLD：与导航标题、小节标题同一档（spec §1），
+            // 中文用 BOLD 会糊、西文数字也会比 iOS 的 semibold 重一档。
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         }
         val slider = IosSlider(this).apply {
             this.minValue = min
@@ -482,7 +567,10 @@ class WidgetSettingsActivity : Activity() {
             // 上下 11dp（spec §4），与 baseRow 同口径。同样没有 minimumHeight：
             // 这行的高度由 24dp 色点（最高的子元素）加内边距决定，所以 10dp → 11dp 会让每行高 2dp，
             // 整张调色板（PALETTE 逐项一行）跟着高一点，这是预期的收紧。
-            setPadding(dimen(R.dimen.card_padding_h), dpf(11f), dimen(R.dimen.card_padding_h), dpf(11f))
+            setPadding(
+                dimen(R.dimen.card_padding_h), dimen(R.dimen.row_padding_v),
+                dimen(R.dimen.card_padding_h), dimen(R.dimen.row_padding_v)
+            )
             background = getDrawable(if (selected) R.drawable.bg_row_selected else R.drawable.bg_check_row)
             isClickable = true
         }
@@ -499,6 +587,166 @@ class WidgetSettingsActivity : Activity() {
         }
         row.setOnClickListener { onClick() }
         return row
+    }
+
+    // ---------- 二级页：卡片背景 ----------
+
+    /**
+     * 「卡片背景」二级页：跟随壁纸开关 + 色板 + 背景透明度。
+     *
+     * 三者是同一条链路上的先后关系，放进同一页才讲得清：
+     * 1. 跟不跟壁纸（跟了就用壁纸主色掺进令牌底色，见 WidgetPalette）；
+     * 2. 不跟壁纸时，色板选的就是底色本身；选了色板即视为「自定义配色」，会关掉「跟随系统深浅色」
+     *    （与外观页上那三行颜色一直以来的行为一致）；
+     * 3. 透明度最后盖在结果上，两种来源都适用。
+     *
+     * 跟随壁纸的启用条件写死在「跟随系统深浅色」上：底色令牌只在那套模式下存在，
+     * 跟随系统关掉时底色直接取 config.backgroundColor，壁纸色根本不会参与，
+     * 所以这里置灰 + 一行说明，而不是留一个按了没反应的开关。
+     *
+     * 两处联动（都是「用户刚宣布了什么」的直接后果，不做隐式猜测）：
+     * - 开关亮着 = 底色由壁纸决定，此时「卡片背景色」点了也没效果，于是连同上方的分隔线一起
+     *   向上收起，把位置让给下面的行；关掉再对称展开。
+     * - 在本页选色 = 明确要自己定底色，所以同一次 copy 里把壁纸取色和跟随系统深浅色一起关掉，
+     *   否则会停在「选了色但底色仍是壁纸色」这种自相矛盾的状态。已选的背景色不清空，
+     *   等壁纸开关关掉后立刻就是刚选的那个色。
+     */
+    private fun showCardBackgroundPage() {
+        // 旧配置可能停在「系统深浅色关 + 壁纸取色开」：壁纸色这时没有落点，属于死状态（开关灰着却是开、
+        // 色块行还收着）。进页先归一化，让页面永远只有「系统色 + 壁纸」或「自定义色」两种自洽形态。
+        if (!config.useSystemColors && config.useWallpaperColor) {
+            config = config.copy(useWallpaperColor = false)
+            autoApply()
+        }
+        val root = pageRoot()
+        root.addView(navBar(getString(R.string.row_card_color)) { goBack() })
+        root.addView(hint(getString(R.string.row_follow_wallpaper_hint)))
+        val host = group(root)
+        val followSystem = config.useSystemColors
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            switchRow(
+                host, R.color.icon_teal, SettingsIconView.BACKGROUND,
+                R.string.row_follow_wallpaper, config.useWallpaperColor, followSystem
+            ) { enabled ->
+                applyConfig(config.copy(useWallpaperColor = enabled))
+                updateCardColorFold(!enabled, animate = true)
+            }
+            if (!followSystem) {
+                divider(host)
+                hintRow(host, getString(R.string.row_follow_wallpaper_disabled))
+            }
+        } else {
+            // 壁纸取色依赖 WallpaperManager.getWallpaperColors（API 31+），低版本直接不显示这个开关。
+            hintRow(host, getString(R.string.row_wallpaper_color_hint))
+        }
+
+        // 色块行和它上方的分隔线装进同一个容器：折叠时两者一起走，否则会剩一条悬空的细线。
+        val colorFold = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        }
+        divider(colorFold)
+        colorRow(
+            colorFold, R.color.icon_purple, SettingsIconView.BACKGROUND, R.string.row_card_background,
+            { config.backgroundColor }, true,
+            {
+                // 选色就等于宣布自己定底色：同一次 copy 里把壁纸取色和跟随系统深浅色一起关掉，
+                // 否则会停在「选了色但底色仍是壁纸色」这种自相矛盾的状态。已选颜色不动，关壁纸后立刻生效。
+                config.copy(backgroundColor = it, useSystemColors = false, useWallpaperColor = false)
+            }
+        )
+        host.addView(colorFold)
+        cardColorFold = colorFold
+
+        divider(host)
+        valueRow(
+            host, R.color.icon_teal, SettingsIconView.OPACITY, R.string.row_opacity, "opacity",
+            { getString(R.string.value_percent, transparencyPercent(config.backgroundColor)) }
+        ) {
+            commitNow()
+            navigate {
+                showNumberEditor(
+                    R.string.row_opacity, transparencyPercent(config.backgroundColor), 0, 100, 5,
+                    getString(R.string.value_percent, 0),
+                    getString(R.string.value_percent, 100),
+                    { getString(R.string.value_percent, it) },
+                    { config.copy(backgroundColor = withOpacity(config.backgroundColor, 100 - it)) }
+                )
+            }
+        }
+
+        // 进页面直接落到终态：已经在跟壁纸的话这段本该收起，不能每次打开都先闪一下再收。
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            updateCardColorFold(!config.useWallpaperColor, animate = false)
+        }
+        setPage(root)
+    }
+
+    /**
+     * 收起 / 展开「卡片背景色」那一段（含上方分隔线）。
+     *
+     * 为什么高度和透明度一起动：只动高度，行里文字在高度接近 0 时会被压成一条横线；只动透明度，
+     * 行位不动，看起来像幽灵。两条一起走，下面的透明度行跟着上移 / 下移，才像抽屉拉开收起。
+     */
+    private fun updateCardColorFold(visible: Boolean, animate: Boolean) {
+        val fold = cardColorFold ?: return
+        cardColorFoldAnimator?.cancel()
+        val target = if (visible) cardColorFoldHeight() else 0
+        // 动画跑到一半时当前高度写在 layoutParams 上，优先取它，才能做到「拨到一半再拨回来」立刻反向。
+        val current = fold.layoutParams.height.takeIf { it > 0 } ?: fold.height
+        val ms = IosMotion.duration(this, IosMotion.ROW_MS)
+        // 系统动画关掉（ms = 0）或本来就在终态：直接落位，不留半截高度。
+        if (!animate || ms <= 0 || current == target) {
+            applyFoldState(fold, visible, target)
+            return
+        }
+        if (visible) fold.visibility = View.VISIBLE
+        fold.layoutParams.height = current
+        fold.requestLayout()
+        val startAlpha = fold.alpha
+        cardColorFoldAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = ms.toLong()
+            interpolator = IosMotion.EASE
+            addUpdateListener { animator ->
+                val t = animator.animatedValue as Float
+                fold.layoutParams.height = (current + (target - current) * t).toInt()
+                fold.requestLayout()
+                fold.alpha = startAlpha + ((if (visible) 1f else 0f) - startAlpha) * t
+            }
+            addListener(object : AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: Animator) {
+                    cardColorFoldAnimator = null
+                    applyFoldState(fold, visible, target)
+                }
+            })
+            start()
+        }
+    }
+
+    /** 落终态：高度、透明度、可见性一次写齐，避免动画被取消后卡在中间状态。 */
+    private fun applyFoldState(fold: LinearLayout, visible: Boolean, target: Int) {
+        fold.layoutParams.height = target
+        fold.requestLayout()
+        fold.alpha = 1f
+        fold.visibility = if (visible) View.VISIBLE else View.GONE
+    }
+
+    /**
+     * 折叠段展开后的完整高度：用当前可用宽度把容器（分隔线 + 色块行）量一次。
+     *
+     * 为什么不取 fold.height：收起时它是 0，展开动画就没有终点；layoutParams 那时又可能是
+     * WRAP_CONTENT（-2），也不能直接当高度用。测量不改布局，只在需要时算一遍。
+     */
+    private fun cardColorFoldHeight(): Int {
+        val fold = cardColorFold ?: return 0
+        val width = fold.width.takeIf { it > 0 } ?: (resources.displayMetrics.widthPixels - dp(32))
+        fold.measure(
+            View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        )
+        return fold.measuredHeight.takeIf { it > 0 } ?: (dp(56) + 1)
     }
 
     private fun applyColor(updated: WidgetConfig) {
@@ -537,10 +785,13 @@ class WidgetSettingsActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             minimumHeight = dimen(R.dimen.list_row_min_height)
-            // 上下 11dp（spec §4），与 baseRow 同口径。这行有 minimumHeight 56dp 兜底：
+            // 上下 11dp（spec §4，row_padding_v），与 baseRow 同口径。这行有 minimumHeight 56dp 兜底：
             // 单行文本 + 22dp 内边距远不到 56dp，所以视觉行高不变，改的只是内容更高时（放大字号）
             // 那部分内边距。
-            setPadding(dimen(R.dimen.card_padding_h), dpf(11f), dimen(R.dimen.card_padding_h), dpf(11f))
+            setPadding(
+                dimen(R.dimen.card_padding_h), dimen(R.dimen.row_padding_v),
+                dimen(R.dimen.card_padding_h), dimen(R.dimen.row_padding_v)
+            )
             background = getDrawable(if (selected) R.drawable.bg_row_selected else R.drawable.bg_check_row)
             isClickable = true
         }
@@ -549,6 +800,7 @@ class WidgetSettingsActivity : Activity() {
         row.addView(tv, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         if (selected) row.addView(labelPx("✓", sp(R.dimen.text_body), R.color.brand))
         row.setOnClickListener { onClick() }
+        IosMotion.pressable(row)
         return row
     }
 
@@ -561,7 +813,8 @@ class WidgetSettingsActivity : Activity() {
             setPadding(dimen(R.dimen.card_padding_h), dimen(R.dimen.space_16), dimen(R.dimen.card_padding_h), dimen(R.dimen.space_8))
         }
         content.addView(labelPx(getString(R.string.color_custom), sp(R.dimen.text_headline), R.color.text_primary).apply {
-            setTypeface(typeface, Typeface.BOLD)
+            // 弹层标题与导航标题同一档：17sp + sans-serif-medium（不用 BOLD，理由见 navBar）
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         })
         content.addView(labelPx(getString(R.string.color_custom_hint), sp(R.dimen.text_footnote), R.color.text_secondary).apply {
             setPadding(0, dimen(R.dimen.space_4), 0, dimen(R.dimen.space_12))
@@ -596,7 +849,8 @@ class WidgetSettingsActivity : Activity() {
             background = getDrawable(R.drawable.bg_control_plain)
             minimumWidth = dimen(R.dimen.bar_height)
             minimumHeight = dimen(R.dimen.bar_height)
-            setTypeface(typeface, Typeface.BOLD)
+            // 主按钮同样是中等字重：iOS 弹层里「取消/确认」与标题只差颜色，不加粗
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             isClickable = true
         }
         buttons.addView(cancel)
@@ -629,8 +883,8 @@ class WidgetSettingsActivity : Activity() {
      */
     private fun cardBackground(): GradientDrawable = GradientDrawable().apply {
         shape = GradientDrawable.RECTANGLE
-        // radius_sm 恰好是 10dp，引用令牌，不在代码里写裸数字
-        cornerRadius = dimen(R.dimen.radius_sm).toFloat()
+        // 预览卡片与 App 内分组卡片同一个圆角令牌（radius_card = 10dp）
+        cornerRadius = dimen(R.dimen.radius_card).toFloat()
         setColor(cardFillColor())
     }
 
@@ -665,10 +919,8 @@ class WidgetSettingsActivity : Activity() {
     }
 
     /**
-     * 列表行基类：左右 card_padding_h，上下 11dp（spec §4「行上下 padding 11dp」）。
+     * 列表行基类：左右 card_padding_h，上下 row_padding_v（11dp，spec §4）。
      *
-     * 为什么就地写字面量而不是加 token：项目里没有 11dp 的 spacing token，
-     * 而 spec §6 硬约束禁止动 dimens.xml，所以用本类已有的 dpf(Float) 换算。
      * 为什么单行行高看起来不会变：minimumHeight 56dp 仍然管着高度
      * （11+11=22dp 内边距 + 单行文本远不到 34dp），只有内容更高的行才会真正吃到这 3dp。
      */
@@ -677,7 +929,10 @@ class WidgetSettingsActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             minimumHeight = dimen(R.dimen.list_row_min_height)
-            setPadding(dimen(R.dimen.card_padding_h), dpf(11f), dimen(R.dimen.card_padding_h), dpf(11f))
+            setPadding(
+                dimen(R.dimen.card_padding_h), dimen(R.dimen.row_padding_v),
+                dimen(R.dimen.card_padding_h), dimen(R.dimen.row_padding_v)
+            )
         }
         parent.addView(row, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
@@ -707,6 +962,7 @@ class WidgetSettingsActivity : Activity() {
         row.background = getDrawable(R.drawable.bg_row_ripple)
         row.isClickable = true
         row.setOnClickListener { onClick() }
+        IosMotion.pressable(row)
     }
 
     /** 「名称 + 开关」行：整行只有开关可点（和 iOS 一致）。 */
@@ -716,12 +972,17 @@ class WidgetSettingsActivity : Activity() {
         kind: Int,
         titleRes: Int,
         initial: Boolean,
+        enabled: Boolean = true,
         onChange: (Boolean) -> Unit
     ) {
         val row = baseRow(parent)
         rowIcon(row, colorRes, kind)
         rowTitle(row, getString(titleRes))
         val sw = IosSwitch(this).apply {
+            // 依赖没满足时置灰而不是隐藏：iOS 的禁用开关同样留在原位（灰轨道 + 灰滑块），
+            // 藏起来会让人以为这个功能不存在。降透明度是为了让「灰轨道」也看得出来是禁用态。
+            isEnabled = enabled
+            if (!enabled) alpha = 0.4f
             setChecked(initial)
             onCheckedChange = onChange
         }
@@ -754,6 +1015,55 @@ class WidgetSettingsActivity : Activity() {
         row.setOnClickListener {
             navigate { showColorList(titleRes, argbProvider(), allowTransparent, update) }
         }
+        IosMotion.pressable(row)
+    }
+
+    /**
+     * 「名称 + 生效色点 + ›」行：色点由 [argbProvider] 实时给出「最终生效的颜色」，点击进自定义二级页。
+     *
+     * 与 [colorRow] 的差别只有一点：colorRow 的色点给调色板看（要显示 config 里存的原始值，
+     * 否则选中项对不上），这里给用户看（跟随壁纸时必须显示掺色后的真实底色）。
+     */
+    private fun colorNavRow(
+        parent: LinearLayout,
+        colorRes: Int,
+        kind: Int,
+        titleRes: Int,
+        argbProvider: () -> Int,
+        onClick: () -> Unit
+    ) {
+        val row = baseRow(parent)
+        rowIcon(row, colorRes, kind)
+        rowTitle(row, getString(titleRes))
+        val swatch = dot(argbProvider())
+        row.addView(swatch, LinearLayout.LayoutParams(dp(24), dp(24)).apply {
+            leftMargin = dimen(R.dimen.space_8)
+        })
+        row.addView(chevron())
+        swatchViews.add(swatch to argbProvider)
+        row.background = getDrawable(R.drawable.bg_row_ripple)
+        row.isClickable = true
+        row.setOnClickListener { onClick() }
+        IosMotion.pressable(row)
+    }
+
+    /**
+     * 卡内说明行：只在开关置灰时出现，解释为什么不能动。
+     * 左缩进对齐上方那一行的标题（卡内 16 + 图标 24 + 间距 12 = 52dp），
+     * 让它读起来像是那一行的补充，而不是新的一条设置。
+     */
+    private fun hintRow(parent: LinearLayout, text: String) {
+        parent.addView(
+            labelPx(text, sp(R.dimen.text_footnote), R.color.text_secondary).apply {
+                setPadding(
+                    dimen(R.dimen.card_padding_h) + dimen(R.dimen.icon_size) + dimen(R.dimen.space_12),
+                    0, dimen(R.dimen.card_padding_h), dimen(R.dimen.space_12)
+                )
+            },
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        )
     }
 
     /** 红色居中操作行（恢复默认）。 */
@@ -767,6 +1077,7 @@ class WidgetSettingsActivity : Activity() {
             background = getDrawable(R.drawable.bg_row_ripple)
             isClickable = true
             setOnClickListener { onClick() }
+            IosMotion.pressable(this)
         }
         return row
     }
@@ -835,14 +1146,14 @@ class WidgetSettingsActivity : Activity() {
         setPadding(0, dimen(R.dimen.space_4), 0, dimen(R.dimen.space_12))
     }
 
-    /** iOS 导航栏：左「‹」+ 居中中等字重标题（text_title2 22sp，spec §3）。 */
+    /** iOS 导航栏：左「‹」+ 居中中等字重标题（17sp = text_headline，与其它页顶栏同一档）。 */
     private fun navBar(title: String, onBack: (() -> Unit)?): FrameLayout {
         val bar = FrameLayout(this)
         bar.layoutParams = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, dimen(R.dimen.bar_height)
         )
         if (onBack != null) {
-            val back = labelPx(getString(R.string.action_back), sp(R.dimen.text_title2), R.color.brand).apply {
+            val back = labelPx(getString(R.string.action_back), sp(R.dimen.text_headline), R.color.brand).apply {
                 background = getDrawable(R.drawable.bg_control_plain)
                 contentDescription = getString(R.string.action_back)
                 gravity = Gravity.CENTER
@@ -853,7 +1164,7 @@ class WidgetSettingsActivity : Activity() {
                 dimen(R.dimen.bar_height), dimen(R.dimen.bar_height)
             ))
         }
-        val titleView = labelPx(title, sp(R.dimen.text_title2), R.color.text_primary).apply {
+        val titleView = labelPx(title, sp(R.dimen.text_headline), R.color.text_primary).apply {
             gravity = Gravity.CENTER
             // 中等字重用字体族表达，不用 Typeface.BOLD：BOLD 在中文下笔画会糊成一块，
             // 且比 iOS 导航标题重一档（spec §1 同款提醒）。sans-serif-medium 与下方 sectionTitle
@@ -885,8 +1196,22 @@ class WidgetSettingsActivity : Activity() {
     }
 
     private fun setPage(root: LinearLayout) {
+        /*
+         * 换页之前先给「正要被盖住的那一页」留一张截图做拖动底衬：进入下一级时压栈，
+         * 返回上一级时出栈（那一级自己就是新页面了，它的上一级的图还在栈里）。
+         * 首帧（pageScroll 还是 null）没有上一页可截，跳过。
+         */
+        if (nextPageFromRight && pageHistory.isNotEmpty() && pageScroll != null) {
+            captureBackdrop()?.let { pageBackdrops.addLast(it) }
+        } else if (!nextPageFromRight && pageBackdrops.isNotEmpty()) {
+            // 只出栈、不 recycle：底衬 ImageView 可能这一刻还引用着这张图，
+            // 回收后再画一帧就会抛「Canvas: trying to use a recycled bitmap」；
+            // 引用断开后交给 GC 回收即可（API 26+ 位图内存在 native heap，GC 会释放）。
+            pageBackdrops.removeLast()
+        }
         pageAnimators.forEach { it.cancel() }
-        pageAnimators.clear()
+        pageAnimators.clear()        // 折叠动画也要停：它改的是旧页面里的行，换页后继续跑只会把上一页的高度改坏。
+        cardColorFoldAnimator?.cancel()
         val scroll = ScrollView(this).apply {
             isFillViewport = true
             overScrollMode = View.OVER_SCROLL_NEVER
@@ -895,19 +1220,74 @@ class WidgetSettingsActivity : Activity() {
             ))
         }
         setContentView(scroll)
+        pageScroll = scroll
         Insets.applyVertical(root)
-        // 页内导航的转场：新页从下方 6dp 淡入，180ms 收尾。
-        // 二级页的「‹」返回时同样是这一套，所以进出观感一致（替代原来的硬切）。
-        root.alpha = 0f
-        root.translationY = dimen(R.dimen.space_6).toFloat()
-        listOf(
-            ObjectAnimator.ofFloat(root, View.ALPHA, 0f, 1f),
-            ObjectAnimator.ofFloat(root, View.TRANSLATION_Y, root.translationY, 0f)
-        ).forEach { anim ->
-            anim.duration = PAGE_ANIM_MS
-            anim.interpolator = PAGE_EASE
-            anim.start()
-            pageAnimators += anim
+        /*
+         * 页内转场：整页横向滑入 6% 屏宽 + 180ms。
+         *
+         * 这里刻意不再做 alpha 0 → 1：setPage 是「先扔掉旧页、再装新页」，淡入意味着中间必然
+         * 有一帧整屏只剩底色，返回时看起来就是「闪一下」（真机抓帧：新页透明度约 0.15 的鬼影帧）。
+         * 只动位置、不动透明度，屏幕上始终有画好的内容，观感才接近 iOS 的「上一页原位待着，
+         * 上层页滑走」。方向由 nextPageFromRight 决定：进入二级页从右、返回从左。
+         */
+        val dx = if (suppressPageAnim) 0f else
+            resources.displayMetrics.widthPixels * 0.06f * (if (nextPageFromRight) 1f else -1f)
+        val animate = suppressPageAnim.not()
+        suppressPageAnim = false
+        nextPageFromRight = true
+        root.translationX = dx
+        if (animate) {
+            ObjectAnimator.ofFloat(root, View.TRANSLATION_X, dx, 0f).apply {
+                duration = PAGE_ANIM_MS
+                interpolator = PAGE_EASE
+                start()
+                pageAnimators += this
+            }
+        }
+        /*
+         * 底衬：页内还有上一级时贴上一页的截图，拖动露出的就是上一页本身（iOS 的观感）；
+         * 截图没拿到（理论上只有极端内存情况）就退回纯页面底色，宁可是底色，也不能露出
+         * 半透明窗口外层的卡片详情——松手再跳回页内上一级会闪一下。栈底时清空底衬，
+         * 这时露出外层真正的上一页才是对的。
+         */
+        val backdrop = pageBackdrops.lastOrNull()
+        if (backdrop != null) {
+            com.lighttodo.app.ui.IosBackGesture.setBackdrop(this, backdrop)
+        } else {
+            com.lighttodo.app.ui.IosBackGesture.setOpaqueBehind(this, pageHistory.isNotEmpty())
+        }
+    }
+
+    /**
+     * 把当前窗口画成一张位图（含状态栏 / 底部手势区，统一先铺页面底色）。
+     *
+     * 画 decorView 而不是内容视图：页面内容自带系统栏内边距，直接截内容会错位；
+     * 窗口主题是半透明的，decor 自身没有底色，所以先 drawColor 铺一层 bg_page。
+     */
+    private fun captureBackdrop(): Bitmap? {
+        val decor = window?.decorView ?: return null
+        val width = decor.width
+        val height = decor.height
+        if (width <= 0 || height <= 0) return null
+        /*
+         * 截图时把内容临时摆回原位：上一步的 180ms 滑入可能还没跑完（translationX 最多 6% 屏宽），
+         * 带偏移截下来的图会在拖动时整体偏一截。画完立刻还原，不影响正在进行的动画。
+         */
+        val content = findViewById<View>(android.R.id.content)
+        val shift = content?.translationX ?: 0f
+        content?.translationX = 0f
+        return try {
+            val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+            canvas.drawColor(getColor(R.color.bg_page))
+            decor.draw(canvas)
+            bitmap
+        } catch (error: Throwable) {
+            // 截图只是观感优化，失败就退到底色兜底，不能让换页崩掉
+            AppLog.w("LightTodoSettings", "captureBackdrop failed: ${error.message}")
+            null
+        } finally {
+            content?.translationX = shift
         }
     }
 
@@ -946,7 +1326,7 @@ class WidgetSettingsActivity : Activity() {
         // 不存在「先没有、后补上」。切开关只改内容，卡片高度不会在两帧之间来回改。
         host.removeAllViews()
         host.background = GradientDrawable().apply {
-            cornerRadius = dimen(R.dimen.radius_lg).toFloat()
+            cornerRadius = dimen(R.dimen.radius_large).toFloat()
             setColor(previewColors.background)
         }
         val leftTitle = if (config.dual) config.leftTitle else config.cardName.ifBlank { getString(R.string.card_title, widgetId) }
@@ -1048,26 +1428,28 @@ class WidgetSettingsActivity : Activity() {
     /** 取第一个 >0 的值：与卡片侧 TodoWidgetService.firstPositive 同一口径（MIN 优先）。 */
     private fun firstPositive(first: Int, second: Int): Int = if (first > 0) first else second
 
-    /** 预览里列表区的可用高度（px）：与 TodoWidgetService.fitViewport 同一套减项与安全系数。 */
-    private fun previewListAreaPx(): Int {
-        val (_, height) = previewMeasureSizePx()
-        // 顶部标题行的估算与 TodoWidgetService.fitViewport 逐字一致（8dp + 字号×1.1）。
-        // 字号必须乘 density 而不是 scaledDensity：卡片那边就是「fontSizeSp × density」
-        // （TodoWidgetService.kt:278），它的 TextPaint 同样只随 density 变。
-        // 乘 scaledDensity 的话，系统字号缩放 ≠ 1.0 时这里的 header 会按 fontScale 偏大，
-        // 可用高度随之偏小，「与卡片逐字一致」这句话就不成立了。
-        val textPx = config.fontSizeSp * resources.displayMetrics.density
-        val headerPx = dimen(R.dimen.space_8) + (textPx * 1.1f).toInt()
-        // 列表自身上下内边距（与 fitViewport 的 listPadV = 2dp + 4dp 同源）+ 底部 4dp 余量。
-        val listPadPx = dimen(R.dimen.space_2) + dimen(R.dimen.space_4)
-        // 桌面给的 options 高度是「单元格」尺寸，比卡片里列表区的真实高度大（本机实测比值 0.764），
-        // 卡片侧乘 0.76 修正；预览用同一尺寸排版，只有乘同样的系数，
-        // 「预览里看得见的行数」才等于「桌面上看得见的行数」。
-        // 不再乘 0.76：那个系数是「拿 MAX_HEIGHT（格子外框）当卡片高度」时的补偿，卡片侧
-        // 已经改用 MIN_HEIGHT 并去掉它；预览用的是同一份 options 尺寸，跟着去掉，
-        // 「预览里看得见的行数」才继续等于「桌面上看得见的行数」。
-        val usable = height - headerPx - listPadPx - dimen(R.dimen.space_4)
-        return usable.coerceAtLeast(0)
+    /**
+     * 一栏能排行的高度（px)：与桌面卡片同一份口径 —— CardMetrics 量卡片尺寸与标题行，
+     * CardBoundary 扣掉固定开销。预览不再自己抄一遍「8dp + 字号×1.1」的估算，
+     * 于是「预览里看得见的行数」和「桌面上看得见的行数」由同一行代码决定。
+     *
+     * 返回的是「行带」而不是容器高度：previewRowHeightPx 里已经含了一行的上下内边距，
+     * 累加行高时拿容器高度会多算一圈，预览就会比桌面多显一行。
+     */
+    private fun previewBandPx(): Int {
+        val (width, height) = previewMeasureSizePx()
+        // 双栏预览画的是「半张卡宽」的那一栏，与卡片侧的左栏语义相同。
+        val column = if (config.dual) 0 else CardStyle.PREVIEW_CLASSIC
+        return CardMetrics.measureSize(this, config, column, width, height)?.rowBandPx ?: 0
+    }
+
+    /**
+     * 列表容器的高度（px）：桌面卡片 setViewLayoutHeight 下发的就是它，恒由卡片尺寸决定，
+     * 与「铺了几行、勾没勾选」无关。
+     */
+    private fun previewContainerPx(): Int {
+        val pad = previewPad(if (config.dual) 0 else CardStyle.PREVIEW_CLASSIC)
+        return previewBandPx() + dp(pad.rowsTop)
     }
 
     /** 一行文字的高度（px）：用卡片同一套字号量真实控件，别拿字号乘系数去猜。 */
@@ -1088,9 +1470,13 @@ class WidgetSettingsActivity : Activity() {
      * （例如 S=1：卡片侧是 dp(0)*2 = 0，预览若用 dpf(1.0) 就是 1px），
      * 行高与行数就会和桌面不一致。
      */
-    private fun previewRowHeightPx(): Int =
-        previewLineHeightPx() + dimen(R.dimen.space_2) * 2 +
-            dp(config.rowSpacingDp / 2) * 2
+    private fun previewRowHeightPx(): Int {
+        // 行高 = max(文字盒子, 圆圈) + 行距滑块。圆圈换成自绘位图后，小字号时它会比文字高
+        // （直径下限 12dp），口径必须跟着取大值，否则预览会比桌面多放一行。
+        val textRow = previewLineHeightPx() + dimen(R.dimen.space_2) * 2
+        val circleRow = previewCircleDiameterPx()
+        return textRow.coerceAtLeast(circleRow) + dp(config.rowSpacingDp / 2) * 2
+    }
 
     /**
      * 预览每栏显示几行：按卡片真实高度算，桌面能放下几行这里就是几行。
@@ -1102,7 +1488,7 @@ class WidgetSettingsActivity : Activity() {
     private fun previewMaxRows(): Int {
         val rowPx = previewRowHeightPx().coerceAtLeast(1)
         val fit = CardStyle
-            .fitRows(previewListAreaPx(), List(CardStyle.PREVIEW_MAX_ROWS) { rowPx })
+            .fitRows(previewBandPx(), List(CardStyle.PREVIEW_MAX_ROWS) { rowPx })
             .first
         return fit.coerceAtLeast(1)
     }
@@ -1119,7 +1505,7 @@ class WidgetSettingsActivity : Activity() {
         val linePx = kotlin.math.ceil((fm.descent - fm.ascent).toDouble()).toInt().coerceAtLeast(1)
         // 同 previewRowHeightPx：按整数 dp 取一半再乘 2，奇数 S 才与卡片 rowPadV 逐像素相同。
         val rowPadPx = dp(config.rowSpacingDp / 2) * 2 + dimen(R.dimen.space_2) * 2
-        return ((previewListAreaPx() - rowPadPx).coerceAtLeast(linePx) / linePx)
+        return ((previewBandPx() - rowPadPx).coerceAtLeast(linePx) / linePx)
             .coerceIn(1, CardStyle.PREVIEW_MAX_LABEL_LINES)
     }
 
@@ -1150,6 +1536,45 @@ class WidgetSettingsActivity : Activity() {
         val pad = previewPad(column)
         val listPadH = dp(pad.rowsStart) + dp(pad.rowsEnd)
         return (listWidth - listPadH).coerceAtLeast(dp(40))
+    }
+
+    /**
+     * 空状态那一行：与桌面 setEmptyView 挂上去的 TextView 逐项对齐。
+     *
+     * 经典卡片（widget_card.xml / widget_card_notitle.xml 的 empty_text）：文案
+     * 「暂无待办，点这里添加」、内边距 8/2/8、颜色 = 文字色；**字号取布局默认值**（WidgetRenderer
+     * 对这份没有下发 setTextViewTextSize），所以这里也不设字号 —— 设成 config.fontSizeSp
+     * 反而和桌面不一样。includeFontPadding 同样保持默认（桌面那份没有关）。
+     * 双栏卡片（widget_dual.xml 的 empty_left / empty_right）：文案「点这里添加」、
+     * 内边距 10/6/6、颜色 = 已完成色（不是文字色）、字号由 WidgetRenderer 下发为 DIP。
+     */
+    private fun previewEmpty(column: Int): TextView {
+        val classic = column == CardStyle.PREVIEW_CLASSIC
+        return TextView(this).apply {
+            setText(if (classic) R.string.widget_empty else R.string.widget_empty_add)
+            setTextColor(if (classic) previewColors.text else previewColors.done)
+            if (classic) {
+                setPadding(
+                    dp(CardStyle.EMPTY_START_PADDING_DP),
+                    dp(CardStyle.EMPTY_TOP_PADDING_DP),
+                    dp(CardStyle.EMPTY_END_PADDING_DP),
+                    0
+                )
+            } else {
+                setTextSize(TypedValue.COMPLEX_UNIT_DIP, config.fontSizeSp.toFloat())
+                setPadding(
+                    dp(CardStyle.DUAL_EMPTY_START_PADDING_DP),
+                    dp(CardStyle.DUAL_EMPTY_TOP_PADDING_DP),
+                    dp(CardStyle.DUAL_EMPTY_END_PADDING_DP),
+                    0
+                )
+            }
+            // 与 labelDp 同一处理：桌面那边（RemoteViews 在 Launcher 进程里 inflate）不把 CJK
+            // 回退字体的行距算进行高，开着会让预览这行字比桌面低几像素。
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                isFallbackLineSpacing = false
+            }
+        }
     }
 
     private fun previewColumn(rows: List<PreviewRow>, titleText: String, column: Int): LinearLayout {
@@ -1190,6 +1615,19 @@ class WidgetSettingsActivity : Activity() {
             )
             col.addView(titleRow)
         }
+        // 空状态：桌面用 setEmptyView 把空状态挂到列表上（经典 empty_text、双栏 empty_left /
+        // empty_right），列表为空时卡片上就只有这一行字。预览没有 ListView，这里照它的
+        // 文案、颜色、字号、内边距画同一行；不补任何占位行 —— 预览里多一条，桌面上就少一条。
+        if (rows.isEmpty()) {
+            col.addView(
+                previewEmpty(column),
+                LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+            )
+            return col
+        }
         val list = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(pad.rowsStart), dp(pad.rowsTop), dp(pad.rowsEnd), 0)
@@ -1199,7 +1637,9 @@ class WidgetSettingsActivity : Activity() {
         // 同样的行数在桌面上会溢出被卡片底边切开。
         val rowWidthPx = previewRowWidthPx(column)
         val maxLabelLines = previewLabelMaxLines()
-        val areaPx = previewListAreaPx()
+        // 行带决定铺几行，容器高度恒等于卡片侧下发的值：两者分开，勾选/增删都不会让容器变。
+        val bandPx = previewBandPx()
+        val containerPx = previewContainerPx()
         val widthSpec = View.MeasureSpec.makeMeasureSpec(rowWidthPx, View.MeasureSpec.EXACTLY)
         val heightSpec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
         // 只测一遍：折行上限取 previewLabelMaxLines（与卡片 labelMaxLines 同一算法），
@@ -1213,7 +1653,7 @@ class WidgetSettingsActivity : Activity() {
         var shown = 0
         for (view in views) {
             val h = view.measuredHeight
-            if (shown > 0 && used + h > areaPx) break
+            if (shown > 0 && used + h > bandPx) break
             used += h
             shown++
             list.addView(view)
@@ -1221,19 +1661,15 @@ class WidgetSettingsActivity : Activity() {
         AppLog.i(
             "LightTodoPreview",
             "col=$column title=${if (config.showTitle || config.dual) 1 else 0} W=${previewCardSizePx()} " +
-                "rowW=${rowWidthPx} area=${areaPx} used=${used} shown=${shown}/${rows.size} " +
+                "rowW=${rowWidthPx} band=${bandPx} container=${containerPx} used=${used} shown=${shown}/${rows.size} " +
                 "lineH=${previewLineHeightPx()} maxLines=${maxTitleLines} rowSpacing=${config.rowSpacingDp}"
         )
-        // 列表高度 = 桌面写回卡片的那个值，与 TodoWidgetService.kt:392-393（applyViewportHeight）
-        // 的分支一一对应：
-        //   还有内容被挤掉（fit < 总数）→ used + 列表 top padding（卡片正好收在被铺满的行底）；
-        //   全部放得下            → available（0.76 的安全余量留在底部，最后一行不会被切到）。
-        // 少了后半句，预览的卡片会矮掉一截，长标题的最后一行会被底边裁掉半行。
-        // 上面的累加循环用同一条判据「used + 该行高 > areaPx 就停（但至少铺一条）」，与卡片一致。
-        val fitsAll = shown > 0 && shown == rows.size
+        // 容器高度恒等于卡片侧 setViewLayoutHeight 下发的值，与「铺了几行」无关：
+        // 桌面上装不下的整条交给列表滚动，预览的高度也必须恒定 —— 旧实现按内容算，
+        // 预览高度会随勾选跳动，正是桌面上「勾选完成后容器缩一截」那个缺陷的镜像。
         list.layoutParams = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
-            if (fitsAll) areaPx else dp(pad.rowsTop) + used
+            containerPx.coerceAtLeast(0)
         )
         col.addView(list)
         return col
@@ -1255,14 +1691,28 @@ class WidgetSettingsActivity : Activity() {
         val vPad = dp(config.rowSpacingDp / 2) * 2
         setPadding(0, vPad, 0, vPad)
         val color = if (row.done) previewColors.done else previewColors.text
+        // 圆圈与卡片同一份绘制代码（CircleMark），不再用 ○ / ● 字形：字形墨迹会超出度量框，
+        // 预览里看着正常，桌面那边行高钉死后底弧就被切掉。位图尺寸写进 LayoutParams，
+        // 行高按它算（previewRowHeightPx），与桌面量出来的行高同一口径。
+        val circlePx = previewCircleDiameterPx()
+        val circleEndPx = dp(CardStyle.CIRCLE_PADDING_END_DP)
         addView(
-            labelDp(
-                if (row.done) "●" else "○",
-                (config.fontSizeSp + CardStyle.CIRCLE_SIZE_EXTRA).coerceAtLeast(CardStyle.CIRCLE_MIN_SIZE),
-                color
-            ).apply {
-                setPadding(0, 0, dp(CardStyle.CIRCLE_PADDING_END_DP), 0)
-            }
+            android.widget.ImageView(this@WidgetSettingsActivity).apply {
+                scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+                setImageBitmap(
+                    CircleMark.bitmap(
+                        circlePx,
+                        CircleMark.strokePx(resources.displayMetrics.density),
+                        color,
+                        row.done,
+                        resources.displayMetrics.densityDpi
+                    )
+                )
+                setPadding(0, 0, circleEndPx, 0)
+            },
+            // 视图宽度 = 圆环直径 + 右间距：padding 会吃掉可绘制区域，若宽度只给 diameter，
+            // FIT_CENTER 会把圆环缩成直径 − 6dp，和卡片上的圈对不上。
+            LinearLayout.LayoutParams(circlePx + circleEndPx, circlePx)
         )
         addView(
             labelDp(row.title, config.fontSizeSp.toFloat(), color).apply {
@@ -1280,16 +1730,20 @@ class WidgetSettingsActivity : Activity() {
             },
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         )
+        // 行尾铃铛：与详情页、桌面卡片同一套颜色判定（蓝/红/灰），只画图标不写时间。
         // 与 TodoWidgetService.alarmFits 同一判据：宽度不够就整条不画。
-        // 原来是无条件画，经典卡片与窄的双栏单栏上预览会比桌面上多一段提醒文字。
-        row.alarm?.takeIf { previewAlarmFits(it, column) }?.let { summary ->
+        if (row.tone != AlarmTone.NONE && previewAlarmFits(column)) {
+            val toneColor = when (row.tone) {
+                AlarmTone.SOON -> previewColors.overdue
+                AlarmTone.PAST -> previewColors.done
+                else -> previewColors.brand
+            }
+            val dm = resources.displayMetrics
+            val iconPx = AlarmMark.sizePx(config.fontSizeSp.toFloat(), dm.density)
             addView(
-                labelDp(
-                    summary,
-                    (config.fontSizeSp - CardStyle.ALARM_SIZE_DELTA).coerceAtLeast(CardStyle.ALARM_MIN_SIZE).toFloat(),
-                    // 与 TodoWidgetService 一致：提醒作废且未完成才标红
-                    if (row.overdue) previewColors.overdue else previewColors.done
-                ).apply {
+                ImageView(this@WidgetSettingsActivity).apply {
+                    setImageBitmap(AlarmMark.bitmap(this@WidgetSettingsActivity, iconPx, toneColor, dm.densityDpi))
+                    scaleType = ImageView.ScaleType.FIT_CENTER
                     // 与 widget_row.xml 的 alarm 一致：paddingStart 4dp、paddingTop 2dp
                     setPadding(dp(CardStyle.ALARM_PADDING_START_DP), dimen(R.dimen.space_2), 0, 0)
                 }
@@ -1298,35 +1752,30 @@ class WidgetSettingsActivity : Activity() {
     }
 
     /**
-     * 预览这一列要不要画行尾提醒摘要 —— 与 TodoWidgetService.alarmFits 同一个判据：
-     * 摘要宽度 + 左内边距之外，还必须给正文留出行宽的 55%，否则这一列整条摘要都不显示。
+     * 预览这一列要不要画行尾铃铛 —— 与 TodoWidgetService.alarmFits 同一个判据：
+     * 图标宽度 + 左内边距之外，还必须给正文留出行宽的 55%，否则这一列整条铃铛都不显示。
      *
-     * 判据里用到的每一项都与卡片侧一一对应（行宽、圆圈宽、圆圈右间距、摘要字号、左内边距），
+     * 判据里用到的每一项都与卡片侧一一对应（行宽、圆圈宽、圆圈右间距、图标边长、左内边距），
      * 不自造系数；否则预览与桌面在「放不放得下」上会给出不同答案。
      */
-    private fun previewAlarmFits(summary: String, column: Int): Boolean {
-        if (summary.isEmpty()) return false
+    private fun previewAlarmFits(column: Int): Boolean {
         val rowWidthPx = previewRowWidthPx(column)
-        val circlePx = dpf(
-            (config.fontSizeSp + CardStyle.CIRCLE_SIZE_EXTRA).coerceAtLeast(CardStyle.CIRCLE_MIN_SIZE)
-        )
+        // 与卡片同一把尺子：圆圈直径与铃铛边长都取自绘位图的像素尺寸。
+        val circlePx = previewCircleDiameterPx()
         // 与 TodoWidgetService.fitViewport 的 labelWidth 同一算法（减去圆圈与圆圈右间距）
         val labelWidthPx = (rowWidthPx - circlePx - dp(CardStyle.CIRCLE_PADDING_END_DP)).coerceAtLeast(dp(24))
-        val paint = android.text.TextPaint().apply {
-            isAntiAlias = true
-            // 卡片上的字都用 DIP 测量，不能用 scaledDensity，否则系统字号放大时判据会偏移
-            textSize = (config.fontSizeSp - CardStyle.ALARM_SIZE_DELTA)
-                .coerceAtLeast(CardStyle.ALARM_MIN_SIZE) * resources.displayMetrics.density
-            typeface = if (config.bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-        }
-        val width = paint.measureText(summary).toInt() + dp(CardStyle.ALARM_PADDING_START_DP)
+        val iconPx = AlarmMark.sizePx(config.fontSizeSp.toFloat(), resources.displayMetrics.density)
+        val width = iconPx + dp(CardStyle.ALARM_PADDING_START_DP)
         return labelWidthPx - width >= (labelWidthPx * 0.45f).toInt()
     }
 
     /**
-     * 预览数据：优先取这张卡片的真实待办 —— 与桌面卡片同一个数据源、同一套过滤与排序，
-     * 所以「显示已完成 / 已完成沉底 / 排序 / 双栏归属」在预览里看到的和桌面上完全一致。
-     * 卡片还没有待办时退回内置样例，只为撑出版式（文字内容与真实数据无关）。
+     * 预览数据：与桌面卡片同一个数据源、同一套过滤与排序，所以「显示已完成 / 已完成沉底 /
+     * 排序 / 双栏归属」在预览里看到的和桌面上完全一致。
+     *
+     * 卡片没有待办时返回空表：这时桌面上是 setEmptyView 挂出来的那句空状态，预览由
+     * [previewEmpty] 照着画一份。这里不再退回内置样例行 —— 那会让预览凭空多出几条桌面上
+     * 根本不存在的待办，和「预览等于桌面」直接冲突。
      */
     private fun previewRows(column: Int): List<PreviewRow> {
         val all = TodoRepository.get(this).snapshot(widgetId)
@@ -1337,19 +1786,10 @@ class WidgetSettingsActivity : Activity() {
             config.sortMode == WidgetConfig.SORT_NEWEST_FIRST,
             config.sinkDone
         )
-        if (sorted.isNotEmpty()) {
-            val now = System.currentTimeMillis()
-            return sorted.take(previewMaxRows()).map { item ->
-                val reminder = item.reminder?.takeIf { it.enabled && !item.done }
-                PreviewRow(
-                    item.title,
-                    item.done,
-                    reminder?.let { ReminderSchedule.summary(it, now) },
-                    reminder != null && ReminderSchedule.isExpired(reminder, now)
-                )
-            }
+        return sorted.take(previewMaxRows()).map { item ->
+            // 颜色判定与卡片详情页同一个函数：预览看到的铃铛颜色就是桌面上的颜色。
+            PreviewRow(item.title, item.done, ReminderTone.of(item.reminder, item.done))
         }
-        return if (column == 1) SAMPLE_RIGHT else SAMPLE_LEFT
     }
 
     /** 卡片上的文字用 DIP：不随系统字号缩放（RemoteViews 就是这么算的），预览必须一致。 */
@@ -1367,6 +1807,10 @@ class WidgetSettingsActivity : Activity() {
     }
 
     private fun dpf(value: Float): Int = (value * resources.displayMetrics.density + 0.5f).toInt()
+
+    /** 圆圈直径（px）：与卡片侧 CircleMark.diameterPx 同一个公式，预览与桌面不会分叉。 */
+    private fun previewCircleDiameterPx(): Int =
+        CircleMark.diameterPx(config.fontSizeSp.toFloat(), resources.displayMetrics.density)
 
     // ---------- 配置与落盘 ----------
 
@@ -1459,12 +1903,11 @@ class WidgetSettingsActivity : Activity() {
         }
     }
 
-    /** 预览行：标题 + 是否完成 + 提醒摘要（null = 无提醒）。 */
+    /** 预览行：标题 + 是否完成 + 行尾铃铛三态（NONE = 无提醒或已完成）。 */
     private data class PreviewRow(
         val title: String,
         val done: Boolean,
-        val alarm: String?,
-        val overdue: Boolean = false
+        val tone: AlarmTone
     )
 
     companion object {
@@ -1478,22 +1921,6 @@ class WidgetSettingsActivity : Activity() {
         private const val PAGE_ANIM_MS = IosMotion.PAGE_MS
 
         private val PAGE_EASE = IosMotion.EASE
-
-        /** 样例提醒摘要：只看版式，不表示真的有提醒。 */
-        private const val SAMPLE_ALARM = "明天 09:00"
-
-        /** 卡片还没有待办时的样例行，只用来撑出版式。 */
-        private val SAMPLE_LEFT = listOf(
-            PreviewRow("买牛奶", false, null),
-            PreviewRow("给妈妈打电话", false, null),
-            PreviewRow("交房租", true, null)
-        )
-
-        private val SAMPLE_RIGHT = listOf(
-            PreviewRow("写周报", false, SAMPLE_ALARM),
-            PreviewRow("预约体检", false, null),
-            PreviewRow("取快递", true, null)
-        )
 
         /** 色彩列表：15 个常用值 + 自定义入口。颜色是小组件卡片上的实际取色，不走深浅色令牌。 */
         private val PALETTE: List<Pair<Int, Int>> = listOf(

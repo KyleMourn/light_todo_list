@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   LightTodo 设计令牌 · 尺寸
-  阶梯遵循 4dp 栅格；圆角沿用 iOS 观感（卡片 16~18dp、弹层 28dp、胶囊全圆）。
+  阶梯遵循 4dp 栅格；圆角按「用在哪」命名（卡片 10dp / 控件 12dp / alert 14dp / sheet 顶部 12dp），
+  不再用 sm/md/lg 这类按大小命名的令牌，避免改值连坐。
   布局里禁止再写裸数字（除 0、match_parent、wrap_content）。
 -->
 <resources>
@@ -25,14 +26,19 @@
     <dimen name="space_24">24dp</dimen>
     <dimen name="space_28">28dp</dimen>
     <dimen name="space_32">32dp</dimen>
+    <!-- sheet 顶部把手宽 36dp：比 32 大一档，视觉上才像一条「握把」而不是色块 -->
+    <dimen name="space_36">36dp</dimen>
 
-    <!-- ===== 圆角 ===== -->
-    <dimen name="radius_sm">10dp</dimen>   <!-- 小标签 -->
-    <dimen name="radius_md">12dp</dimen>   <!-- 控件 -->
-    <dimen name="radius_lg">16dp</dimen>   <!-- 卡片 -->
-    <dimen name="radius_xl">20dp</dimen>   <!-- 大卡片 -->
-    <dimen name="radius_sheet">28dp</dimen><!-- 弹层 -->
-    <dimen name="radius_pill">100dp</dimen><!-- 胶囊 -->
+    <!-- ===== 圆角 =====
+         iOS 的圆角是分层的：分组卡片 10pt、输入框与分段控件 12pt、居中 alert 14pt、
+         底部 sheet 顶部 12pt。命名一律按「用在哪」而不是「大小」：上一轮 radius_sm(10dp)
+         被当成卡片圆角用，名字写「小标签」，语义与用法错位，改值时会连坐。 -->
+    <dimen name="radius_card">10dp</dimen>      <!-- 分组卡片 / 卡内行 -->
+    <dimen name="radius_control">12dp</dimen>   <!-- 输入框 / 分段控件 -->
+    <dimen name="radius_alert">14dp</dimen>     <!-- 居中确认弹窗（iOS alert） -->
+    <dimen name="radius_sheet">12dp</dimen>     <!-- 底部 sheet 顶部圆角 -->
+    <dimen name="radius_large">16dp</dimen>     <!-- 大卡片 / 应用内组件预览 -->
+    <dimen name="radius_pill">100dp</dimen>     <!-- 胶囊按钮 / 色块 -->
 
     <!-- ===== 页面布局 ===== -->
     <dimen name="page_padding_h">20dp</dimen>
@@ -41,6 +47,9 @@
     <dimen name="bar_height">44dp</dimen>          <!-- 导航栏点击区 -->
     <dimen name="card_padding_h">16dp</dimen>
     <dimen name="card_padding_v">14dp</dimen>
+    <!-- 分组列表行的上下内边距（spec §4）：比卡片内边距小 3dp，
+         44dp 最小行高下多出来的 3dp 让单行看起来更紧凑，和 iOS 一致。 -->
+    <dimen name="row_padding_v">11dp</dimen>
     <dimen name="list_row_min_height">56dp</dimen>
     <dimen name="touch_min">44dp</dimen>           <!-- 最小可点区（HIG） -->
 
@@ -52,6 +61,14 @@
     <dimen name="control_height">44dp</dimen>
     <dimen name="dialog_min_width">280dp</dimen>
     <dimen name="picker_dialog_width">320dp</dimen>
+
+    <!-- ===== iOS 滚轮（WheelView）===== -->
+    <!-- 行高即高亮带高度：WheelView.ROW_HEIGHT_DP 与它必须同步，否则行文字会压着灰带边沿。 -->
+    <dimen name="wheel_row_height">32dp</dimen>
+    <!-- 弹层滚轮区高度 = 可见 5 行 × 32dp：固定高度让可视区恰好切在行边界上，不露半行。 -->
+    <dimen name="wheel_picker_height">160dp</dimen>
+    <!-- UIDatePicker 的滚轮字号比 22sp 的标题小一档：20sp 的数字才在 32dp 行里留得出上下呼吸。 -->
+    <dimen name="wheel_text">20sp</dimen>
 
     <!-- ===== 桌面小组件 ===== -->
     <dimen name="widget_radius">18dp</dimen>

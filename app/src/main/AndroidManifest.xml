@@ -27,21 +27,26 @@
             </intent-filter>
         </activity>
 
+        <!-- 四个二级页都用 AppTheme.Page：半透明窗口，跟手返回时能看见下一层的上一页。
+             见 res/values/themes.xml 的 AppTheme.Page 与 ui/IosBackGesture.kt。 -->
         <activity
             android:name=".CardDetailActivity"
             android:exported="false"
-            android:launchMode="singleTop" />
+            android:launchMode="singleTop"
+            android:theme="@style/AppTheme.Page" />
 
         <activity
             android:name=".EditTodoActivity"
             android:exported="false"
             android:launchMode="singleTop"
+            android:theme="@style/AppTheme.Page"
             android:windowSoftInputMode="stateVisible|adjustResize" />
 
         <activity
             android:name=".WidgetSettingsActivity"
             android:exported="false"
-            android:label="@string/action_widget_settings" />
+            android:label="@string/action_widget_settings"
+            android:theme="@style/AppTheme.Page" />
 
         <service
             android:name=".widget.TodoWidgetService"
@@ -87,7 +92,8 @@
 
         <activity
             android:name=".ReminderSettingsActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/AppTheme.Page" />
 
         <receiver
             android:name=".widget.DualWidgetReceiver"

@@ -23,6 +23,18 @@
         <item name="android:windowAnimationStyle">@style/Anim.Push</item>
     </style>
 
+
+    <!--
+      二级页（卡片详情 / 修改待办 / 提醒设置 / 外观）专用：半透明窗口 + 透明窗口底色。
+      这样「跟手返回」拖动页面根布局时，露出来的是下一层窗口里真正的上一页，而不是一块纯色。
+      页面自己的底色必须由各页根布局画（activity_*.xml 的 android:background="@color/bg_page"、
+      外观页的 pageRoot()）：窗口一旦有 windowBackground，那块底色就不跟内容走，拖动时又会盖住上一页。
+    -->
+    <style name="AppTheme.Page" parent="AppTheme">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+    </style>
+
     <style name="AppTheme.Dialog" parent="android:Theme.Material.Dialog.Alert">
         <!-- 弹层动画：与 values/themes.xml 的 AppTheme.Dialog 保持一致，
              否则深色模式下弹层会退回系统默认动画。 -->
