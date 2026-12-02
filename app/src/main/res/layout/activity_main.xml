@@ -2,99 +2,135 @@
 <!--
   首页：大标题 + 卡片清单。
   间距/圆角/字阶全部引用设计令牌；paddingTop/Bottom 交给 ui/Insets 追加系统栏内边距。
+
+  结构（复刻 iOS 大标题导航）：
+  - ScrollView 顶部留出「状态栏 + 44dp 导航栏」的高度（clipToPadding 保持默认 true），
+    内容因此从导航栏下方开始，滚动时不会从标题底下钻出来；
+  - 导航栏浮在上层且初始完全透明，滚动到大约一个导航栏高度后小标题淡入；
+  - 大标题随滚动同时淡出并做轻微视差位移（MainActivity 绑定 ScrollView 的滚动量）。
 -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_page"
-    android:clipToPadding="false"
-    android:fillViewport="true"
-    android:scrollbars="none">
+    android:background="@color/bg_page">
 
-    <LinearLayout
-        android:id="@+id/content"
+    <ScrollView
+        android:id="@+id/scroll"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingStart="@dimen/card_padding_h"
-        android:paddingTop="@dimen/page_padding_top"
-        android:paddingEnd="@dimen/card_padding_h"
-        android:paddingBottom="@dimen/page_padding_bottom">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/app_name"
-            style="@style/Text.LargeTitle" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_8"
-            android:text="@string/home_subtitle"
-            style="@style/Text.Footnote" />
-
-        <!-- 字号/字距/字重/颜色全部由 Text.SectionHeader 提供（spec §1）；
-             这里只留与样式无关的间距、缩进和可见性，避免同一组数值两处各写一半。 -->
-        <TextView
-            android:id="@+id/section"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_28"
-            android:layout_marginBottom="@dimen/space_8"
-            android:paddingStart="@dimen/card_padding_h"
-            android:text="@string/home_section"
-            android:visibility="gone"
-            style="@style/Text.SectionHeader" />
+        android:layout_height="match_parent"
+        android:clipToPadding="true"
+        android:fillViewport="true"
+        android:paddingTop="@dimen/bar_height"
+        android:scrollbars="none">
 
         <LinearLayout
-            android:id="@+id/cards"
+            android:id="@+id/content"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical" />
-
-        <!-- 空状态：居中标题 + 一键添加 + 手动添加的说明 -->
-        <LinearLayout
-            android:id="@+id/empty"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_32"
-            android:gravity="center_horizontal"
             android:orientation="vertical"
-            android:visibility="gone">
+            android:paddingStart="@dimen/card_padding_h"
+            android:paddingTop="@dimen/page_padding_top"
+            android:paddingEnd="@dimen/card_padding_h"
+            android:paddingBottom="@dimen/page_padding_bottom">
 
             <TextView
+                android:id="@+id/large_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/home_empty"
-                style="@style/Text.Headline" />
-
-            <!-- 自绘胶囊按钮：系统 Button 会带 Material 背景与涟漪，与其余 iOS 风控件不一致 -->
-            <TextView
-                android:id="@+id/empty_action"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_20"
-                android:text="@string/action_add_widget"
-                style="@style/Button.Primary" />
+                android:text="@string/app_name"
+                style="@style/Text.LargeTitle" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_8"
+                android:text="@string/home_subtitle"
+                style="@style/Text.Footnote" />
+
+            <!-- 字号/字距/字重/颜色全部由 Text.SectionHeader 提供（spec §1）；
+                 这里只留与样式无关的间距、缩进和可见性，避免同一组数值两处各写一半。 -->
+            <TextView
+                android:id="@+id/section"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_28"
+                android:layout_marginBottom="@dimen/space_8"
+                android:paddingStart="@dimen/card_padding_h"
+                android:text="@string/home_section"
+                android:visibility="gone"
+                style="@style/Text.SectionHeader" />
+
+            <LinearLayout
+                android:id="@+id/cards"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <!-- 空状态：居中标题 + 一键添加 + 手动添加的说明 -->
+            <LinearLayout
+                android:id="@+id/empty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_32"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/home_empty"
+                    style="@style/Text.Headline" />
+
+                <!-- 自绘胶囊按钮：系统 Button 会带 Material 背景与涟漪，与其余 iOS 风控件不一致 -->
+                <TextView
+                    android:id="@+id/empty_action"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_20"
+                    android:text="@string/action_add_widget"
+                    style="@style/Button.Primary" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_16"
+                    android:gravity="center"
+                    android:text="@string/home_hint"
+                    style="@style/Text.Caption" />
+            </LinearLayout>
+
+            <!-- 有卡片时的页脚提示：左对齐到卡内文字起点（16 + 16 = 32dp）。
+                 居中长句换行后会断在词中间，观感像报错信息；iOS 的说明文案一律左对齐、贴齐内容。 -->
+            <TextView
+                android:id="@+id/hint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_16"
-                android:gravity="center"
-                android:text="@string/home_hint"
+                android:paddingStart="@dimen/card_padding_h"
+                android:paddingEnd="@dimen/card_padding_h"
+                android:text="@string/home_hint_more"
+                android:visibility="gone"
                 style="@style/Text.Caption" />
         </LinearLayout>
+    </ScrollView>
+
+    <!-- 折叠后的导航栏：透明底、只有居中标题。页面上滚时它才「出现」，而不是一直占着视觉 -->
+    <FrameLayout
+        android:id="@+id/nav_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@android:color/transparent">
 
         <TextView
-            android:id="@+id/hint"
+            android:id="@+id/nav_title"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_28"
+            android:layout_height="@dimen/bar_height"
+            android:alpha="0"
             android:gravity="center"
-            android:text="@string/home_hint"
-            android:visibility="gone"
-            style="@style/Text.Caption" />
-    </LinearLayout>
-</ScrollView>
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="@string/app_name"
+            style="@style/Text.NavTitle" />
+    </FrameLayout>
+</FrameLayout>

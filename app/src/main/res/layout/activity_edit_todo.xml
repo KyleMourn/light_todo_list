@@ -24,8 +24,7 @@
             android:background="@drawable/bg_control_plain"
             android:gravity="center"
             android:text="@string/action_back"
-            android:textColor="@color/brand"
-            android:textSize="@dimen/text_title2" />
+            style="@style/Text.NavAction" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -33,10 +32,8 @@
             android:layout_gravity="center"
             android:includeFontPadding="false"
             android:maxLines="1"
-            android:fontFamily="sans-serif-medium"
             android:text="@string/edit_todo_title"
-            android:textColor="@color/text_primary"
-            android:textSize="@dimen/text_title2" />
+            style="@style/Text.NavTitle" />
     </FrameLayout>
 
     <!-- 提醒入口：点开与卡片详情同一个提醒设置页；摘要由代码填充 -->
@@ -69,8 +66,7 @@
             android:layout_marginStart="@dimen/space_12"
             android:layout_weight="1"
             android:text="@string/rem_title"
-            android:textColor="@color/text_primary"
-            android:textSize="@dimen/text_body" />
+            style="@style/Text.Body" />
 
         <TextView
             android:id="@+id/reminder_text"
@@ -79,8 +75,7 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:text="@string/rem_entry"
-            android:textColor="@color/text_secondary"
-            android:textSize="@dimen/text_body" />
+            style="@style/Text.RowValue" />
     </LinearLayout>
 
     <!-- 置顶：开关式行，等价于原来行尾的图钉 -->
@@ -115,8 +110,7 @@
             android:layout_marginStart="@dimen/space_12"
             android:layout_weight="1"
             android:text="@string/edit_pin_title"
-            android:textColor="@color/text_primary"
-            android:textSize="@dimen/text_body" />
+            style="@style/Text.Body" />
 
         <com.lighttodo.app.ui.IosSwitch
             android:id="@+id/pin_switch"
@@ -124,7 +118,12 @@
             android:layout_height="wrap_content" />
     </LinearLayout>
 
-    <!-- 正文：直接铺在页面底色上，进来就聚焦编辑 -->
+    <!--
+      正文：直接铺在页面底色上，进来就聚焦编辑。
+      inputType 必须是 textMultiLine：设为纯 text 时 TextView.setInputType 会顺手 setSingleLine(true)，
+      长标题就变成一行横向滚动、首尾被裁掉（真机实测）。这里要的是像 iOS 提醒事项那样按宽度自动换行。
+      回车键用 actionDone（键盘「完成」）而不是插入换行：标题存进库里只有一行，小组件行也按一行渲染。
+    -->
     <EditText
         android:id="@+id/edit"
         android:layout_width="match_parent"
@@ -134,12 +133,12 @@
         android:gravity="top|start"
         android:hint="@string/edit_todo_hint"
         android:includeFontPadding="false"
-        android:inputType="text"
+        android:imeOptions="actionDone"
+        android:inputType="textMultiLine"
         android:lineSpacingMultiplier="1.15"
         android:minHeight="@dimen/touch_min"
-        android:textColor="@color/text_primary"
         android:textColorHint="@color/text_tertiary"
-        android:textSize="@dimen/text_body" />
+        style="@style/Text.Body" />
 
     <!-- 删除：iOS 的破坏性操作，单独一张卡、文字居中 -->
     <TextView
@@ -155,5 +154,5 @@
         android:paddingBottom="@dimen/card_padding_v"
         android:text="@string/action_delete"
         android:textColor="@color/text_danger"
-        android:textSize="@dimen/text_body" />
+        style="@style/Text.Body" />
 </LinearLayout>

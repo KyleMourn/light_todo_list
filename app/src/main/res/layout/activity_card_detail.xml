@@ -25,8 +25,7 @@
             android:background="@drawable/bg_control_plain"
             android:gravity="center"
             android:text="@string/action_back"
-            android:textColor="@color/brand"
-            android:textSize="@dimen/text_title2" />
+            style="@style/Text.NavAction" />
 
         <TextView
             android:id="@+id/card_title"
@@ -38,7 +37,7 @@
             android:ellipsize="end"
             android:gravity="center"
             android:maxLines="1"
-            style="@style/Text.Headline" />
+            style="@style/Text.NavTitle" />
 
         <TextView
             android:id="@+id/card_settings"
@@ -51,8 +50,7 @@
             android:paddingStart="@dimen/space_10"
             android:paddingEnd="@dimen/space_10"
             android:text="@string/action_widget_settings"
-            android:textColor="@color/brand"
-            android:textSize="@dimen/text_body" />
+            style="@style/Text.NavAction" />
     </FrameLayout>
 
     <LinearLayout
@@ -129,9 +127,8 @@
             android:maxLines="1"
             android:paddingStart="0dp"
             android:paddingEnd="@dimen/space_8"
-            android:textColor="@color/text_primary"
             android:textColorHint="@color/text_tertiary"
-            android:textSize="@dimen/text_body" />
+            style="@style/Text.Body" />
 
         <TextView
             android:id="@+id/add"
@@ -143,8 +140,7 @@
             android:paddingStart="@dimen/space_10"
             android:paddingEnd="@dimen/space_10"
             android:text="@string/action_add"
-            android:textColor="@color/brand"
-            style="@style/Text.Headline" />
+            style="@style/Text.NavAction" />
     </LinearLayout>
 
     <TextView
