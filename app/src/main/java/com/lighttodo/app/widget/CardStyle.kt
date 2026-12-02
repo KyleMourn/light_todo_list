@@ -52,6 +52,16 @@ object CardStyle {
     const val DUAL_TITLE_TOP_PADDING_DP = 8
     const val DUAL_ROWS_TOP_PADDING_DP = 2
 
+    /**
+     * 双栏空状态那句「点这里添加」的内边距（dp）：左 10、上 6、右 6（bottom 固定 0）。
+     *
+     * 原先是写死在 widget_dual.xml 里的；预览要照着桌面空白卡片画同一行字，必须和桌面取同一份
+     * 数值，所以挪到这里由 WidgetRenderer 下发（经典卡片的 EMPTY_* 也是这么做的）。
+     */
+    const val DUAL_EMPTY_START_PADDING_DP = 10
+    const val DUAL_EMPTY_TOP_PADDING_DP = 6
+    const val DUAL_EMPTY_END_PADDING_DP = 6
+
     /** 双栏中间那条竖线的宽度（dp）。 */
     const val DUAL_DIVIDER_WIDTH_DP = 1
 
@@ -63,18 +73,26 @@ object CardStyle {
 
     // ---------- 行渲染（卡片内列表的每一行） ----------
 
-    /** 圆圈字号 = 卡片字号 + 5，且不小于 16（与字号同为 dp 浮点值）。 */
-    const val CIRCLE_SIZE_EXTRA = 5f
-    const val CIRCLE_MIN_SIZE = 16f
+    /** 圆圈直径 = 卡片字号 + 0，且不小于 12（与字号同为 dp 浮点值；默认 13sp → 13dp）。 */
+    const val CIRCLE_SIZE_EXTRA = 0f
+    const val CIRCLE_MIN_SIZE = 12f
+
+    /**
+     * 圆圈的描边宽度（dp）：1.2dp —— 圈缩到 13dp 后描边要跟着收细，否则内孔被吃掉、看着像个实心点。
+     *
+     * 圆圈现在由 CircleMark 用 Canvas 自绘（桌面卡片、外观页预览同一份代码，选择器静态预览用
+     * 等价的 shape/vector 资源），描边和直径都由这里说了算 —— 不再依赖「○」这个符号字形。
+     */
+    const val CIRCLE_STROKE_DP = 1.2f
 
     /** 圆圈只留右侧间距；上下再留内边距会把行高顶大，卡片里能放下的行数就少。 */
     const val CIRCLE_PADDING_END_DP = 6
 
-    /** 行尾提醒摘要字号 = 卡片字号 - 2，且不小于 8。 */
-    const val ALARM_SIZE_DELTA = 2
-    const val ALARM_MIN_SIZE = 8
+    /** 行尾铃铛图标边长 = 卡片字号 - 2（sp 当 dp 用），且不小于 10dp；比正文略小，不抢标题。 */
+    const val ALARM_ICON_DELTA = 2
+    const val ALARM_ICON_MIN_DP = 10
 
-    /** 行尾提醒摘要的左内边距（与 widget_row.xml 里 alarm 的 paddingStart 一致）。 */
+    /** 行尾铃铛图标的左内边距（与 widget_row.xml 里 alarm 的 paddingStart 一致）。 */
     const val ALARM_PADDING_START_DP = 4
 
     /** 与 widget_row.xml 里 label 的 android:lineSpacingMultiplier 保持一致。 */

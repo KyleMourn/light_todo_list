@@ -8,12 +8,13 @@ import com.lighttodo.app.R
 import com.lighttodo.app.util.AppLog
 
 /**
- * 一张卡片最终使用的四个颜色。
+ * 一张卡片最终使用的五个颜色。
  *
- * overdue 只用于「提醒作废且未完成」的行尾摘要（见 ReminderSchedule.isExpired），
- * 不参与标题/圆圈着色 —— 标题变红会把整张卡读成报警牌。
+ * overdue 除了「提醒作废且未完成」的行尾摘要（见 ReminderSchedule.isExpired），还用于
+ * 「15 分钟内就要响」的行尾铃铛；brand 则是普通待设置的铃铛 —— 两者都不参与标题/圆圈着色，
+ * 标题变红会把整张卡读成报警牌。
  */
-data class WidgetColors(val background: Int, val text: Int, val done: Int, val overdue: Int)
+data class WidgetColors(val background: Int, val text: Int, val done: Int, val overdue: Int, val brand: Int)
 
 /**
  * 卡片取色的唯一入口：用户自定义 → 令牌色（随系统深浅色）→ 可选的壁纸底色。
@@ -23,6 +24,7 @@ data class WidgetColors(val background: Int, val text: Int, val done: Int, val o
  *
  * 优先级：用户在设置页显式选过色（useSystemColors = false）时一切以用户为准；
  * 否则走 values / values-night 的令牌；最后才叠加可选的壁纸色。
+ * 卡片背景透明度（backgroundColor 的 alpha）在两种来源之上统一生效，见 [withAlpha]。
  */
 object WidgetPalette {
 
@@ -46,15 +48,31 @@ object WidgetPalette {
                 config.backgroundColor,
                 config.textColor,
                 config.doneTextColor,
-                context.getColor(R.color.text_danger)
+                context.getColor(R.color.text_danger),
+                context.getColor(R.color.brand)
             )
         }
         val text = context.getColor(R.color.text_primary)
         val done = context.getColor(R.color.text_secondary)
         val tokenBackground = context.getColor(R.color.card_bg)
         val tinted = if (config.useWallpaperColor) wallpaperTint(context, tokenBackground) else null
-        val background = if (tinted != null && contrastOk(tinted, text)) tinted else tokenBackground
-        return WidgetColors(background, text, done, context.getColor(R.color.text_danger))
+        val base = if (tinted != null && contrastOk(tinted, text)) tinted else tokenBackground
+        // 透明度盖在最终底色上：掺过壁纸色的底色同样适用，否则跟随系统 / 壁纸时拉透明度毫无反应。
+        return WidgetColors(
+            withAlpha(base, config.backgroundColor), text, done, context.getColor(R.color.text_danger),
+            context.getColor(R.color.brand)
+        )
+    }
+
+    /**
+     * 把用户选的背景色里的 alpha 搬到底色上，RGB 仍取底色。
+     *
+     * 为什么只搬 alpha：底色的 RGB 有自己的来源（令牌色或壁纸掺色），而「背景透明度」是用户
+     * 唯一能控制的不透明度，只有 alpha 该被搬过去。完全不透明时直接返回，省掉一次位运算。
+     */
+    private fun withAlpha(base: Int, override: Int): Int {
+        val alpha = Color.alpha(override)
+        return if (alpha == 255) base else Color.argb(alpha, Color.red(base), Color.green(base), Color.blue(base))
     }
 
     /** 取壁纸主色与底色混合；取不到（API 低、壁纸色为空、ROM 不给）就返回 null 走回落。 */

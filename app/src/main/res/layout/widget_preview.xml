@@ -66,15 +66,13 @@
             android:paddingTop="@dimen/space_4"
             android:paddingEnd="3dp">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:includeFontPadding="false"
-                android:paddingTop="@dimen/space_2"
-                android:paddingEnd="3dp"
-                android:text="○"
-                android:textColor="@color/widget_preview_text"
-                android:textSize="18dp" />
+            <ImageView
+                android:layout_width="19dp"
+                android:layout_height="13dp"
+                android:importantForAccessibility="no"
+                android:paddingEnd="6dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/widget_ring" />
 
             <TextView
                 android:layout_width="0dp"
@@ -100,15 +98,13 @@
             android:paddingTop="@dimen/space_4"
             android:paddingEnd="3dp">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:includeFontPadding="false"
-                android:paddingTop="@dimen/space_2"
-                android:paddingEnd="3dp"
-                android:text="●"
-                android:textColor="@color/widget_preview_text_done"
-                android:textSize="18dp" />
+            <ImageView
+                android:layout_width="19dp"
+                android:layout_height="13dp"
+                android:importantForAccessibility="no"
+                android:paddingEnd="6dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/widget_dot_done" />
 
             <TextView
                 android:layout_width="0dp"
@@ -134,15 +130,13 @@
             android:paddingTop="@dimen/space_4"
             android:paddingEnd="3dp">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:includeFontPadding="false"
-                android:paddingTop="@dimen/space_2"
-                android:paddingEnd="3dp"
-                android:text="○"
-                android:textColor="@color/widget_preview_text"
-                android:textSize="18dp" />
+            <ImageView
+                android:layout_width="19dp"
+                android:layout_height="13dp"
+                android:importantForAccessibility="no"
+                android:paddingEnd="6dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/widget_ring" />
 
             <TextView
                 android:layout_width="0dp"

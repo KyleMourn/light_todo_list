@@ -3,6 +3,7 @@ package com.lighttodo.app.widget
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
@@ -11,7 +12,8 @@ import com.lighttodo.app.R
 import com.lighttodo.app.data.TodoItem
 import com.lighttodo.app.data.TodoRepository
 import com.lighttodo.app.data.sortForDisplay
-import com.lighttodo.app.reminder.ReminderSchedule
+import com.lighttodo.app.reminder.AlarmTone
+import com.lighttodo.app.reminder.ReminderTone
 import com.lighttodo.app.util.AppLog
 
 /**
@@ -49,7 +51,9 @@ class TodoViewsFactory(
         WidgetConfig.DEFAULT_TEXT_COLOR,
         WidgetConfig.DEFAULT_DONE_COLOR,
         // 只是首帧的占位值，真正取色统一走 WidgetPalette.resolve（含深浅色 token）
-        0xFFFF3B30.toInt()
+        0xFFFF3B30.toInt(),
+        // 行尾铃铛的常规蓝：同样只是占位，真值来自 brand token
+        0xFF0A84FF.toInt()
     )
 
     /** 上一轮估算时算出的 label 可用宽度；行尾摘要是否显示也按它判断，保证估算与渲染一致。 */
@@ -74,6 +78,16 @@ class TodoViewsFactory(
      */
     private var rowHeights: IntArray = IntArray(0)
 
+    /**
+     * 每条待办在测量时折了几行（px 行高的姊妹量），与 items 一一对应。
+     *
+     * 行高被钉死之后，行内文字必须也正好只排这么多行：桌面进程量出来的宽度可能比这里窄
+     * 一两像素，同样的标题就会多折一行 —— 多出来的那一行会被钉死的行高从中间切开，
+     * 又变成「半行字」。把 maxLines 设成测出来的行数，多出的文字用省略号收尾，
+     * 行框里永远不会出现被裁掉一半的字形。
+     */
+    private var rowLines: IntArray = IntArray(0)
+
     override fun onCreate() = Unit
 
     override fun onDataSetChanged() {
@@ -86,11 +100,13 @@ class TodoViewsFactory(
         val inColumn = if (column == 1) all.filter { it.column == 1 } else all.filter { it.column != 1 }
         // 关掉「显示已完成」时，已完成条目不进列表（数据不删，只是不展示）
         val visible = if (config.showDone) inColumn else inColumn.filter { !it.done }
-        // 列表里放全部条目（靠滚动看），另外算一个「停在整行之间」的视口高度写回卡片，
-        // 这样静止时最后一行不会被卡片底边切成半行。
+        // 列表里放全部条目（靠滚动看）；容器高度由卡片尺寸决定（CardMetrics / CardBoundary），
+        // 这里只负责按真实行高把最后一条完整行钉在容器底部。
         val display = sortForDisplay(visible, newestFirst, config.sinkDone)
-        items = display
-        applyViewportHeight(fitViewport(display))
+        // 交给适配器的只有「完整放得下的行」：列表内容的总高不会超过容器，
+        // 桌面就没有可裁切的东西 —— 半行在数据层面就不可能存在（见 fitViewport）。
+        val shown = fitViewport(display)
+        items = display.take(shown)
         val since = TodoWidgetReceiver.lastToggleAt
         if (since > 0) {
             AppLog.i(
@@ -113,12 +129,22 @@ class TodoViewsFactory(
         fun dp(value: Float) = (value * density + 0.5f).toInt()
 
         view.setViewVisibility(R.id.circle, View.VISIBLE)
-        view.setTextViewText(R.id.circle, if (item.done) "●" else "○")
-        view.setTextColor(R.id.circle, if (item.done) colors.done else colors.text)
-        // 圆圈比文字大一号，只留右侧间距：上下再留内边距会把行高顶到 80px，
-        // 行高一旦变大，卡片里能放下的行数就少，最后一行就会被列表视口切成半行。
-        val circleSize = (size + CardStyle.CIRCLE_SIZE_EXTRA).coerceAtLeast(CardStyle.CIRCLE_MIN_SIZE)
-        view.setTextViewTextSize(R.id.circle, TypedValue.COMPLEX_UNIT_DIP, circleSize)
+        // 圆圈是自绘位图（CircleMark），不再用 ○ / ● 字形：字形墨迹会落到 TextView 的度量框之外，
+        // 行高又是按「量出来的盒子」钉死的，单行条目正好由圆圈决定行高 → 底弧被行框切掉 4~5px。
+        // 位图的墨迹 = 位图边界，行高怎么钉都不会再裁。
+        val circleColor = if (item.done) colors.done else colors.text
+        view.setImageViewBitmap(
+            R.id.circle,
+            CircleMark.bitmap(
+                CircleMark.diameterPx(size, density),
+                CircleMark.strokePx(density),
+                circleColor,
+                item.done,
+                context.resources.displayMetrics.densityDpi
+            )
+        )
+        // 只留右侧间距：上下再留内边距会把行高顶大，卡片里能放下的行数就少，
+        // 最后一行就会被列表视口切成半行。
         view.setViewPadding(R.id.circle, 0, 0, dp(CardStyle.CIRCLE_PADDING_END_DP.toFloat()), 0)
 
         view.setTextViewText(R.id.label, styled(item.title))
@@ -126,23 +152,19 @@ class TodoViewsFactory(
         view.setTextViewTextSize(R.id.label, TypedValue.COMPLEX_UNIT_DIP, size)
         // 行数上限：setMaxLines 属于 @RemotableViewMethod，RemoteViews 可以反射调用；
         // 配合 XML 里的 ellipsize=end，超长标题只截显示，不会溢出到卡片底边被切成半行。
-        if (labelMaxLines > 0) {
-            view.setInt(R.id.label, "setMaxLines", labelMaxLines)
+        // 优先级：这条行测出来的行数 > 全局上限。理由见 rowLines 的注释：
+        // 行高是按条钉死的，行内行数也必须按条钉死，两边一致才不会把字切一半。
+        val maxLines = rowLines.getOrNull(position)?.takeIf { it > 0 } ?: labelMaxLines
+        if (maxLines > 0) {
+            view.setInt(R.id.label, "setMaxLines", maxLines)
         }
 
-        // 行尾提醒摘要：未完成且提醒已启用才显示，只填文字不挂点击（整行原有行为不变）
-        // 摘要显不显示与「量行高」共用同一个判据，否则探针和真实渲染折行数不一致（见 alarmFits）。
-        if (alarmFits(item)) {
+        // 行尾铃铛：颜色判定与应用内卡片详情页完全同源（ReminderTone：15 分钟内红、过点灰、其余蓝），
+        // 只画图标不写时间。显不显示与「量行高」共用同一个判据，否则探针和真实渲染折行数不一致。
+        val tone = ReminderTone.of(item.reminder, item.done)
+        if (tone != AlarmTone.NONE && alarmFits(item)) {
             view.setViewVisibility(R.id.alarm, View.VISIBLE)
-            view.setTextViewText(R.id.alarm, ReminderSchedule.summary(item.reminder!!))
-            // 提醒已作废（指定某天已过）且还没完成 → 摘要标红，其它情况保持次要色
-            val overdue = ReminderSchedule.isExpired(item.reminder!!)
-            view.setTextColor(R.id.alarm, if (overdue) colors.overdue else colors.done)
-            view.setTextViewTextSize(
-                R.id.alarm,
-                TypedValue.COMPLEX_UNIT_DIP,
-                (config.fontSizeSp - CardStyle.ALARM_SIZE_DELTA).toFloat()
-            )
+            view.setImageViewBitmap(R.id.alarm, alarmBitmap(tone, colors))
         } else {
             view.setViewVisibility(R.id.alarm, View.GONE)
         }
@@ -167,6 +189,11 @@ class TodoViewsFactory(
         view.setOnClickFillInIntent(
             R.id.label,
             fillIn("edit", item.id, item.column)
+        )
+        // 铃铛单独一个落点：点它直接进这条待办的提醒页，而不是走整行的「编辑标题」。
+        view.setOnClickFillInIntent(
+            R.id.alarm,
+            fillIn("reminder", item.id, item.column)
         )
         view.setOnClickFillInIntent(R.id.row, fillIn("add", item.id, item.column))
         return view
@@ -197,118 +224,85 @@ class TodoViewsFactory(
         }
     }
 
+    /** 行尾铃铛位图：颜色 = 详情页那套三态，尺寸跟卡片字号走；同一张图在一次刷新里被多行复用。 */
+    private fun alarmBitmap(tone: AlarmTone, colors: WidgetColors): Bitmap {
+        val dm = context.resources.displayMetrics
+        val color = when (tone) {
+            AlarmTone.SOON -> colors.overdue
+            AlarmTone.PAST -> colors.done
+            else -> colors.brand
+        }
+        return AlarmMark.bitmap(
+            context,
+            AlarmMark.sizePx(config.fontSizeSp.toFloat(), dm.density),
+            color,
+            dm.densityDpi
+        )
+    }
+
     /**
-     * 行尾提醒摘要要占的宽度；窄卡片（双栏）里挤不下时返回 0，表示这一行不显示摘要文字。
+     * 行尾铃铛要占的宽度；窄卡片（双栏）里挤不下时返回 0，表示这一行不显示铃铛。
      *
-     * 双栏卡片单栏只有 110dp 上下，日期时间（「11-29 22:09」）比正文还宽；如果硬塞，
-     * label 会被压到只剩几个像素，中文变成一字一行竖排。宁可只留正文，也不让文字竖着排。
+     * 双栏卡片单栏只有 110dp 上下：铃铛虽窄，但一旦把正文挤到只剩几个像素，中文就会
+     * 一字一行竖排。所以保留「至少给正文留 55% 宽」这条老规矩，宁可只留正文。
      */
-    private fun alarmWidthPx(
-        labelWidth: Int,
-        alarmText: String,
-        paint: android.text.TextPaint,
-        alarmPadding: Int
-    ): Int {
-        if (labelWidth <= 0 || alarmText.isEmpty()) return 0
-        val width = paint.measureText(alarmText).toInt() + alarmPadding
+    private fun alarmWidthPx(labelWidth: Int, iconWidth: Int, alarmPadding: Int): Int {
+        if (labelWidth <= 0 || iconWidth <= 0) return 0
+        val width = iconWidth + alarmPadding
         val remain = labelWidth - width
-        // 至少给正文留出三个汉字宽，否则摘要抢走全部空间
+        // 至少给正文留出三个汉字宽，否则图标抢走全部空间
         return if (remain >= (labelWidth * 0.45f).toInt()) width else 0
     }
 
     /**
-     * 这一行要不要显示行尾提醒摘要：与渲染时同一套判据（宽度不够就整条不显示）。
+     * 这一行要不要显示行尾铃铛：与渲染时同一套判据（宽度不够就整条不显示）。
      *
-     * 量行高时必须用同一个判据。探针若以为摘要占了位，label 会窄一截、多折一行，
+     * 量行高时必须用同一个判据。探针若以为铃铛占了位，label 会窄一截、多折一行，
      * 量出来的行高就比桌面上真正画出来的高一行；视口跟着变高，卡片底部又会露出半行。
      */
     private fun alarmFits(item: TodoItem): Boolean {
-        val reminder = item.reminder ?: return false
-        if (!reminder.enabled || item.done) return false
+        if (ReminderTone.of(item.reminder, item.done) == AlarmTone.NONE) return false
         val density = context.resources.displayMetrics.density
-        val paint = android.text.TextPaint().apply {
-            isAntiAlias = true
-            // 卡片上所有文字都用 DIP（不随系统字号缩放），测量也必须用 density，否则会和实际渲染对不上。
-            textSize = (config.fontSizeSp - CardStyle.ALARM_SIZE_DELTA).coerceAtLeast(CardStyle.ALARM_MIN_SIZE) * density
-            typeface = if (config.bold) android.graphics.Typeface.DEFAULT_BOLD else android.graphics.Typeface.DEFAULT
-        }
+        val iconPx = AlarmMark.sizePx(config.fontSizeSp.toFloat(), density)
         val pad = (CardStyle.ALARM_PADDING_START_DP * density + 0.5f).toInt()
-        return alarmWidthPx(labelWidthPx, ReminderSchedule.summary(reminder), paint, pad) > 0
+        return alarmWidthPx(labelWidthPx, iconPx, pad) > 0
     }
 
     /**
-     * 估算「能在卡片里完整放下的整行」占多高，返回列表容器该用的高度（px，0 表示不接管）。
+     * 量出「卡片里能完整看到的整行」并把行边界钉在容器底部，返回容器该用的高度（px，0 表示不接管）。
      *
-     * 桌面只把「单元格」尺寸交给适配器，宿主给 ListView 的真实高度是拿不到的；而宿主给的
-     * 高度通常不是行高的整数倍，静止时最后一行就会被切成半行。这里按 options 估出可用高度，
-     * 从第一条开始累加整行、超出就停 —— 返回值正好落在两行之间，于是列表既能上下滚动看全部，
-     * 静止时又不会露出半行。
+     * 容器高度只由卡片尺寸决定（CardMetrics），与内容无关；能看几行仍按整行累加
+     * （CardBoundary.pin）。两件事分开之后，勾选完成、增删待办、提醒摘要出现或消失
+     * 都不会再让容器缩一截 —— 「勾选完成长待办后右栏整体上移」正是容器高度跟着内容走造成的。
      */
     private fun fitViewport(all: List<TodoItem>): Int {
         labelWidthPx = 0
         labelMaxLines = 0
         rowHeights = IntArray(0)
+        rowLines = IntArray(0)
         val dm = context.resources.displayMetrics
         val density = dm.density
         fun dp(value: Float) = (value * density + 0.5f).toInt()
 
+        // 尺寸（卡片多大、标题行多高、容器多高、每行多宽）只有一个来源：CardMetrics。
+        // 整卡渲染（WidgetRenderer.bakeViewport）和应用内预览调的是同一个函数，
+        // 三处不再各减一套内边距、各估一次标题行。
         val options = AppWidgetManager.getInstance(context).getAppWidgetOptions(appWidgetId)
-        val minW = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
-        val maxW = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0)
-        val minH = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)
-        val maxH = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
-        // MIN_* 是当前这一格给内容的高度，MAX_* 是单元格本身（含宿主留白），
-        // 拿 MAX 会把预算算大，最后一行照样被切。
-        val wDp = firstPositive(minW, maxW)
-        val hDp = firstPositive(minH, maxH)
-        // 拿不到尺寸（部分桌面不给 options）就全量显示，交回给列表自己滚动
-        if (wDp <= 0 || hDp <= 0) {
+        val layout = CardMetrics.measure(context, config, column, options)
+        if (layout == null) {
             AppLog.i(
                 "LightTodoFit",
-                "id=$appWidgetId no-options minW=$minW maxW=$maxW minH=$minH maxH=$maxH"
+                "id=$appWidgetId no-metrics dual=${config.dual} col=$column raw=$options"
             )
             return 0
         }
-
-        val widthPx = (wDp * density).toInt()
-        // options 报的「单元格」尺寸就是卡片布局时的高度：桌面先把 RemoteViews 按单元格
-        // 尺寸排版，再把整块按比例缩到卡片里（本机 CPH2747：单元格 336x157dp = 1176x549px，
-        // 卡片实测 1093x514px，缩放 0.928）。量到的行高、写回的高度都是排版 px，一起被缩放，
-        // 所以这里直接用单元格高度算可用空间，不要再折一次。
-        val heightPx = (hDp * density).toInt()
-        val listWidth =
-            if (config.dual) (widthPx - dp(CardStyle.DUAL_DIVIDER_WIDTH_DP.toFloat())) / 2 else widthPx
-        // 列表左右内边距由 CardStyle 统一，与桌面真实渲染下发的那份完全相同
-        val listPad = CardStyle.pad(if (column == 1) 1 else 0)
-        val listPadH = dp(listPad.rowsStart.toFloat()) + dp(listPad.rowsEnd.toFloat())
-        val circlePx =
-            dp((config.fontSizeSp + CardStyle.CIRCLE_SIZE_EXTRA).coerceAtLeast(CardStyle.CIRCLE_MIN_SIZE))
-        val labelWidth =
-            (listWidth - listPadH - circlePx - dp(CardStyle.CIRCLE_PADDING_END_DP.toFloat()))
-                .coerceAtLeast(dp(24f))
-        labelWidthPx = labelWidth
-
-        val textPaint = android.text.TextPaint().apply {
-            isAntiAlias = true
-            // 与 getViewAt / probe 行保持同一把尺子：那边用 COMPLEX_UNIT_DIP 下发字号，
-            // 1dp = density px；这里若用 scaledDensity，系统字体放大时测量值会虚高（fontScale=1.3 → +30%），
-            // 导致标题提前省略号、行尾提醒误判放不下、视口每行少算 1-2 行。
-            textSize = config.fontSizeSp * dm.density
-            typeface = if (config.bold) android.graphics.Typeface.DEFAULT_BOLD else android.graphics.Typeface.DEFAULT
-        }
-
-        // 顶部标题行：竖向 padding 8dp + 一行文字；底部再留 4dp 余量，
-        // 估算只要偏大一点点，最后一行就会超出去又被切成半行。
-        val headerPx = dp(8f) + (textPaint.textSize * 1.1f).toInt()
-        val listPadV = dp(2f) + dp(4f)
-        // 这里曾经乘一个 0.76 的「安全系数」，因为当时把 MAX_HEIGHT 当成卡片高度 ——
-        // 那是格子外框（含宿主留白），比卡片大 31%，按它算出来的视口会伸到卡片外面。
-        // 改用 MIN_HEIGHT 之后两者就是同一块地方：本机 options 报 157dp（549px），
-        // 卡片里列表区实测 440px，这里算出来 433px，只差几 px。
-        // 继续乘 0.76 等于白扔 24% 的高度：右栏 7 条待办只排得下 2 条。
-        // 真正防「露半行」的是「按整行累加」出来的视口高度（CardStyle.fitRows），不是打折。
-        val available = heightPx - headerPx - listPadV - dp(4f)
-        if (available <= 0) return 0
+        labelWidthPx = layout.labelWidthPx
+        // 能排行的带宽：只由卡片尺寸决定，勾选/增删/提醒变化都不会让它变（缺陷的根就在这）。
+        val rowBand = layout.rowBandPx
+        val listWidth = layout.listWidthPx
+        val listPadH = layout.padHpx
+        // 圆圈宽度与 getViewAt 下发的位图同源（CircleMark.diameterPx），预算与真实渲染不会分叉。
+        val circlePx = CircleMark.diameterPx(config.fontSizeSp.toFloat(), density)
 
         // 行高用真实的 row 布局量：StaticLayout 估出来的值比桌面实际渲染小 ~10px/行，
         // 差一行就会露出半行。这里 inflate 一份模板（必须挂一个 FrameLayout 才会保留
@@ -318,8 +312,8 @@ class TodoViewsFactory(
         val probe = android.view.LayoutInflater.from(context).inflate(R.layout.widget_row, probeRoot, false)
         val probeRow = probe as android.view.ViewGroup
         val probeLabel = probe.findViewById<android.widget.TextView>(R.id.label)
-        val probeCircle = probe.findViewById<android.widget.TextView>(R.id.circle)
-        val probeAlarm = probe.findViewById<android.widget.TextView>(R.id.alarm)
+        val probeCircle = probe.findViewById<android.widget.ImageView>(R.id.circle)
+        val probeAlarm = probe.findViewById<android.widget.ImageView>(R.id.alarm)
         probeLabel.setTextSize(
             android.util.TypedValue.COMPLEX_UNIT_DIP,
             config.fontSizeSp.toFloat()
@@ -329,24 +323,25 @@ class TodoViewsFactory(
         val fontMetrics = probeLabel.paint.fontMetrics
         val lineHeightPx = kotlin.math.ceil((fontMetrics.descent - fontMetrics.ascent).toDouble())
             .toInt().coerceAtLeast(1)
-        probeCircle.setTextSize(
-            android.util.TypedValue.COMPLEX_UNIT_DIP,
-            (config.fontSizeSp + CardStyle.CIRCLE_SIZE_EXTRA).coerceAtLeast(CardStyle.CIRCLE_MIN_SIZE)
+        // 探针圆圈与 getViewAt 用同一张自绘位图：量出来的行高必须与桌面真正画出来的一致。
+        probeCircle.setImageBitmap(
+            CircleMark.bitmap(
+                circlePx,
+                CircleMark.strokePx(density),
+                colors.text,
+                false,
+                dm.densityDpi
+            )
         )
         probeCircle.setPadding(0, 0, dp(CardStyle.CIRCLE_PADDING_END_DP.toFloat()), 0)
-        probeCircle.text = "○"
-        probeAlarm.setTextSize(
-            android.util.TypedValue.COMPLEX_UNIT_DIP,
-            (config.fontSizeSp - CardStyle.ALARM_SIZE_DELTA).coerceAtLeast(CardStyle.ALARM_MIN_SIZE).toFloat()
-        )
+        // 探针铃铛用与 getViewAt 同一张位图：图标会顶行高，两侧必须一致（内边距沿用 XML 的 4dp/2dp）。
+        probeAlarm.setImageBitmap(alarmBitmap(AlarmTone.ACTIVE, colors))
         // 探针是 App 进程里的普通 TextView：API 28+ 默认开启 fallbackLineSpacing，中文/○ 走
         // 系统 CJK 回退字体时会把回退字体的行距也算进行高，量出来的行高比桌面（launcher 侧的
         // RemoteViews）真正渲染的高 3dp —— 桌面每行因此被钉到 84px，而 App 内预览量到 75px，
         // 从第二行起就出现 9px 的累计错位。关掉它，两侧量到的行高才一致。
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
             probeLabel.isFallbackLineSpacing = false
-            probeCircle.isFallbackLineSpacing = false
-            probeAlarm.isFallbackLineSpacing = false
         }
         // 行间距滑块是加在 row 上的上下 padding，量行高时要一起算进去。
         // 注意 bind 时是 setViewPadding(R.id.row, 0, vPad, 0, vPad)，左右内边距也被清零，
@@ -356,7 +351,7 @@ class TodoViewsFactory(
         // 一条整行最多能折几行：可用高度减去行上下 padding（row 的 S/2 × 2 + label 的 2dp × 2）。
         // 算出来之后探针和真实渲染用同一个上限，量到的行高才和桌面上真正画出来的一致。
         val rowPadV = vPad * 2 + dp(2f) * 2
-        labelMaxLines = ((available - rowPadV).coerceAtLeast(lineHeightPx) / lineHeightPx)
+        labelMaxLines = ((rowBand - rowPadV).coerceAtLeast(lineHeightPx) / lineHeightPx)
             .coerceIn(1, CardStyle.MAX_LABEL_LINES)
         probeLabel.maxLines = labelMaxLines
         probeLabel.ellipsize = android.text.TextUtils.TruncateAt.END
@@ -371,17 +366,15 @@ class TodoViewsFactory(
             android.view.View.MeasureSpec.UNSPECIFIED
         )
 
+        val measuredLines = ArrayList<Int>(all.size)
         fun rowHeight(item: TodoItem): Int {
             probeLabel.text = item.title
-            val reminder = item.reminder
-            if (reminder != null && alarmFits(item)) {
-                probeAlarm.text = ReminderSchedule.summary(reminder)
-                probeAlarm.visibility = android.view.View.VISIBLE
-            } else {
-                probeAlarm.text = ""
-                probeAlarm.visibility = android.view.View.GONE
-            }
+            probeLabel.maxLines = labelMaxLines
+            // 铃铛尺寸只跟卡片字号走，与条目无关，所以位图可以复用；这里只切显隐。
+            probeAlarm.visibility = if (alarmFits(item)) android.view.View.VISIBLE else android.view.View.GONE
             probeRow.measure(widthSpec, heightSpec)
+            // 这一行实际折了几行：渲染侧会把 label 的 maxLines 钉成同一个数（见 rowLines）
+            measuredLines.add(probeLabel.lineCount)
             return probeRow.measuredHeight
         }
 
@@ -390,98 +383,46 @@ class TodoViewsFactory(
         // 直到「最高的一行」也塞得进可用高度 —— 否则这一行会被列表视口从中间切开，露出半行字。
         fun measureAll(): List<Int> {
             probeLabel.maxLines = labelMaxLines
+            measuredLines.clear()
             return all.map { rowHeight(it) }
         }
 
         var heights = measureAll()
-        while (labelMaxLines > 1 && heights.any { it > available }) {
+        while (labelMaxLines > 1 && heights.any { it > rowBand }) {
             labelMaxLines--
             heights = measureAll()
         }
-        rowHeights = heights.toIntArray()
-        // 判据只留一份（CardStyle.fitRows），预览侧调的是同一个函数：
-        // 以前两边各写一遍循环，改一处忘另一处就会对同一条待办给出不同答案。
-        val (fit, used) = CardStyle.fitRows(available, heights)
-        // 装得下就铺满可用高度；装不下就停在最后一条完整行的底部，剩下的条目交给滚动。
-        // 高度 = 最后一条整行的底 + 列表自己的上内边距（要和 WidgetRenderer 里设的一致）。
-        // 多给一点，视口就会宽到把下一条行头顶出来（实测多给 4dp 时下方多露 13px 的半行）。
-        val listTopPx = if (config.dual) dp(listPad.rowsTop.toFloat()) else 0
-        val areaPx = if (fit > 0 && fit < all.size) used + listTopPx else available
+        // 按整行累加定「能看几行」，再把剩下的高度补给最后一条完整行：
+        // 容器高度恒等于 layout.areaPx，裁切线正好落在行边界上 —— 静止时不会露出半行，
+        // 勾选完成后容器也不再缩（旧实现把「前几行之和」当容器高度，一勾选就整体上移）。
+        val pin = CardBoundary.pin(heights, rowBand)
+        // 只保留真正要显示的这几行的高度，并保证没有一行高过带宽：
+        // 极端尺寸（字号特别大 / 卡片特别矮）连一行都放不下时，仍然只显示一行，
+        // 但把它的行高夹到带宽以内 —— 行框不会再被列表视口切成半行字。
+        val shown = if (all.isEmpty()) 0 else pin.fit.coerceAtLeast(1)
+        // 行高就用量到的自然高度，不再把剩余高度补到最后一行：容器高度已经恒定
+        // （bakeViewport 钉的是 areaPx），补高只会让最后一条的点击/度量框莫名变高、
+        // 文字下方留一大片空白。剩余空间就空着，那是卡片留白。
+        rowHeights = IntArray(shown) { index ->
+            val natural = heights.getOrNull(index) ?: rowBand
+            natural.coerceIn(1, rowBand)
+        }
+        rowLines = IntArray(shown) { index -> measuredLines.getOrNull(index) ?: 0 }
         AppLog.i(
             "LightTodoFit",
-            "id=$appWidgetId minW=$minW maxW=$maxW minH=$minH maxH=$maxH density=$density " +
-                "dual=${config.dual} col=$column " +
-                "n=${all.size} fit=$fit avail=${available}px used=${used}px area=${areaPx}px header=${headerPx}px " +
-                    "maxLines=$labelMaxLines lineH=$lineHeightPx h0=${heights.firstOrNull() ?: 0}px"
+            "id=$appWidgetId dual=${config.dual} col=$column n=${all.size} shown=$shown " +
+                "card=${layout.cardWidthPx}x${layout.cardHeightPx} header=${layout.headerPx} " +
+                "area=${layout.areaPx} band=$rowBand fit=${pin.fit} used=${pin.usedPx} " +
+                "extra=${pin.extraPx} maxLines=$labelMaxLines lineH=$lineHeightPx " +
+                "h0=${heights.firstOrNull() ?: 0}"
         )
-        return areaPx
+        // 返回值 = 这次要交给适配器的行数（不是容器高度：容器高度由 bakeViewport 烘焙）
+        return shown
     }
 
-    /**
-     * 把算好的高度经「部分更新」写回卡片里的列表容器。
-     *
-     * 值没变就不发：部分更新会让宿主重新绑一次列表，不设防会「更新 → 重绑 → 再更新」递归下去。
-     * 整卡重建时 WidgetRenderer 会清掉记录，让新布局里的默认高度重新被接管。
-     */
-    private fun applyViewportHeight(areaPx: Int) {
-        if (areaPx <= 0) return
-        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S) return
-        val areaId = when {
-            !config.dual -> if (config.showTitle) R.id.list_area else R.id.rows
-            column == 1 -> R.id.right_area
-            else -> R.id.left_area
-        }
-        // 高度变了就重发整卡：部分更新（partiallyUpdateAppWidget）在 ColorOS 桌面上会被整份
-        // 丢掉，只改高度永远落不到屏幕上。整卡 RemoteViews 里带着同一个 setViewLayoutHeight
-        // 才会被真正 inflate 出来 —— 那条路径读的就是这里记下的值（WidgetRenderer.bakeViewport）。
-        if (WidgetViewport.appliedHeight(context, appWidgetId, column) != areaPx) {
-            WidgetViewport.rememberHeight(context, appWidgetId, column, areaPx)
-            AppLog.i("LightTodoFit", "apply id=$appWidgetId col=$column area=${areaPx}px via deferred render")
-            scheduleFullRender(context, appWidgetId)
-            return
-        }
-        // 值没变：隔一秒重发一次部分更新，防止宿主把上一次的整卡 inflation 顺手盖回来。
-        if (!WidgetViewport.shouldApply(appWidgetId, column, areaPx)) return
-        AppLog.i("LightTodoFit", "apply id=$appWidgetId col=$column area=${areaPx}px view=0x${Integer.toHexString(areaId)}")
-        // 载体布局必须真的含有目标 id：用 widget_row 当载体时，宿主找不到 left_area/right_area，
-        // 只会在 logcat 里丢一句 "Possibly notifying updates for nonexistent view Id" 然后什么也不做。
-        val carrierId = when {
-            !config.dual -> if (config.showTitle) R.layout.widget_card else R.layout.widget_card_notitle
-            else -> R.layout.widget_dual
-        }
-        val partial = RemoteViews(context.packageName, carrierId)
-        partial.setViewLayoutHeight(areaId, areaPx.toFloat(), TypedValue.COMPLEX_UNIT_PX)
-        AppWidgetManager.getInstance(context).partiallyUpdateAppWidget(appWidgetId, partial)
-    }
 
-    /**
-     * 延后一次整卡重绘。
-     *
-     * 不能在这里当场调用 WidgetRenderer.render：这段代码跑在 onDataSetChanged 里
-     * （AppWidgetService 的 binder 线程），当场 updateAppWidget 会让宿主正在进行的 inflate
-     * 与随后的数据变更通知互相打架 —— 实测两栏都变成空列表，只剩「点这里添加」。
-     * 推到主线程、等这次绑定走完再重绘，宿主收到的就是一份干净的新卡。
-     */
-    private fun scheduleFullRender(context: Context, appWidgetId: Int) {
-        val key = appWidgetId.toString()
-        synchronized(pendingRender) { if (!pendingRender.add(key)) return }
-        val appContext = context.applicationContext
-        handler.postDelayed({
-            synchronized(pendingRender) { pendingRender.remove(key) }
-            runCatching { WidgetRenderer.render(appContext, appWidgetId, 0) }
-                .onFailure { AppLog.w("LightTodoFit", "deferred render failed id=$appWidgetId", it) }
-        }, RERENDER_DELAY_MS)
-    }
-
-    private val handler by lazy { android.os.Handler(android.os.Looper.getMainLooper()) }
-
-    private fun firstPositive(vararg values: Int): Int = values.firstOrNull { it > 0 } ?: 0
 
     companion object {
-        /** 延后重绘的等待时间：要够长，让触发它的那一次绑定先完整走完。 */
-        private const val RERENDER_DELAY_MS = 300L
-        /** 同一个卡片已经在排队重绘时不重复排队（两栏各自算高度会各排一次）。 */
-        private val pendingRender = HashSet<String>()
         // 行距、每行最大折行数等都由 CardStyle 统一：
         // 行渲染（本文件）、桌面真实渲染（WidgetRenderer）、应用内预览（WidgetSettingsActivity）三处共用同一份数值。
     }

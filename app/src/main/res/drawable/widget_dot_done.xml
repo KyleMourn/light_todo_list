@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  系统「添加卡片」选择器里的静态预览：已完成的圆圈 = 实心圆 + 白色对勾。
+  造型与运行时 CircleMark.bitmap(done=true) 一致，颜色取选择器预览专用色（不跟随卡片主题）。
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="20dp"
+    android:height="20dp"
+    android:viewportWidth="20"
+    android:viewportHeight="20">
+    <path
+        android:fillColor="@color/widget_preview_text_done"
+        android:pathData="M1,10 A9,9 0 1,1 19,10 A9,9 0 1,1 1,10 Z" />
+    <path
+        android:pathData="M6.2,10.4 L8.8,13 L13.8,7.4"
+        android:strokeColor="@color/white"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

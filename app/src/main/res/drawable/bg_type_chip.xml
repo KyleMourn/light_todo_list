@@ -3,5 +3,5 @@
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <solid android:color="@color/brand_tint" />
-    <corners android:radius="@dimen/radius_sm" />
+    <corners android:radius="@dimen/radius_pill" />
 </shape>

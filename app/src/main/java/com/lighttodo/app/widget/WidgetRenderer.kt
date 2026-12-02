@@ -100,7 +100,7 @@ object WidgetRenderer {
             // 整卡 RemoteViews 自己带上，不能等适配器的「部分更新」来补：部分更新会被某些
             // 桌面整份忽略（实测 ColorOS），补不上时列表比卡片高，静止时最后一行就被卡片
             // 底边切成半行（右栏长待办只露一半就是这么来的）。
-            bakeViewport(appContext, appWidgetId, config, views)
+            bakeViewport(appContext, appWidgetId, config, options, views)
             val fading = fadeMs > 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
             if (fading) views.setFloat(R.id.card_root, "setAlpha", Schedule.FADE_START)
             manager.updateAppWidget(appWidgetId, views)
@@ -118,39 +118,39 @@ object WidgetRenderer {
     }
 
     /**
-     * 把上一次算好的列表视口高度烘进这份整卡 RemoteViews。
+     * 把列表容器的高度烘进这份整卡 RemoteViews。
      *
-     * 只靠「部分更新」不够：适配器算完高度会 partiallyUpdateAppWidget 一次，但宿主随后可能
-     * 把整卡 RemoteViews 重新 inflate，布局里的 match_parent 会把高度盖回原样，列表于是
-     * 比卡片高，静止时最后一行就被卡片底边切成半行。整卡下发时顺手带上旧高度，
-     * 谁先谁后都不影响结果，部分更新只用来把它微调成最新值。
+     * 高度只由卡片尺寸决定（CardMetrics），与内容无关：勾选、增删、提醒摘要出现或消失
+     * 都不会让容器缩一截或长一截，所以不再需要「记录上一次算的高度」，也不需要部分更新去补。
+     *
+     * 必须由整卡下发时带上：宿主会按布局默认值（match_parent）重排列表容器，而部分更新
+     * 在 ColorOS 桌面上会被整份丢掉（实测），容器于是比卡片高，静止时最后一行被卡片底边
+     * 切成半行 —— 那正是「右栏长待办只露一半」的形态。
      */
     private fun bakeViewport(
         context: Context,
         appWidgetId: Int,
         config: WidgetConfig,
+        options: Bundle,
         views: RemoteViews
     ) {
         // setViewLayoutHeight 是 API 31 才加进 RemoteViews 的方法；minSdk 是 26，
         // 老系统上调用会让桌面在渲染这张卡时报 NoSuchMethodError（卡片整块空白）。
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
-        if (config.dual) {
-            val left = WidgetViewport.appliedHeight(context, appWidgetId, 0)
-            if (left > 0) {
-                views.setViewLayoutHeight(R.id.left_area, left.toFloat(), TypedValue.COMPLEX_UNIT_PX)
+        val columns = if (config.dual) listOf(0, 1) else listOf(CardStyle.PREVIEW_CLASSIC)
+        for (col in columns) {
+            val layout = CardMetrics.measure(context, config, col, options) ?: continue
+            val areaId = when {
+                !config.dual -> if (config.showTitle) R.id.list_area else R.id.rows
+                col == 1 -> R.id.right_area
+                else -> R.id.left_area
             }
-            val right = WidgetViewport.appliedHeight(context, appWidgetId, 1)
-            if (right > 0) {
-                views.setViewLayoutHeight(R.id.right_area, right.toFloat(), TypedValue.COMPLEX_UNIT_PX)
-            }
-            AppLog.d(TAG, "bake id=$appWidgetId dual=true left=$left right=$right")
-        } else {
-            val area = WidgetViewport.appliedHeight(context, appWidgetId, 0)
-            if (area > 0) {
-                val id = if (config.showTitle) R.id.list_area else R.id.rows
-                views.setViewLayoutHeight(id, area.toFloat(), TypedValue.COMPLEX_UNIT_PX)
-            }
-            AppLog.d(TAG, "bake id=$appWidgetId dual=false area=$area")
+            views.setViewLayoutHeight(areaId, layout.areaPx.toFloat(), TypedValue.COMPLEX_UNIT_PX)
+            AppLog.d(
+                TAG,
+                "bake id=$appWidgetId col=$col area=${layout.areaPx} band=${layout.rowBandPx} " +
+                    "header=${layout.headerPx} card=${layout.cardWidthPx}x${layout.cardHeightPx}"
+            )
         }
     }
 
@@ -375,6 +375,22 @@ object WidgetRenderer {
             R.id.empty_right,
             TypedValue.COMPLEX_UNIT_DIP,
             config.fontSizeSp.toFloat()
+        )
+        // 空状态文案的内边距也由 CardStyle 下发（与 widget_dual.xml 同值）：
+        // 应用内预览按同一份常量画那一行，桌面这边一改常量两边一起变。
+        views.setViewPadding(
+            R.id.empty_left,
+            dp(CardStyle.DUAL_EMPTY_START_PADDING_DP.toFloat()),
+            dp(CardStyle.DUAL_EMPTY_TOP_PADDING_DP.toFloat()),
+            dp(CardStyle.DUAL_EMPTY_END_PADDING_DP.toFloat()),
+            0
+        )
+        views.setViewPadding(
+            R.id.empty_right,
+            dp(CardStyle.DUAL_EMPTY_START_PADDING_DP.toFloat()),
+            dp(CardStyle.DUAL_EMPTY_TOP_PADDING_DP.toFloat()),
+            dp(CardStyle.DUAL_EMPTY_END_PADDING_DP.toFloat()),
+            0
         )
 
         // 标题栏点一下进 App 的卡片详情（栏标题是叶子 TextView，RemoteViews 里点击最稳；

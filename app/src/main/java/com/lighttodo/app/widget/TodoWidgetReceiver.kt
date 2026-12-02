@@ -7,6 +7,7 @@ import android.content.Intent
 import com.lighttodo.app.CardDetailActivity
 import com.lighttodo.app.MainActivity
 import com.lighttodo.app.EditTodoActivity
+import com.lighttodo.app.ReminderSettingsActivity
 import com.lighttodo.app.WidgetSettingsActivity
 import com.lighttodo.app.data.TodoRepository
 import com.lighttodo.app.reminder.ReminderScheduler
@@ -51,8 +52,6 @@ open class TodoWidgetReceiver : AppWidgetProvider() {
      */
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
         WidgetConfigStore.delete(context, appWidgetIds)
-        // 卡片没了，记下的列表高度也跟着失效：appWidgetId 不复用，留着只是占 prefs。
-        appWidgetIds.forEach { WidgetViewport.forget(context, it) }
         // 读数据、读写 prefs 都不放广播主线程；onReceive/onDeleted 共享同一个 PendingResult
         val appContext = context.applicationContext
         val ids = appWidgetIds.copyOf()
@@ -121,6 +120,17 @@ open class TodoWidgetReceiver : AppWidgetProvider() {
                             target = Intent(context, EditTodoActivity::class.java)
                                 .putExtra(EditTodoActivity.EXTRA_LIST_ID, listId)
                                 .putExtra(EditTodoActivity.EXTRA_TODO_ID, todoId)
+                        )
+                    }
+
+                    // 点行尾铃铛：直接进这条待办的提醒页，省掉「先开详情再点铃铛」两步。
+                    "reminder" -> if (listId > 0 && todoId > 0) {
+                        startCardStack(
+                            context,
+                            listId,
+                            target = Intent(context, ReminderSettingsActivity::class.java)
+                                .putExtra(ReminderSettingsActivity.EXTRA_LIST_ID, listId)
+                                .putExtra(ReminderSettingsActivity.EXTRA_TODO_ID, todoId)
                         )
                     }
 

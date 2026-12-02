@@ -33,6 +33,6 @@
             android:paddingStart="@dimen/space_8"
             android:paddingTop="@dimen/space_2"
             android:paddingEnd="@dimen/space_8"
-            android:text="暂无待办，点这里添加" />
+            android:text="@string/widget_empty" />
     </FrameLayout>
 </LinearLayout>

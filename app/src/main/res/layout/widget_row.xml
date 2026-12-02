@@ -15,14 +15,18 @@
     android:clipChildren="false"
     android:clipToPadding="false">
 
-    <TextView
+    <!-- 圆圈：自绘位图（见 CircleMark），不再用 ○ / ● 字形。
+         字形墨迹会落到 TextView 的度量框之外（关掉 includeFontPadding 后更明显），而卡片的行高是按
+         「量出来的盒子」钉死的（TodoWidgetService.rowHeights）：单行条目的行高正好由圆圈决定，
+         于是底弧被行框切掉 4~5px。换成 ImageView 后墨迹 = 位图边界，行高怎么钉都不会切。
+         不加上下内边距：圈顶与文字盒子顶对齐（旧字形墨迹就落在那里），行高也不会被顶大。 -->
+    <ImageView
         android:id="@+id/circle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:includeFontPadding="false"
-        android:paddingTop="@dimen/space_2"
+        android:importantForAccessibility="no"
         android:paddingEnd="3dp"
-        android:text="○" />
+        android:scaleType="fitCenter" />
 
     <!-- 上下各留 2dp：label 的盒子在测量阶段就固定（RemoteViews 只能改 row 的 padding，
          而列表按 UNSPECIFIED 测量子项，改 label 的 padding 不参与测量）。
@@ -42,14 +46,15 @@
         android:maxLines="12"
         android:text="" />
 
-    <!-- 行尾提醒摘要：无提醒时 GONE，字号比正文小 2sp，颜色沿用「已完成」灰。 -->
-    <TextView
+    <!-- 行尾提醒铃铛：无提醒/已完成时 GONE；颜色与卡片详情页同源（蓝/红/灰），只画图标不写时间。
+         点它直接进这条待办的提醒页（落点 "reminder"）。 -->
+    <ImageView
         android:id="@+id/alarm"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="top"
         android:paddingStart="@dimen/space_4"
         android:paddingTop="@dimen/space_2"
-        android:text=""
+        android:scaleType="fitCenter"
         android:visibility="gone" />
 </LinearLayout>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  系统「添加卡片」选择器里的静态预览：未完成的圆圈。
+  与运行时 CircleMark 一致：1.2dp 描边、外径 13dp（字号 13 + CIRCLE_SIZE_EXTRA 0）。
+  这里用 shape 而不是「○」字形，原因同 CircleMark 注释：字形墨迹会超出度量框被裁。
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <stroke
+        android:width="1.2dp"
+        android:color="@color/widget_preview_text" />
+    <solid android:color="@android:color/transparent" />
+</shape>

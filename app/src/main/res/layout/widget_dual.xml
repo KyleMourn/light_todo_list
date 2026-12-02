@@ -72,7 +72,7 @@
                 android:paddingStart="@dimen/space_10"
                 android:paddingTop="@dimen/space_6"
                 android:paddingEnd="@dimen/space_6"
-                android:text="点这里添加"
+                android:text="@string/widget_empty_add"
                 android:visibility="gone" />
         </FrameLayout>
     </LinearLayout>
@@ -148,7 +148,7 @@
                 android:paddingStart="@dimen/space_10"
                 android:paddingTop="@dimen/space_6"
                 android:paddingEnd="@dimen/space_6"
-                android:text="点这里添加"
+                android:text="@string/widget_empty_add"
                 android:visibility="gone" />
         </FrameLayout>
     </LinearLayout>
