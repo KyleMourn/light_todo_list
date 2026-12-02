@@ -12,8 +12,8 @@ android {
         applicationId = "com.lighttodo.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 7
-        versionName = "1.3.3"
+        versionCode = 10
+        versionName = "1.3.6"
     }
 
     buildFeatures {
