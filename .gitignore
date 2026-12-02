@@ -29,3 +29,13 @@ artifacts/*
 
 # Python 探针脚本的字节码缓存
 __pycache__/
+
+# 真机试装/取证临时目录（截图、dump、抓包结果只留本地）
+.tmp-shots/
+.android-user/
+tools/out/
+tools/screen/
+tools/db/
+tools/ev_t1/
+tools/t1probe/
+tools/test/
