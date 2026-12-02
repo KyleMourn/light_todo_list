@@ -111,3 +111,36 @@
 | 12 桌面小组件固定深色、不跟随系统深浅色（task-17 A-5） | 已修 | v1.3.0：新增 `widget/WidgetPalette.kt` 作唯一取色入口（用户自定义色 > 令牌色 > Android 12+ 壁纸色），桌面渲染 / 列表项 / 预览三处共用；`LightTodoApp` 注册 `ACTION_CONFIGURATION_CHANGED` 后即时刷新。真机 `cmd uimode night no` / `yes` 双向截图：artifacts/shot/v130_home_light.png（白底黑字）、v130_home_dark.png（黑底白字），均无需重开 App |
 
 验证方式：`:app:compileDebugKotlin` 通过（2026-12-01，EXIT=0；第 8 条整改后重跑仍 EXIT=0，见 .agent-tmp/build22.log）。**桌面视觉等价仍需一次真机对照**——本轮只统一了判据，没有在设备上重跑拉伸与字号用例。
+
+## F. 空状态：预览不再自造待办（2026-12-02）
+
+**现象**：这张卡 0 条待办时，桌面上只有一行提示（`RemoteViews.setEmptyView`），外观页预览却画出 2~3 条内置待办（`SAMPLE_LEFT` / `SAMPLE_RIGHT` / `SAMPLE_ALARM`，文案「买牛奶 / 写周报 / 给妈妈打电话 / 交房租 / 预约体检 / 取快递」）。用户看到的就是「预览凭空多出几条桌面上根本不存在的待办」。
+
+**根因**：`WidgetSettingsActivity.previewRows()`（:1551）在可见列表为空时回退到内置样例行；而桌面渲染路径 `WidgetRenderer` 从来没有样例数据，空列表直接交给 `setEmptyView`。两条路径的空态行为从一开始就不一致——预览是在「演示卡片长什么样」，桌面是在「如实报告 0 条」。
+
+**改法**：空态从「预览自己发明」改成「照抄桌面」。
+
+- 桌面真值·经典：`widget_card.xml:68` / `widget_card_notitle.xml:36` 的 `empty_text` → `strings.xml:37` 的 `widget_empty`（暂无待办，点这里添加）；内边距取 `CardStyle.EMPTY_*`（8/2/8）；`WidgetRenderer` 只下发颜色 `colors.text` 与内边距，**不下发字号**（用布局默认 14sp）。
+- 桌面真值·双栏：`widget_dual.xml:75`（左）/ `:151`（右）的 `empty_left` / `empty_right` → `strings.xml:38` 的 `widget_empty_add`（点这里添加）；内边距新增 `CardStyle.DUAL_EMPTY_*`（`CardStyle.kt:61-63`，10/6/6，同一组常量在 `WidgetRenderer.kt:383-385`、`:390-392` 下发）；颜色 `colors.done`，字号 `setTextViewTextSize(DIP, fontSizeSp)`。
+- 预览侧：新增 `previewEmpty(column)`（`WidgetSettingsActivity.kt:1330`），文案 / 颜色 / 字号 / 内边距全部取上面同一份资源与常量；`previewColumn`（:1359）在标题行之后 `if (rows.isEmpty())` 直接挂这一行并 return（:1400-1405）；`previewRows`（:1551）删掉样例回退，空表就返回空表。
+
+**真机对照**（OnePlus CPH2747，560 dpi = 3.5 px/dp；卡 #29 为双栏、0 条待办）：
+
+| 指标 | 桌面小组件 | 应用内预览 | 归一化（×0.943） |
+| --- | --- | --- | --- |
+| 卡片宽×高 | 312.3×146.6 dp | 331.4×153.1 dp | — |
+| 标题文字 top | 8.57 dp | 9.43 dp | 8.89 dp |
+| 空状态文字 top | 31.14 dp | 33.71 dp | 31.79 dp |
+| 空状态文字 left | 10.00 dp | 10.86 dp | 10.24 dp |
+| 空状态文字 ink 高度 | 12.0 dp | 12.86 dp | 12.13 dp |
+| 空状态文字宽度 | 62.86 dp | 67.71 dp | 63.85 dp |
+
+归一化原因（不是排版 bug）：ColorOS 把 RemoteViews 画在 options 上报的 336 dp 单元格内、左右共留 24 dp 宿主内边距，桌面因此只有 312.3 dp；预览用的是整格 336 dp（再被页面夹到 331.4 dp）。按 312.3 / 331.4 = 0.943 归一化后残留 ≤0.9 dp（≈3 px），全部来自字体栅格化。
+
+**截图**：`artifacts/shot/v140_widget_empty_desktop.png`（桌面，0 条待办）、`artifacts/shot/v140_widget_empty_preview.png`（同一张卡的外观页，同样 0 条待办）、`artifacts/shot/preview_vs_widget_empty.png`（两图按同宽叠放，上=桌面、下=预览）。
+
+**验证**：`:app:compileDebugKotlin` EXIT=0（.agent-tmp/compile.log）、`:app:assembleDebug` EXIT=0，`adb install -r` 后真机截图如上；`grep -r 'SAMPLE_\|买牛奶\|写周报\|给妈妈打电话\|交房租\|预约体检\|取快递' app/src/**/*.kt` 已无命中，`widget_empty` 只剩 1 处 Kotlin + 4 处布局 + 2 处 strings 引用。
+
+**未做**：经典（单栏）卡片的真机对照——这台设备桌面只挂了双栏实例，加一张经典卡片要动用户的桌面布局；经典分支只做了代码级逐项对齐（同一 string、同一 `EMPTY_*` 内边距、同一 `colors.text`、同样不设字号）。
+
+**核对时的设备状态**：对照截图拍摄时卡 #29 确实是 0 条待办——07:14:57 用 `run-as cat` 只读导出的 `databases/light_todo.db` 里 `todos` 表 0 行、`meta.next_todo_id=1`（快照留在 `.agent-tmp/db_backup_071457.db`），所以两张图是同一时刻的真实空态。之后（约 07:19）设备上的数据变为 30 条历史待办、07:20:38 还发生了一次不是本次会话发起的重装；本次会话只做了 `adb install -r`、`screencap`、`run-as cat` 导出，没有写入、删除或恢复任何数据库。
